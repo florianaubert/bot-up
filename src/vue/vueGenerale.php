@@ -13,7 +13,7 @@
     <nav>
         <ul>
             <li>
-                <a href="controleurFrontal.php?action=">Gestion des utilisateurs</a>
+                <a href="controleurFrontal.php?action=">Gestion des Questions</a>
             </li><li>
                 <a href="controleurFrontal.php?action=">Gestion des trajets</a>
             </li>
@@ -30,7 +30,7 @@
 </main>
 <footer>
     <p>
-        Site de covoiturage de ...
+        Site de Vote de BotUp
     </p>
 </footer>
 </body>
