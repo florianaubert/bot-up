@@ -3,13 +3,14 @@
 namespace App\Vote\Modele\Repository;
 
 use App\Vote\Modele\DataObject\Question;
-use ConnexionBaseDeDonnees;
+use App\Vote\Modele\Repository\ConnexionBaseDeDonnees;
+use PDOException;
 
-class QuestionRepository
+class QuestionRepository extends AbstractRepository
 {
 
     public static function recupererQuestionParLogin(string $id) : ?Question {
-        $sql = "SELECT * from question WHERE loginBaseDeDonnees = :id";
+        $sql = "SELECT * from question WHERE idQuestion = :id";
         // Préparation de la requête
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
@@ -26,17 +27,17 @@ class QuestionRepository
 
         return $utilisateurFormatTableau ? (new QuestionRepository())->construireDepuisTableauSQL($utilisateurFormatTableau):null;
     }
-/**
-    public static function ajouter(Utilisateur $utilisateur) : bool {
+
+    public static function ajouter(Question $question) : bool {
         try {
-            $sql = "INSERT INTO question (loginBaseDeDonnees, nomBaseDeDonnees, prenomBaseDeDonnees) VALUES (:value1, :value2, :value3)";
+            $sql = "INSERT INTO question (idQuestion, titre, plan) VALUES (:value1, :value2, :value3)";
 
             $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
             $values = array(
-                "value1" => $utilisateur->getLogin(),
-                "value2" => $utilisateur->getNom(),
-                "value3" => $utilisateur->getPrenom(),
+                "value1" => $question->getId(),
+                "value2" => $question->getTitre(),
+                "value3" => $question->getPlan(),
             );
 
             $pdoStatement->execute($values);
@@ -46,10 +47,10 @@ class QuestionRepository
         }
     }
 
-    protected function construireDepuisTableauSQL(array $utilisateurFormatTableau) : Utilisateur {
-        return new Utilisateur($utilisateurFormatTableau['loginBaseDeDonnees'], $utilisateurFormatTableau['nomBaseDeDonnees'], $utilisateurFormatTableau['prenomBaseDeDonnees']);
+    protected function construireDepuisTableauSQL(array $questionFormatTableau) : Question {
+        return new Question($questionFormatTableau['idQuestion'], $questionFormatTableau['titre'], $questionFormatTableau['plan']);
     }
-
+/*
     public static function supprimerParLogin($login) {
         $sql = "DELETE FROM utilisateur WHERE loginBaseDeDonnees = :login;";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);

@@ -2,6 +2,8 @@
 
 namespace App\Vote\Modele\Repository;
 
+use App\Vote\Modele\DataObject\AbstractDataObject;
+
 abstract class AbstractRepository
 {
     /**
@@ -19,11 +21,11 @@ abstract class AbstractRepository
 
         $pdoStatement->execute($values);
 
-        $listeUtilisateurs = array();
-        foreach ($pdoStatement as $utilisateur) {
-            $listeUtilisateurs[] = UtilisateurRepository::construireDepuisTableauSQL($utilisateur);
+        $listeQuestions = array();
+        foreach ($pdoStatement as $question) {
+            $listeQuestions[] = (new QuestionRepository())->construireDepuisTableauSQL($question);
         }
-        return $listeUtilisateurs;
+        return $listeQuestions;
     }
 
     protected abstract function getNomTable(): string;
