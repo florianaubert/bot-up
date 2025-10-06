@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/../src/Lib/Psr4AutoloaderClass.php';
-//require_once __DIR__ . '/../src/Controleur/ControleurUtilisateur.php';
-use App\Vote\Controleur\ControleurUtilisateur;
+use App\Vote\Controleur\ControleurQuestion;
 // initialisation en activant l'affichage de débogage
 $chargeurDeClasse = new App\Vote\Lib\Psr4AutoloaderClass(false);
 $chargeurDeClasse->register();
@@ -12,7 +11,7 @@ $action = isset($_GET['action']) ? $_GET["action"] : "afficherListe";
 
 //$controleur = isset($_GET['controleur'])?$_GET['controleur']:"utilisateur";
 $controleur = 'question';
-$nomDeClasseControleur = "App\Covoiturage\Controleur\Controleur" . ucfirst($controleur);
+$nomDeClasseControleur = "App\Vote\Controleur\Controleur" . ucfirst($controleur);
 
 //if (class_exists($nomDeClasseControleur)) {
     if (in_array($action, get_class_methods($nomDeClasseControleur))) {
