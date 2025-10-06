@@ -41,7 +41,7 @@ class ControleurQuestion {
     }
 
     public static function creerDepuisFormulaire() : void {
-        $question = new Question($_GET['idQuestion'],$_GET['titre'],$_GET['plan']);
+        $question = new Question($_GET['id'],$_GET['titre'],$_GET['plan']);
         QuestionRepository::ajouter($question);
         $questions = (new QuestionRepository())->recuperer();
         self::afficherVue('vueGenerale.php',[
