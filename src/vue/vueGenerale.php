@@ -2,6 +2,7 @@
 <html>
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="../ressources/css/style.css">
     <title><?php
         /**
          * @var string $titre
@@ -25,7 +26,7 @@
     /**
      * @var string $cheminCorpsVue
      */
-    require __DIR__ . "{$cheminCorpsVue}";
+    require __DIR__ . "/{$cheminCorpsVue}";
     ?>
 </main>
 <footer>
