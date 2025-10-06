@@ -11,15 +11,17 @@ abstract class AbstractRepository
      */
     public function recuperer(): array
     {
-        $sql = "SELECT * FROM :table";
+        $nomDeTable = $this->getNomTable();
+        $sql = "SELECT * FROM $nomDeTable";
+        //$sql = "SELECT * FROM :table";
 
-        $pdoStatement = COnnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
         $values = [
             "table" =>  $this->getNomTable()
         ];
 
-        $pdoStatement->execute($values);
+        $pdoStatement->execute();
 
         $listeQuestions = array();
         foreach ($pdoStatement as $question) {

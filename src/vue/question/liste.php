@@ -23,6 +23,6 @@ foreach ($questions as $question) {
 </p>";
 }
 ?>
-<a href="controleurFrontal.php?controleur=question&action=afficherFormulaireCreation"> Créer un utilisateur </a>
+<a href="controleurFrontal.php?controleur=question&action=afficherFormulaireCreation"> Créer une Question </a>
 </body>
 </html>
