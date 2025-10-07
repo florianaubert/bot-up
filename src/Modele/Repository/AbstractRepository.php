@@ -13,13 +13,8 @@ abstract class AbstractRepository
     {
         $nomDeTable = $this->getNomTable();
         $sql = "SELECT * FROM $nomDeTable";
-        //$sql = "SELECT * FROM :table";
 
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-
-        $values = [
-            "table" =>  $this->getNomTable()
-        ];
 
         $pdoStatement->execute();
 

@@ -50,17 +50,17 @@ class QuestionRepository extends AbstractRepository
     protected function construireDepuisTableauSQL(array $questionFormatTableau) : Question {
         return new Question($questionFormatTableau['idQuestion'], $questionFormatTableau['titre'], $questionFormatTableau['plan']);
     }
-/*
-    public static function supprimerParLogin($login) {
-        $sql = "DELETE FROM utilisateur WHERE loginBaseDeDonnees = :login;";
+
+    public static function supprimerParLogin($id) {
+        $sql = "DELETE FROM question WHERE idQuestion = :id;";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
         $values = array(
-            "login" => $login,
+            "id" => $id,
         );
         $pdoStatement->execute($values);
     }
-
+/*
     public static function mettreAJour(Utilisateur $utilisateur) : int {
         $sql = "UPDATE utilisateur SET nomBaseDeDonnees = :nom, prenomBaseDeDonnees = :prenom WHERE loginBaseDeDonnees = :id;";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
