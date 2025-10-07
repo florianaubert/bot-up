@@ -9,25 +9,6 @@ use PDOException;
 class QuestionRepository extends AbstractRepository
 {
 
-    public static function recupererQuestionParLogin(string $id) : ?Question {
-        $sql = "SELECT * from question WHERE idQuestion = :id";
-        // Préparation de la requête
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-
-        $values = array(
-            "id" => $id,
-            //nomdutag => valeur, ...
-        );
-        // On donne les valeurs et on exécute la requête
-        $pdoStatement->execute($values);
-
-        // On récupère les résultats comme précédemment
-        // Note: fetch() renvoie false si pas d'utilisateur correspondant
-        $utilisateurFormatTableau = $pdoStatement->fetch();
-
-        return $utilisateurFormatTableau ? (new QuestionRepository())->construireDepuisTableauSQL($utilisateurFormatTableau):null;
-    }
-
     public static function ajouter(Question $question) : bool {
         try {
             $sql = "INSERT INTO question (idQuestion, titre, plan) VALUES (:value1, :value2, :value3)";
@@ -76,5 +57,10 @@ class QuestionRepository extends AbstractRepository
     protected function getNomTable(): string
     {
         return 'question';
+    }
+
+    protected function getNomClePrimaire(): string
+    {
+        return 'idQuestion';
     }
 }

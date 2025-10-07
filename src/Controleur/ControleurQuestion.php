@@ -23,14 +23,17 @@ class ControleurQuestion {
     }
 
     public static function afficherDetail() : void {
-        $question = QuestionRepository::recupererQuestionParLogin($_GET['login']);
+        $questions = (new QuestionRepository())->recuperer();
+        $question = (new QuestionRepository())->recupererParClePrimaire($_GET['id']);
         if ($question==null){
-            //require ('../vue/question/erreur.php');
-            self::afficherVue('question/erreur.php');
+            self::afficherErreur("problème avec la question");
         } else {
-            //appel au modèle pour gérer la BD
-            //require ('../vue/question/detail.php');  //"redirige" vers la vue
-            self::afficherVue('question/detail.php', ['question' => $question]);
+            self::afficherVue('vueGenerale.php', [
+                'titre' => 'Liste des Questions',
+                'questions' => $questions,
+                'cheminCorpsVue' => 'question/detail.php',
+                'question' => $question
+            ]);
         }
     }
 
