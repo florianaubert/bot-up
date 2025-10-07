@@ -56,15 +56,15 @@ class ControleurQuestion {
             'cheminCorpsVue' => 'question/erreur.php'
         ]);
     }
-/*
+
     public static function supprimer(){
-        UtilisateurRepository::supprimerParLogin($_GET['login']);
-        $utilisateurs = (new UtilisateurRepository())->recuperer();
+        QuestionRepository::supprimerParLogin($_GET['id']);
+        $questions = (new QuestionRepository())->recuperer();
         self::afficherVue('vueGenerale.php',[
-            'titre' => 'Liste des utilisateurs',
-            'utilisateurs' => $utilisateurs,
-            'login' => $_GET['login'],
-            'cheminCorpsVue' => 'utilisateur/utilisateurSupprime.php'
+            'titre' => 'Liste des questions',
+            'questions' => $questions,
+            'id' => $_GET['id'],
+            'cheminCorpsVue' => 'question/questionSupprime.php'
         ]);
     }
 
@@ -87,7 +87,7 @@ class ControleurQuestion {
             'login' => $_GET['login'],
             'cheminCorpsVue' => 'utilisateur/utilisateurMisAJour.php'
         ]);
-    }*/
+    }
 
 }
 ?>

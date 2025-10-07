@@ -15,11 +15,11 @@ echo "<h1>" . $titre . "</h1>";
 foreach ($questions as $question) {
     //$loginHTML = htmlspecialchars($utilisateur->getLogin());
     $titreHTML = htmlspecialchars($question->getTitre());
-    $loingURL = rawurlencode($question->getId());
+    $clePrimaireURL = rawurlencode($question->getId());
     echo "<p>{$titreHTML} 
-<a href='controleurFrontal.php?controleur=question&action=afficherDetail&login={$loingURL}'>{Voir Détails}</a>
-<a href='controleurFrontal.php?controleur=question&action=supprimer&login={$loingURL}'>{Supprimer}</a>
-<a href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&login={$loingURL}'>{Modifier}</a>
+<a href='controleurFrontal.php?controleur=question&action=afficherDetail&login={$clePrimaireURL}'>{Voir Détails}</a>
+<a href='controleurFrontal.php?controleur=question&action=supprimer&id={$clePrimaireURL}'>{Supprimer}</a>
+<a href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&login={$clePrimaireURL}'>{Modifier}</a>
 </p>";
 }
 ?>
