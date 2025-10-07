@@ -1,17 +1,10 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <title>Détail d'une Question</title>
-</head>
-<body>
+
 <?php
 /** @var \App\Vote\Modele\DataObject\Question $question */
 $titreHTML = htmlspecialchars($question->getTitre());
 $planHTML = htmlspecialchars($question->getPlan());
-
-echo "<p>{$titreHTML} ? Dont voici le plan :</p>";
+echo "<p>{$titreHTML} ?</p>";
+echo "<p>Dont voici le plan :</p>";
 echo "<p>{$planHTML}</p>";
+require "liste.php";
 ?>
-</body>
-</html>

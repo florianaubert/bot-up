@@ -17,9 +17,9 @@ foreach ($questions as $question) {
     $titreHTML = htmlspecialchars($question->getTitre());
     $clePrimaireURL = rawurlencode($question->getId());
     echo "<p>{$titreHTML} 
-<a href='controleurFrontal.php?controleur=question&action=afficherDetail&login={$clePrimaireURL}'>{Voir Détails}</a>
+<a href='controleurFrontal.php?controleur=question&action=afficherDetail&id={$clePrimaireURL}'>{Voir Détails}</a>
 <a href='controleurFrontal.php?controleur=question&action=supprimer&id={$clePrimaireURL}'>{Supprimer}</a>
-<a href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&login={$clePrimaireURL}'>{Modifier}</a>
+<a href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&id={$clePrimaireURL}'>{Modifier}</a>
 </p>";
 }
 ?>
