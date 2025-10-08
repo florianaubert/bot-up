@@ -2,6 +2,7 @@
 
 namespace App\Vote\Modele\Repository;
 
+use App\Vote\Modele\DataObject\AbstractDataObject;
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\Repository\ConnexionBaseDeDonnees;
 use PDOException;
@@ -9,39 +10,11 @@ use PDOException;
 class QuestionRepository extends AbstractRepository
 {
 
-    public static function ajouter(Question $question) : bool {
-        try {
-            $sql = "INSERT INTO question (idQuestion, titre, plan) VALUES (:value1, :value2, :value3)";
-
-            $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-
-            $values = array(
-                "value1" => $question->getId(),
-                "value2" => $question->getTitre(),
-                "value3" => $question->getPlan(),
-            );
-
-            $pdoStatement->execute($values);
-            return true;
-        } catch (PDOException $e) {
-            return false;
-        }
-    }
-
     protected function construireDepuisTableauSQL(array $questionFormatTableau) : Question {
         return new Question($questionFormatTableau['idQuestion'], $questionFormatTableau['titre'], $questionFormatTableau['plan']);
     }
 
-    public static function supprimerParLogin($id) {
-        $sql = "DELETE FROM question WHERE idQuestion = :id;";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-
-        $values = array(
-            "id" => $id,
-        );
-        $pdoStatement->execute($values);
-    }
-/*
+    /*
     public static function mettreAJour(Utilisateur $utilisateur) : int {
         $sql = "UPDATE utilisateur SET nomBaseDeDonnees = :nom, prenomBaseDeDonnees = :prenom WHERE loginBaseDeDonnees = :id;";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
@@ -62,5 +35,20 @@ class QuestionRepository extends AbstractRepository
     protected function getNomClePrimaire(): string
     {
         return 'idQuestion';
+    }
+
+    protected function getNomsColonnes(): array
+    {
+        return ["idQuestion", "titre", "plan"];
+    }
+
+    protected function formatTableauSQL(AbstractDataObject $objet): array
+    {
+        /** @var Question $objet */
+        return array(
+            "idQuestionTag" => $objet->getId(),
+            "titreTag" => $objet->getTitre(),
+            "planTag" => $objet->getPlan(),
+        );
     }
 }

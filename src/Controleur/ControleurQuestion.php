@@ -42,14 +42,18 @@ class ControleurQuestion {
     }
 
     public static function creerDepuisFormulaire() : void {
-        $question = new Question($_GET['id'],$_GET['titre'],$_GET['plan']);
-        QuestionRepository::ajouter($question);
-        $questions = (new QuestionRepository())->recuperer();
-        self::afficherVue('vueGenerale.php',[
-            'titre' => 'Liste des Questions',
-            'questions' => $questions,
-            'cheminCorpsVue' => 'question/questionCree.php'
-        ]);
+        $question = new Question(null,$_GET['titre'],$_GET['plan']);
+        $retour = new QuestionRepository()->ajouter($question);
+        $questions = new QuestionRepository()->recuperer();
+        if ($retour) {
+            self::afficherVue('vueGenerale.php', [
+                'titre' => 'Liste des Questions',
+                'questions' => $questions,
+                'cheminCorpsVue' => 'question/questionCree.php'
+            ]);
+        } else {
+            self::afficherErreur('question non crée');
+        }
     }
 
     public static function afficherErreur(string $messageErreur = ""){
@@ -61,12 +65,11 @@ class ControleurQuestion {
     }
 
     public static function supprimer(){
-        QuestionRepository::supprimerParLogin($_GET['id']);
-        $questions = (new QuestionRepository())->recuperer();
+        new QuestionRepository()->supprimerParLogin($_GET['id']);
+        $questions = new QuestionRepository()->recuperer();
         self::afficherVue('vueGenerale.php',[
             'titre' => 'Liste des questions',
             'questions' => $questions,
-            'id' => $_GET['id'],
             'cheminCorpsVue' => 'question/questionSupprime.php'
         ]);
     }
