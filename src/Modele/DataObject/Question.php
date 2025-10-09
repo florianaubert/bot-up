@@ -6,7 +6,7 @@ class Question extends AbstractDataObject
 {
     private string $titre;
     private string $plan;
-    private string $id;
+    private ?int $id;
 
     // un getter
     public function getTitre(): string {
@@ -22,18 +22,18 @@ class Question extends AbstractDataObject
     public function setPlan(string $plan){
         $this->plan=$plan;
     }
-    public function getId() : string {
+    public function getId() : ?int {
         return $this->id;
     }
-    public function setId(string $id){
-        $this->id=substr($id,0,64);
+    public function setId(int $id){
+        $this->id=$id;
     }
 
     // un constructeur
-    public function __construct(string $id, string $titre, string $plan) {
+    public function __construct(?int $id, string $titre, string $plan) {
         $this->plan = $plan;
         $this->titre = $titre;
-        $this->id = substr($id,0,64);
+        $this->id = $id;
     }
 
 }

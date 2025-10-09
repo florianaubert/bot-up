@@ -4,9 +4,44 @@ namespace App\Vote\Modele\Repository;
 
 use App\Vote\Modele\DataObject\AbstractDataObject;
 use App\Vote\Modele\DataObject\Question;
+use PDOException;
 
 abstract class AbstractRepository
 {
+    public function ajouter(AbstractDataObject $objet): bool
+    {
+        //try {
+            $nomDeTable = $this->getNomTable();
+            $tabColonnes = $this->getNomsColonnes();
+            $nomColonnes = join(",", $tabColonnes);
+            $valueColonnes = $tabColonnes;
+            for ($i=0;$i<count($tabColonnes);$i++){
+                $valueColonnes[$i] = ':'.$valueColonnes[$i].'Tag';
+            }
+            $valueColonnes = join(",", $valueColonnes);
+            $sql = "INSERT INTO $nomDeTable ($nomColonnes) VALUES ($valueColonnes)";
+
+            $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+
+
+            $pdoStatement->execute($this->formatTableauSQL($objet));
+            return true;
+        /*} catch (PDOException $e) {
+            return false;
+        }*/
+    }
+
+    public function supprimerParLogin($valeurClePrimaire)
+    {
+        $sql = "DELETE FROM {$this->getNomTable()} WHERE {$this->getNomClePrimaire()} = :valeurClePrimaireTag;";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+
+        $values = array(
+            "valeurClePrimaireTag" => $valeurClePrimaire,
+        );
+        $pdoStatement->execute($values);
+    }
+
     public function recupererParClePrimaire(string $clePrimaire): ?AbstractDataObject
     {
         $nomClePrimaire = $this->getNomClePrimaire();
@@ -51,5 +86,11 @@ abstract class AbstractRepository
     protected abstract function getNomTable(): string;
 
     protected abstract function getNomClePrimaire(): string;
+
+    /** @return string[] */
+    protected abstract function getNomsColonnes(): array;
+
+    protected abstract function formatTableauSQL(AbstractDataObject $objet): array;
+
     protected abstract function construireDepuisTableauSQL(array $objetFormatTableau) : AbstractDataObject;
 }
