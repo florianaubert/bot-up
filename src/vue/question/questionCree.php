@@ -1,3 +1,3 @@
 <?php
-echo "<p>La question a bien été créé !</p>";
+echo "<p>La question a bien été créée !</p>";
 require "liste.php";

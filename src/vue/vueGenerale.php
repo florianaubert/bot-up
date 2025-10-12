@@ -14,9 +14,9 @@
     <nav>
         <ul>
             <li>
-                <a href="controleurFrontal.php?">Gestion des Questions</a>
+                <a href="controleurFrontal.php?controleur=question">Gestion des Questions</a>
             </li><li>
-                <a href="controleurFrontal.php?action=">Gestion des trajets</a>
+                <a href="controleurFrontal.php?controleur=proposition">Gestion des Propositions</a>
             </li>
         </ul>
     </nav>
