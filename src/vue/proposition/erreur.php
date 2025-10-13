@@ -3,5 +3,5 @@
 if (empty($message)) {
     $message = "Problème avec la proposition";
 }
-echo "<p> $message </p>";
+echo "<p class='notification is-danger'> $message </p>";
 ?>

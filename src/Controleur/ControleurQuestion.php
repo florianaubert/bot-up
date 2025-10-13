@@ -14,7 +14,7 @@ class ControleurQuestion {
 
     // Déclaration de type de retour void : la fonction ne retourne pas de valeur
     public static function afficherListe() : void {
-        $questions = (new QuestionRepository())->recuperer();
+        $questions = new QuestionRepository()->recuperer();
         self::afficherVue('vueGenerale.php', [
             'titre' => 'Liste des questions',
             'questions' => $questions,

@@ -2,7 +2,9 @@
 
 namespace App\Vote\Controleur;
 use App\Vote\Modele\DataObject\Proposition;
+use App\Vote\Modele\Repository\ConnexionBaseDeDonnees;
 use App\Vote\Modele\Repository\PropositionRepository;
+use App\Vote\Modele\Repository\QuestionRepository;
 
 class ControleurProposition {
 
@@ -20,39 +22,88 @@ class ControleurProposition {
         ]);
     }
 
+    public static function afficherListeParQuestion() : void {
+        if(isset($_GET['idQuestion'])){
+            $idQuestion = $_GET['idQuestion'];
+            $question = new QuestionRepository()->recupererParClePrimaire($idQuestion);
+            if($question != null) {
+                $propositions = new PropositionRepository()->recupererParIdQuestion($idQuestion);
+                self::afficherVue('vueGenerale.php', [
+                    'titre' => "Liste des propositions pour la question $idQuestion",
+                    'propositions' => $propositions,
+                    'cheminCorpsVue' => 'proposition/listeParQuestion.php',
+                    'idQuestion' => $idQuestion,
+                ]);
+            }
+            else {
+                self::afficherErreur("La question n'existe pas");
+            }
+        }
+        else {
+            self::afficherErreur("Vous n'avez pas choisi de question");
+        }
+    }
+
     public static function afficherDetail() : void {
-        $propositions = (new PropositionRepository())->recuperer();
-        $proposition = (new PropositionRepository())->recupererParClePrimaire($_GET['id']);
-        if ($proposition==null){
-            self::afficherErreur("problème avec la proposition");
-        } else {
-            self::afficherVue('vueGenerale.php', [
-                'titre' => 'Liste des Propositions',
-                'propositions' => $propositions,
-                'cheminCorpsVue' => 'proposition/detail.php',
-                'proposition' => $proposition
-            ]);
+        if(isset($_GET['id'])) {
+            $proposition = new PropositionRepository()->recupererParClePrimaire($_GET['id']);
+            if ($proposition == null) {
+                self::afficherErreur("La proposition n'existe pas");
+            } else {
+                self::afficherVue('vueGenerale.php', [
+                    'cheminCorpsVue' => 'proposition/detail.php',
+                    'proposition' => $proposition
+                ]);
+            }
+        }
+        else {
+            self::afficherErreur("Vous n'avez pas choisi de proposition");
         }
     }
 
     public static function afficherFormulaireCreation() : void {
-        self::afficherVue('/../vue/vueGenerale.php',
-            ["titre" => "Formulaire de création de proposition",
-                "cheminCorpsVue" => "/proposition/formulaireCreation.php"]);
+        if(isset($_GET['idQuestion'])){
+            $idQuestion = $_GET['idQuestion'];
+            $question = new QuestionRepository()->recupererParClePrimaire($idQuestion);
+            if($question != null) {
+                self::afficherVue('/../vue/vueGenerale.php',
+                    ["cheminCorpsVue" => "/proposition/formulaireCreation.php",
+                        "idQuestion" => $idQuestion]);
+            }
+            else {
+                self::afficherErreur("La question n'existe pas");
+            }
+        }
+        else {
+            self::afficherErreur("Vous n'avez pas choisi de question");
+        }
     }
 
     public static function creerDepuisFormulaire() : void {
-        $proposition = new Proposition(null);
-        $retour = new PropositionRepository()->ajouter($proposition);
-        $propositions = new PropositionRepository()->recuperer();
-        if ($retour) {
-            self::afficherVue('vueGenerale.php', [
-                'titre' => 'Liste des Propositions',
-                'propositions' => $propositions,
-                'cheminCorpsVue' => 'proposition/propositionCree.php'
-            ]);
-        } else {
-            self::afficherErreur('proposition non crée');
+        if(isset($_GET['idQuestion'])) {
+            $idQuestion = $_GET['idQuestion'];
+            $question = new QuestionRepository()->recupererParClePrimaire($idQuestion);
+            if($question != null) {
+                $proposition = new Proposition(null, $idQuestion, $_GET['description']);
+                $retour = new PropositionRepository()->ajouter($proposition);
+                $propositions = new PropositionRepository()->recupererParIdQuestion($idQuestion);
+                if ($retour) {
+                    self::afficherVue('vueGenerale.php', [
+                        'titre' => "Liste des Propositions pour la question $idQuestion",
+                        'propositions' => $propositions,
+                        'cheminCorpsVue' => 'proposition/propositionCree.php',
+                        'idQuestion' => $idQuestion,
+                    ]);
+                } else {
+                    self::afficherErreur('Proposition non créee');
+                }
+            }
+            else {
+                self::afficherErreur('La question n\'existe pas');
+            }
+        }
+        else {
+            self::afficherErreur("Vous n'avez pas choisi de question");
         }
     }
 
@@ -65,13 +116,70 @@ class ControleurProposition {
     }
 
     public static function supprimer(){
-        new PropositionRepository()->supprimerParLogin($_GET['id']);
-        $propositions = new PropositionRepository()->recuperer();
-        self::afficherVue('vueGenerale.php',[
-            'titre' => 'Liste des propositions',
-            'propositions' => $propositions,
-            'cheminCorpsVue' => 'proposition/propositionSupprime.php'
-        ]);
+        if(isset($_GET['id'])) {
+            $proposition = new PropositionRepository()->recupererParClePrimaire($_GET['id']);
+            if($proposition != null) {
+                new PropositionRepository()->supprimerParLogin($_GET['id']);
+                self::afficherVue('vueGenerale.php', [
+                    'cheminCorpsVue' => 'proposition/propositionSupprime.php'
+                ]);
+            }
+            else {
+                self::afficherErreur("La proposition n'existe pas");
+            }
+        }
+        else {
+            self::afficherErreur("Vous n'avez pas choisi de proposition");
+        }
+    }
+
+    public static function afficherFormulaireMiseAJour(){
+        if(isset($_GET['id'])) {
+            $proposition = new PropositionRepository()->recupererParClePrimaire($_GET['id']);
+            if($proposition != null) {
+                self::afficherVue('vueGenerale.php', [
+                    'titre' => 'Formulaire de modification d\'une proposition',
+                    'proposition' => $proposition,
+                    'cheminCorpsVue' => 'proposition/formulaireMiseAJour.php'
+                ]);
+            }
+            else {
+                self::afficherErreur("La proposition n'existe pas");
+            }
+        }
+        else {
+            self::afficherErreur("Vous n'avez pas choisi de proposition");
+        }
+    }
+
+    public static function mettreAJour(){
+        if(isset($_GET['id'])) {
+            if(isset($_GET['idQuestion'])) {
+                $id = $_GET['id'];
+                $idQuestion = $_GET['idQuestion'];
+                $proposition = new PropositionRepository()->recupererParClePrimaireEtIdQuestion($id, $idQuestion);
+                if($proposition != null) {
+                    $proposition = new Proposition($id, $idQuestion, $_GET['description']);
+                    new PropositionRepository()->mettreAjour($proposition);
+                    $propositions = new PropositionRepository()->recupererParIdQuestion($idQuestion);
+                    self::afficherVue('vueGenerale.php', [
+                        'titre' => "Liste des Propositions pour la question $idQuestion",
+                        'propositions' => $propositions,
+                        'idQuestion' => $idQuestion,
+                        'cheminCorpsVue' => 'proposition/propositionMiseAJour.php'
+                    ]);
+                }
+                else {
+                    self::afficherErreur("La proposition n'existe pas");
+                }
+            }
+            else {
+                self::afficherErreur("Vous n'avez pas choisi de question");
+            }
+        }
+        else {
+            self::afficherErreur("Vous n'avez pas choisi de proposition");
+        }
     }
 
 }

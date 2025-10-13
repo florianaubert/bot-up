@@ -31,6 +31,24 @@ abstract class AbstractRepository
         }*/
     }
 
+    public function mettreAJour(AbstractDataObject $objet): void
+    {
+        $nomsColonnes = $this->getNomsColonnes();
+        $valuesColonnes = $nomsColonnes;
+        for($i = 0; $i < count($valuesColonnes); $i++) {
+            $valuesColonnes[$i] = ":" . $valuesColonnes[$i] . "Tag";
+        }
+        $tout = [];
+        for($j = 0; $j < count($nomsColonnes); $j++) {
+            $tout[$j] = $nomsColonnes[$j] . "= " . $valuesColonnes[$j];
+        }
+        $final = join(",", $tout);
+        $sql = "UPDATE {$this->getNomTable()} SET $final WHERE {$this->getNomClePrimaire()}= :{$this->getNomClePrimaire()}Tag;";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = $this->formatTableauSQL($objet);
+        $pdoStatement->execute($values);
+    }
+
     public function supprimerParLogin($valeurClePrimaire)
     {
         $sql = "DELETE FROM {$this->getNomTable()} WHERE {$this->getNomClePrimaire()} = :valeurClePrimaireTag;";
@@ -52,7 +70,6 @@ abstract class AbstractRepository
 
         $values = array(
             "id" => $clePrimaire,
-            //nomdutag => valeur, ...
         );
         // On donne les valeurs et on exécute la requête
         $pdoStatement->execute($values);

@@ -29,7 +29,6 @@ class Question extends AbstractDataObject
         $this->id=$id;
     }
 
-    // un constructeur
     public function __construct(?int $id, string $titre, string $plan) {
         $this->plan = $plan;
         $this->titre = $titre;
