@@ -10,16 +10,15 @@
         echo $titre; ?></title>
 </head>
 <body>
-<<<<<<< src/vue/vueGenerale.php
 
 <header class="navbar is-primary">
     <nav class="navbar-menu">
         <ul class="navbar-start">
             <li class="navbar-item">
-                <a class="has-text-white" href="controleurFrontal.php?">Gestion des Questions</a>
+                <a class="has-text-white" href="controleurFrontal.php?controleur=question">Gestion des Questions</a>
             </li>
             <li class="navbar-item">
-                <a class="has-text-white" href="controleurFrontal.php?action=">Gestion des Propositions</a>
+                <a class="has-text-white" href="controleurFrontal.php?controleur=proposition">Gestion des Propositions</a>
             </li>
         </ul>
     </nav>
