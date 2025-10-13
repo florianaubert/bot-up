@@ -38,7 +38,7 @@ class ControleurQuestion {
     }
 
     public static function afficherFormulaireCreation() : void {
-        self::afficherVue('question/formulaireCreation.php');
+        self::afficherVue('vueGenerale.php', ['titre' => 'Formulaire de création d\'une question', 'cheminCorpsVue' => 'question/formulaireCreation.php']);
     }
 
     public static function creerDepuisFormulaire() : void {

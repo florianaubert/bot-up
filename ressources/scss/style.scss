@@ -1,0 +1,12 @@
+$primary: #ff9000;
+$link: #182e87;
+
+@use "../bulma/sass" with (
+  $primary: $primary,
+  $link: $link
+);
+
+//commande pour activer le watcher : npx sass ressources/scss/style.scss ressources/css/style.css --watch
+
+
+

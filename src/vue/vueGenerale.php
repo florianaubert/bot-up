@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="../ressources/css/style.css">
@@ -10,29 +10,37 @@
         echo $titre; ?></title>
 </head>
 <body>
-<header>
-    <nav>
-        <ul>
-            <li>
-                <a href="controleurFrontal.php?controleur=question">Gestion des Questions</a>
-            </li><li>
-                <a href="controleurFrontal.php?controleur=proposition">Gestion des Propositions</a>
+<<<<<<< src/vue/vueGenerale.php
+
+<header class="navbar is-primary">
+    <nav class="navbar-menu">
+        <ul class="navbar-start">
+            <li class="navbar-item">
+                <a class="has-text-white" href="controleurFrontal.php?">Gestion des Questions</a>
+            </li>
+            <li class="navbar-item">
+                <a class="has-text-white" href="controleurFrontal.php?action=">Gestion des Propositions</a>
             </li>
         </ul>
     </nav>
 </header>
-<main>
-    <?php
-    /**
-     * @var string $cheminCorpsVue
-     */
-    require __DIR__ . "/{$cheminCorpsVue}";
-    ?>
+
+<main class="section">
+    <div class="container">
+        <?php
+        /**
+         * @var string $cheminCorpsVue
+         */
+        require __DIR__ . "/{$cheminCorpsVue}";
+        ?>
+    </div>
 </main>
-<footer>
-    <p>
-        Site de Vote de BotUp
-    </p>
+
+<footer class="footer has-background-primary has-text-white">
+    <div class="content has-text-centered">
+        <p>Site de Vote de BotUp</p>
+    </div>
 </footer>
+
 </body>
 </html>

@@ -1,28 +1,24 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <title>Liste des utilisateurs</title>
-</head>
-<body>
 <?php
 /** @var string $titre */
-
 use App\Vote\Modele\DataObject\Question;
 
-echo "<h1>" . $titre . "</h1>";
+echo "<h1 class='title'>{$titre}</h1>";
+
 /** @var Question[] $questions */
 foreach ($questions as $question) {
-    //$loginHTML = htmlspecialchars($utilisateur->getLogin());
     $titreHTML = htmlspecialchars($question->getTitre());
     $clePrimaireURL = rawurlencode($question->getId());
-    echo "<p>{$titreHTML} 
-<a href='controleurFrontal.php?controleur=question&action=afficherDetail&id={$clePrimaireURL}'>{Voir Détails}</a>
-<a href='controleurFrontal.php?controleur=question&action=supprimer&id={$clePrimaireURL}'>{Supprimer}</a>
-<a href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&id={$clePrimaireURL}'>{Modifier}</a>
-</p>";
+
+    echo "<div class='box'>";
+    echo "<p class='subtitle'>{$titreHTML}</p>";
+    echo "<div class='buttons'>";
+    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=question&action=afficherDetail&id={$clePrimaireURL}'>Voir Détails</a>";
+    echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=question&action=supprimer&id={$clePrimaireURL}'>Supprimer</a>";
+    //echo "<a class='button is-warning is-light' href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&id={$clePrimaireURL}'>Modifier</a>";
+    echo "</div>";
+    echo "</div>";
 }
+
+// Bouton pour créer une nouvelle question
+echo "<a class='button is-primary mt-4' href='controleurFrontal.php?controleur=question&action=afficherFormulaireCreation'>Créer une Question</a>";
 ?>
-<a href="controleurFrontal.php?controleur=question&action=afficherFormulaireCreation"> Créer une Question </a>
-</body>
-</html>
