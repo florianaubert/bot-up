@@ -7,10 +7,12 @@ $chargeurDeClasse->register();
 // enregistrement d'une association "espace de nom" → "dossier"
 $chargeurDeClasse->addNamespace('App\Vote', __DIR__ . '/../src');
 // On récupère l'action passée dans l'URL
-$action = isset($_GET['action']) ? $_GET["action"] : "afficherListe";
+$action = $_GET['action'] ?? "afficherListe";
+//$action = isset($_GET['action']) ? $_GET['action'] : "afficherListe"
 
 //$controleur = isset($_GET['controleur'])?$_GET['controleur']:"utilisateur";
-$controleur = 'question';
+$controleur = $_GET['controleur'] ?? 'question';
+//$controleur = isset($_GET['controleur']) ? $_GET['controleur'] : 'question';
 $nomDeClasseControleur = "App\Vote\Controleur\Controleur" . ucfirst($controleur);
 
 //if (class_exists($nomDeClasseControleur)) {
