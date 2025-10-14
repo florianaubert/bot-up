@@ -8,7 +8,8 @@ use App\Vote\Modele\DataObject\Proposition;
 class PropositionRepository extends AbstractRepository {
 
     protected function construireDepuisTableauSQL(array $propositionFormatTableau) : Proposition {
-        return new Proposition($propositionFormatTableau['idProposition']);
+        return new Proposition($propositionFormatTableau['idProposition'], $propositionFormatTableau['idQuestion'],
+            $propositionFormatTableau['description']);
     }
 
     protected function getNomTable(): string
@@ -23,7 +24,7 @@ class PropositionRepository extends AbstractRepository {
 
     protected function getNomsColonnes(): array
     {
-        return ["idProposition"];
+        return ["idProposition", "idQuestion", "description"];
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
@@ -31,7 +32,46 @@ class PropositionRepository extends AbstractRepository {
         /** @var Proposition $objet */
         return [
             "idPropositionTag" => $objet->getId(),
+            "idQuestionTag" => $objet->getIdQuestion(),
+            "descriptionTag" => $objet->getDescription(),
         ];
+    }
+
+    /**
+     * @param int $idQuestion
+     * @return array
+     */
+    public function recupererParIdQuestion(int $idQuestion): array
+    {
+        $nomDeTable = new PropositionRepository()->getNomTable();
+        $sql = "SELECT * FROM $nomDeTable WHERE idQuestion = :idQuestionTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = [
+            'idQuestionTag' => $idQuestion,
+        ];
+        $pdoStatement->execute($values);
+        $propositions = [];
+        foreach ($pdoStatement as $proposition) {
+            $propositions[] = new PropositionRepository()->construireDepuisTableauSQL($proposition);
+        }
+        return $propositions;
+    }
+
+    public function recupererParClePrimaireEtIdQuestion(int $clePrimaire, int $idQuestion): array
+    {
+        $nomDeTable = new PropositionRepository()->getNomTable();
+        $sql = "SELECT * FROM $nomDeTable WHERE {$this->getNomClePrimaire()} = :clePrimaireTag AND idQuestion = :idQuestionTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = [
+            'clePrimaireTag' => $clePrimaire,
+            'idQuestionTag' => $idQuestion,
+        ];
+        $pdoStatement->execute($values);
+        $propositions = [];
+        foreach ($pdoStatement as $proposition) {
+            $propositions[] = new PropositionRepository()->construireDepuisTableauSQL($proposition);
+        }
+        return $propositions;
     }
 
 }

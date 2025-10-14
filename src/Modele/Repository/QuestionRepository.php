@@ -45,10 +45,10 @@ class QuestionRepository extends AbstractRepository
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
         /** @var Question $objet */
-        return array(
+        return [
             "idQuestionTag" => $objet->getId(),
             "titreTag" => $objet->getTitre(),
             "planTag" => $objet->getPlan(),
-        );
+        ];
     }
 }

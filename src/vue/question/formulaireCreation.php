@@ -3,7 +3,7 @@
     <input type="hidden" name="action" value="creerDepuisFormulaire">
 
     <fieldset class="box">
-        <legend class="title is-4">Mon formulaire :</legend>
+        <legend class="title is-4">Création d'une question :</legend>
 
         <div class="field">
             <label class="label" for="titre_id">Titre</label>
