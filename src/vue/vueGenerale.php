@@ -15,11 +15,11 @@
     <nav class="navbar-menu">
         <ul class="navbar-start">
             <li class="navbar-item">
-                <a class="has-text-white" href="controleurFrontal.php?controleur=question">Gestion des Questions</a>
+                <a href="controleurFrontal.php?controleur=question">Gestion des Questions</a>
             </li>
-            <li class="navbar-item">
-                <a class="has-text-white" href="controleurFrontal.php?controleur=proposition">Gestion des Propositions</a>
-            </li>
+            <!--<li class="navbar-item">
+                <a href="controleurFrontal.php?controleur=proposition">Gestion des Propositions</a>
+            </li>-->
         </ul>
     </nav>
 </header>
@@ -35,7 +35,7 @@
     </div>
 </main>
 
-<footer class="footer has-background-primary has-text-white">
+<footer class="footer has-background-primary">
     <div class="content has-text-centered">
         <p>Site de Vote de BotUp</p>
     </div>
