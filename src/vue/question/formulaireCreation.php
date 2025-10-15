@@ -20,6 +20,13 @@
         </div>
 
         <div class="field">
+            <label class="label" for="commentaire_id">Commentaire</label>
+            <div class="control">
+                <input class="input" type="text" placeholder="Commentaire (facultatif)" name="commentaire" id="commentaire_id">
+            </div>
+        </div>
+
+        <div class="field">
             <div class="control">
                 <button type="submit" class="button is-primary">Envoyer</button>
             </div>
