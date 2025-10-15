@@ -14,7 +14,7 @@ foreach ($questions as $question) {
     echo "<div class='buttons'>";
     echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=question&action=afficherDetail&id={$clePrimaireURL}'>Voir Détails</a>";
     echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=question&action=supprimer&id={$clePrimaireURL}'>Supprimer</a>";
-    //echo "<a class='button is-warning is-light' href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&id={$clePrimaireURL}'>Modifier</a>";
+    echo "<a class='button is-warning is-light' href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&id={$clePrimaireURL}'>Modifier</a>";
     echo "</div>";
     echo "</div>";
 }

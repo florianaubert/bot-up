@@ -8,6 +8,8 @@ class Question extends AbstractDataObject
     private string $plan;
     private ?int $id;
 
+    private string $commentaire;
+
     // un getter
     public function getTitre(): string {
         return $this->titre;
@@ -29,10 +31,21 @@ class Question extends AbstractDataObject
         $this->id=$id;
     }
 
-    public function __construct(?int $id, string $titre, string $plan) {
+    public function getCommentaire(): string
+    {
+        return $this->commentaire;
+    }
+
+    public function setCommentaire(string $commentaire): void
+    {
+        $this->commentaire = $commentaire;
+    }
+
+    public function __construct(?int $id, string $titre, string $plan, string $commentaire) {
         $this->plan = $plan;
         $this->titre = $titre;
         $this->id = $id;
+        $this->commentaire = $commentaire;
     }
 
 }
