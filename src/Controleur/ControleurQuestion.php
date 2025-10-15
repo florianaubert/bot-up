@@ -42,7 +42,7 @@ class ControleurQuestion {
     }
 
     public static function creerDepuisFormulaire() : void {
-        $question = new Question(null,$_GET['titre'],$_GET['plan']);
+        $question = new Question(null,$_GET['titre'],$_GET['plan'], $_GET['commentaire']);
         $retour = new QuestionRepository()->ajouter($question);
         $questions = new QuestionRepository()->recuperer();
         if ($retour) {
@@ -75,23 +75,24 @@ class ControleurQuestion {
     }
 
     public static function afficherFormulaireMiseAJour(){
-        $utilisateur =  UtilisateurRepository::recupererUtilisateurParLogin($_GET['login']);
+        $question =  new QuestionRepository()->recupererParClePrimaire($_GET['id']);
         self::afficherVue('vueGenerale.php',[
             'titre' => 'Formulaire Modification',
-            'utilisateur' => $utilisateur,
-            'cheminCorpsVue' => 'utilisateur/formulaireMiseAJour.php'
+            'question' => $question,
+            'cheminCorpsVue' => 'question/formulaireMiseAJour.php'
         ]);
     }
 
     public static function mettreAJour(){
-        $utilisateur = new Utilisateur($_GET['login'],$_GET['nom'],$_GET['prenom']);
-        UtilisateurRepository::mettreAjour($utilisateur);
-        $utilisateurs = (new UtilisateurRepository())->recuperer();
+        $attributs = new QuestionRepository()->recupererParClePrimaire($_GET['id']);
+        $question = new Question($_GET['id'],$attributs->getTitre(),$attributs->getPlan(), $_GET['commentaire']);
+        new QuestionRepository()->mettreAJour($question);
+
+        $questions = new QuestionRepository()->recuperer();
         self::afficherVue('vueGenerale.php',[
-            'titre' => 'Liste des utilisateurs',
-            'utilisateurs' => $utilisateurs,
-            'login' => $_GET['login'],
-            'cheminCorpsVue' => 'utilisateur/utilisateurMisAJour.php'
+            'titre' => 'Liste des questions',
+            'questions' => $questions,
+            'cheminCorpsVue' => 'question/questionMisAJour.php'
         ]);
     }
 

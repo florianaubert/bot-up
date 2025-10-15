@@ -11,22 +11,19 @@ class QuestionRepository extends AbstractRepository
 {
 
     protected function construireDepuisTableauSQL(array $questionFormatTableau) : Question {
-        return new Question($questionFormatTableau['idQuestion'], $questionFormatTableau['titre'], $questionFormatTableau['plan']);
+        return new Question($questionFormatTableau['idQuestion'], $questionFormatTableau['titre'], $questionFormatTableau['plan'], $questionFormatTableau["commentaire"]);
     }
 
-    /*
-    public static function mettreAJour(Utilisateur $utilisateur) : int {
-        $sql = "UPDATE utilisateur SET nomBaseDeDonnees = :nom, prenomBaseDeDonnees = :prenom WHERE loginBaseDeDonnees = :id;";
+
+    /*public static function mettreAJour(Question $question) : void {
+        $sql = "UPDATE question SET commentaire = :com WHERE loginBaseDeDonnees = :id;";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = array(
-            'nom' => $utilisateur->getNom(),
-            'prenom' => $utilisateur->getPrenom(),
-            'id' => $utilisateur->getLogin(),
+            'com' =>
         );
         $pdoStatement->execute($values);
-        return $pdoStatement->rowCount();
-    }
-*/
+    }*/
+
     protected function getNomTable(): string
     {
         return 'question';
@@ -39,7 +36,7 @@ class QuestionRepository extends AbstractRepository
 
     protected function getNomsColonnes(): array
     {
-        return ["idQuestion", "titre", "plan"];
+        return ["idQuestion", "titre", "plan", "commentaire"];
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
@@ -49,6 +46,7 @@ class QuestionRepository extends AbstractRepository
             "idQuestionTag" => $objet->getId(),
             "titreTag" => $objet->getTitre(),
             "planTag" => $objet->getPlan(),
+            "commentaireTag" => $objet->getCommentaire()
         ];
     }
 }

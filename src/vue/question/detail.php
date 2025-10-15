@@ -2,6 +2,7 @@
 /** @var \App\Vote\Modele\DataObject\Question $question */
 $titreHTML = htmlspecialchars($question->getTitre());
 $planHTML = htmlspecialchars($question->getPlan());
+$commentaireHTML = htmlspecialchars($question->getCommentaire());
 $clePrimaireURL = rawurlencode($question->getId());
 ?>
 
@@ -9,6 +10,8 @@ $clePrimaireURL = rawurlencode($question->getId());
     <p class="title is-5"><?php echo $titreHTML; ?> ?</p><br>
     <p class="subtitle is-6">Voici le plan :</p>
     <p class="content"><?php echo $planHTML; ?></p>
+    <p class="subtitle is-6">Commentaire :</p>
+    <p class="content"><?php echo $commentaireHTML; ?></p>
 </div>
 
 <?php
