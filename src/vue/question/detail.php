@@ -19,5 +19,4 @@ Voir la liste des propositions</a>";
 echo "<a class='button is-primary mt-4' 
 href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireCreation&idQuestion=$clePrimaireURL'>
 Créer une Proposition</a></div>";
-//require "liste.php";
 ?>
