@@ -17,7 +17,7 @@
         <div class="field">
             <label class="label" for="description_id">Description</label>
             <div class="control">
-                <input class="InputAddOn-field" type="text" value=<?= htmlspecialchars($proposition->getDescription()) ?>
+                <input class="input" type="text" value=<?= htmlspecialchars($proposition->getDescription()) ?>
                 name="description" id="description_id" required>
             </div>
         </div>

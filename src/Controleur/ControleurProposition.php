@@ -86,18 +86,24 @@ class ControleurProposition {
             $idQuestion = $_GET['idQuestion'];
             $question = new QuestionRepository()->recupererParClePrimaire($idQuestion);
             if($question != null) {
-                $proposition = new Proposition(null, $idQuestion, $_GET['description']);
-                $retour = new PropositionRepository()->ajouter($proposition);
-                $propositions = new PropositionRepository()->recupererParIdQuestion($idQuestion);
-                if ($retour) {
-                    self::afficherVue('vueGenerale.php', [
-                        'titre' => "Liste des Propositions pour la question $idQuestion",
-                        'propositions' => $propositions,
-                        'cheminCorpsVue' => 'proposition/propositionCree.php',
-                        'idQuestion' => $idQuestion,
-                    ]);
-                } else {
-                    self::afficherErreur('Proposition non créee');
+                if(isset($_GET['description']) && $_GET['description'] != null) {
+                    $description = $_GET['description'];
+                    $proposition = new Proposition(null, $idQuestion, $description);
+                    $retour = new PropositionRepository()->ajouter($proposition);
+                    $propositions = new PropositionRepository()->recupererParIdQuestion($idQuestion);
+                    if ($retour) {
+                        self::afficherVue('vueGenerale.php', [
+                            'titre' => "Liste des Propositions pour la question $idQuestion",
+                            'propositions' => $propositions,
+                            'cheminCorpsVue' => 'proposition/propositionCree.php',
+                            'idQuestion' => $idQuestion,
+                        ]);
+                    } else {
+                        self::afficherErreur('Proposition non créee');
+                    }
+                }
+                else {
+                    self::afficherErreur('Vous n\'avez pas saisi de description');
                 }
             }
             else {
@@ -162,15 +168,20 @@ class ControleurProposition {
                 $idQuestion = $_GET['idQuestion'];
                 $proposition = new PropositionRepository()->recupererParClePrimaireEtIdQuestion($id, $idQuestion);
                 if($proposition != null) {
-                    $proposition = new Proposition($id, $idQuestion, $_GET['description']);
-                    new PropositionRepository()->mettreAjour($proposition);
-                    $propositions = new PropositionRepository()->recupererParIdQuestion($idQuestion);
-                    self::afficherVue('vueGenerale.php', [
-                        'titre' => "Liste des Propositions pour la question $idQuestion",
-                        'propositions' => $propositions,
-                        'idQuestion' => $idQuestion,
-                        'cheminCorpsVue' => 'proposition/propositionMiseAJour.php'
-                    ]);
+                    if(isset($_GET['description']) && $_GET['description'] != null) {
+                        $proposition = new Proposition($id, $idQuestion, $_GET['description']);
+                        new PropositionRepository()->mettreAjour($proposition);
+                        $propositions = new PropositionRepository()->recupererParIdQuestion($idQuestion);
+                        self::afficherVue('vueGenerale.php', [
+                            'titre' => "Liste des Propositions pour la question $idQuestion",
+                            'propositions' => $propositions,
+                            'idQuestion' => $idQuestion,
+                            'cheminCorpsVue' => 'proposition/propositionMiseAJour.php'
+                        ]);
+                    }
+                    else {
+                        self::afficherErreur("Vous n'avez pas saisi de description");
+                    }
                 }
                 else {
                     self::afficherErreur("La proposition n'existe pas");
