@@ -30,7 +30,7 @@
             <label class="label" for="commentaire_id">Commentaire</label>
             <div class="control">
                 <input class="input" type="text" value="<?= htmlspecialchars($question->getCommentaire()) ?>"
-                       name="commentaire" id="commentaire_id" required>
+                       name="commentaire" id="commentaire_id">
             </div>
         </div>
 

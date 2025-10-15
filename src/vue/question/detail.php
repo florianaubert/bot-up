@@ -10,8 +10,14 @@ $clePrimaireURL = rawurlencode($question->getId());
     <p class="title is-5"><?php echo $titreHTML; ?> ?</p><br>
     <p class="subtitle is-6">Voici le plan :</p>
     <p class="content"><?php echo $planHTML; ?></p>
-    <p class="subtitle is-6">Commentaire :</p>
-    <p class="content"><?php echo $commentaireHTML; ?></p>
+    <?php
+        if (!empty($question->getCommentaire())){
+            echo '<p class="subtitle is-6">Commentaire :</p>';
+            echo "<p class='content'> {$commentaireHTML} </p>";
+        }
+    ?>
+
+
 </div>
 
 <?php
