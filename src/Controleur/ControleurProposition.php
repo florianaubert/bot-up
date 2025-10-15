@@ -51,6 +51,7 @@ class ControleurProposition {
                 self::afficherErreur("La proposition n'existe pas");
             } else {
                 self::afficherVue('vueGenerale.php', [
+                    'titre' => 'Détail d\'une Proposition',
                     'cheminCorpsVue' => 'proposition/detail.php',
                     'proposition' => $proposition
                 ]);
@@ -68,6 +69,7 @@ class ControleurProposition {
             if($question != null) {
                 self::afficherVue('/../vue/vueGenerale.php',
                     ["cheminCorpsVue" => "/proposition/formulaireCreation.php",
+                        'titre' => 'Formulaire de création d\'une proposition',
                         "idQuestion" => $idQuestion]);
             }
             else {
@@ -121,6 +123,7 @@ class ControleurProposition {
             if($proposition != null) {
                 new PropositionRepository()->supprimerParLogin($_GET['id']);
                 self::afficherVue('vueGenerale.php', [
+                    'titre' => 'Suppression Proposition',
                     'cheminCorpsVue' => 'proposition/propositionSupprime.php'
                 ]);
             }

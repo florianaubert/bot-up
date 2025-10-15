@@ -29,7 +29,7 @@ class ControleurQuestion {
             self::afficherErreur("problème avec la question");
         } else {
             self::afficherVue('vueGenerale.php', [
-                'titre' => 'Liste des Questions',
+                'titre' => 'Détail d\'une Question',
                 'questions' => $questions,
                 'cheminCorpsVue' => 'question/detail.php',
                 'question' => $question
@@ -68,7 +68,7 @@ class ControleurQuestion {
         new QuestionRepository()->supprimerParLogin($_GET['id']);
         $questions = new QuestionRepository()->recuperer();
         self::afficherVue('vueGenerale.php',[
-            'titre' => 'Liste des questions',
+            'titre' => 'Liste des Questions',
             'questions' => $questions,
             'cheminCorpsVue' => 'question/questionSupprime.php'
         ]);

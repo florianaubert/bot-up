@@ -5,9 +5,9 @@ use App\Vote\Modele\DataObject\Proposition;
 echo "<h1 class='title'>{$titre}</h1>";
 
 /** @var Proposition[] $propositions */
-foreach ($propositions as $proposition) {
-    $clePrimaireURL = rawurlencode($proposition->getId());
-    $clePrimaireHTML = htmlspecialchars($proposition->getId());
+foreach ($propositions as $p) {
+    $clePrimaireURL = rawurlencode($p->getId());
+    $clePrimaireHTML = htmlspecialchars($p->getId());
 
     echo "<div class='box'>";
     echo "<p class='subtitle'>$clePrimaireHTML</p>";
