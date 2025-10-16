@@ -1,0 +1,65 @@
+$primary: #F09D51;
+$link: #182e87;
+$body-background-color: #E8E9EB;
+
+@use "../bulma/sass" with (
+  $primary: $primary,
+  $link: $link,
+  $body-background-color: $body-background-color
+);
+
+//commande pour activer le watcher : npx sass ressources/scss/style.scss ressources/css/style.css --watch
+
+
+// === Layout global pour garder le footer en bas ===
+html, body {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.title {
+  color: #313638 !important;
+}
+
+.box {
+  background-color: #E0DFD5;
+}
+
+.box > p {
+  color: #313638 !important;
+}
+
+.navbar li a {
+  color: #313638;
+  text-decoration: none;
+}
+
+.navbar li a:hover {
+  color: #F06543;
+}
+
+footer {
+  color: #313638;
+}
+
+.field * {
+  color: #313638;
+}
+
+input {
+  background-color: #c4c3b9 !important;
+}
+
+input::placeholder {
+  color: #313638 !important;
+}
+
+main {
+  flex: 1; // le main prend tout l'espace restant
+}
+
