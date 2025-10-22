@@ -5,13 +5,22 @@ namespace App\Vote\Modele\Repository;
 use App\Vote\Modele\DataObject\AbstractDataObject;
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\Repository\ConnexionBaseDeDonnees;
+use DateTime;
 use PDOException;
 
 class QuestionRepository extends AbstractRepository
 {
 
-    protected function construireDepuisTableauSQL(array $questionFormatTableau) : Question {
-        return new Question($questionFormatTableau['idQuestion'], $questionFormatTableau['titre'], $questionFormatTableau['plan'], $questionFormatTableau["commentaire"]);
+    protected function construireDepuisTableauSQL(array $objetFormatTableau) : Question {
+        return new Question(
+            $objetFormatTableau['idQuestion'],
+            $objetFormatTableau['titre'],
+            $objetFormatTableau["commentaire"],
+            new DateTime($objetFormatTableau['datePropositionDebut']),
+            new DateTime($objetFormatTableau['datePropositionFin']),
+            new DateTime($objetFormatTableau['dateVoteDebut']),
+            new DateTime($objetFormatTableau['dateVoteFin']),
+        );
     }
 
 
@@ -36,7 +45,15 @@ class QuestionRepository extends AbstractRepository
 
     protected function getNomsColonnes(): array
     {
-        return ["idQuestion", "titre", "plan", "commentaire"];
+        return [
+            "idQuestion",
+            "titre",
+            "commentaire",
+            "datePropositionDebut",
+            "datePropositionFin",
+            "dateVoteDebut",
+            "dateVoteFin",
+            ];
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
@@ -45,8 +62,11 @@ class QuestionRepository extends AbstractRepository
         return [
             "idQuestionTag" => $objet->getId(),
             "titreTag" => $objet->getTitre(),
-            "planTag" => $objet->getPlan(),
-            "commentaireTag" => $objet->getCommentaire()
+            "commentaireTag" => $objet->getCommentaire(),
+            "datePropositionDebutTag" => $objet->getDatePropositionDebut()->format('Y-m-d'),
+            "datePropositionFinTag" => $objet->getDatePropositionFin()->format('Y-m-d'),
+            "dateVoteDebutTag" => $objet->getDateVoteDebut()->format('Y-m-d'),
+            "dateVoteFinTag" => $objet->getDateVoteFin()->format('Y-m-d'),
         ];
     }
 }

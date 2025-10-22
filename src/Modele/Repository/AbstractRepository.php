@@ -23,9 +23,16 @@ abstract class AbstractRepository
 
             $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
-
-            $pdoStatement->execute($this->formatTableauSQL($objet));
-            return true;
+            $retour = $pdoStatement->execute($this->formatTableauSQL($objet));
+            if ($retour) {
+                $id = ConnexionBaseDeDonnees::getPdo()->lastInsertId();
+                if (method_exists($objet, 'setId')) {
+                    $objet->setId($id);
+                }
+                return true;
+            } else {
+                return false;
+            }
         /*} catch (PDOException $e) {
             return false;
         }*/

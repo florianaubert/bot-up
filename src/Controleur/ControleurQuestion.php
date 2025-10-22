@@ -2,7 +2,10 @@
 namespace App\Vote\Controleur;
 
 use App\Vote\Modele\DataObject\Question;
+use App\Vote\Modele\DataObject\Section;
 use App\Vote\Modele\Repository\QuestionRepository;
+use App\Vote\Modele\Repository\SectionRepository;
+use DateTime;
 
 class ControleurQuestion {
 
@@ -25,11 +28,13 @@ class ControleurQuestion {
         if(isset($_GET['id'])) {
             $id = $_GET['id'];
             $question = new QuestionRepository()->recupererParClePrimaire($id);
+            $sections = new SectionRepository()->recupererParQuestion($id);
             if ($question != null) {
                 self::afficherVue('vueGenerale.php', [
                     'titre' => 'Détail d\'une Question',
                     'cheminCorpsVue' => 'question/detail.php',
-                    'question' => $question
+                    'question' => $question,
+                    'sections'  => $sections
                 ]);
             } else {
                 self::afficherErreur("La question n'existe pas");
@@ -45,30 +50,49 @@ class ControleurQuestion {
     }
 
     public static function creerDepuisFormulaire() : void {
-        if(isset($_GET['titre']) && $_GET['titre'] != null) {
-            $titre = $_GET['titre'];
-                if(isset($_GET['plan']) && $_GET['plan'] != null) {
-                    $plan = $_GET['plan'];
-                        $question = new Question(null,$_GET['titre'],$_GET['plan'], $_GET['commentaire']);
-                        $retour = new QuestionRepository()->ajouter($question);
-                        $questions = new QuestionRepository()->recuperer();
-                        if ($retour) {
-                            self::afficherVue('vueGenerale.php', [
-                                'titre' => 'Liste des Questions',
-                                'questions' => $questions,
-                                'cheminCorpsVue' => 'question/questionCree.php'
-                            ]);
-                        } else {
-                            self::afficherErreur('Question non créée');
-                        }
-                }
-                else {
-                    self::afficherErreur("Vous n'avez pas saisi de plan");
+        if (!isset($_GET['titre']) || $_GET['titre'] == null) {
+            self::afficherErreur("Vous n'avez pas saisi de titre");
+            return;
+        }
+
+        if (strtotime($_GET['datePropositionDebut']) < time()) {
+            self::afficherErreur("La date de début de proposition ne peut pas être antérieure à la date actuelle");
+            return;
+        }
+        if (strtotime($_GET['datePropositionDebut']) >= strtotime($_GET['datePropositionFin'])) {
+            self::afficherErreur("La date de début de proposition doit être avant la date de fin");
+            return;
+        }
+        if (strtotime($_GET['dateVoteDebut']) >= strtotime($_GET['dateVoteFin'])) {
+            self::afficherErreur("La date de début de vote doit être avant la date de fin");
+            return;
+        }
+        if (strtotime($_GET['datePropositionFin']) >= strtotime($_GET['dateVoteDebut'])) {
+            self::afficherErreur("La phase de proposition doit être avant la phase de vote");
+            return;
+        }
+
+        $question = new Question(null,$_GET['titre'], $_GET['commentaire'], new DateTime($_GET['datePropositionDebut']), new DateTime($_GET['datePropositionFin']), new DateTime($_GET['dateVoteDebut']), new DateTime($_GET['dateVoteFin']));
+        $retour = new QuestionRepository()->ajouter($question);
+        if (!$retour) {
+            self::afficherErreur('Question non créée');
+        }
+
+        if (isset($_GET['section']) && is_array($_GET['section'])) {
+            foreach ($_GET['section'] as $titreSection) {
+                if (!empty($titreSection)) {
+                    $section = new Section(null,$question->getId(), $titreSection);
+                    new SectionRepository()->ajouter($section);
                 }
             }
-        else {
-            self::afficherErreur("Vous n'avez pas saisi de titre");
         }
+
+        $questions = new QuestionRepository()->recuperer();
+        self::afficherVue('vueGenerale.php', [
+            'titre' => 'Liste des Questions',
+            'questions' => $questions,
+            'cheminCorpsVue' => 'question/questionCree.php'
+        ]);
     }
 
     public static function afficherErreur(string $messageErreur = ""){
@@ -103,16 +127,35 @@ class ControleurQuestion {
 
     public static function afficherFormulaireMiseAJour(){
         $question =  new QuestionRepository()->recupererParClePrimaire($_GET['id']);
+        $sections = new SectionRepository()->recupererParQuestion($_GET['id']);
         self::afficherVue('vueGenerale.php',[
             'titre' => 'Formulaire Modification',
             'question' => $question,
+            'sections' => $sections,
             'cheminCorpsVue' => 'question/formulaireMiseAJour.php'
         ]);
     }
 
     public static function mettreAJour(){
+        if (strtotime($_GET['datePropositionDebut']) < time()) {
+            self::afficherErreur("La date de début de proposition ne peut pas être antérieure à la date actuelle");
+            return;
+        }
+        if (strtotime($_GET['datePropositionDebut']) >= strtotime($_GET['datePropositionFin'])) {
+            self::afficherErreur("La date de début de proposition doit être avant la date de fin");
+            return;
+        }
+        if (strtotime($_GET['dateVoteDebut']) >= strtotime($_GET['dateVoteFin'])) {
+            self::afficherErreur("La date de début de vote doit être avant la date de fin");
+            return;
+        }
+        if (strtotime($_GET['datePropositionFin']) >= strtotime($_GET['dateVoteDebut'])) {
+            self::afficherErreur("La phase de proposition doit être avant la phase de vote");
+            return;
+        }
+
         $attributs = new QuestionRepository()->recupererParClePrimaire($_GET['id']);
-        $question = new Question($_GET['id'],$attributs->getTitre(),$attributs->getPlan(), $_GET['commentaire']);
+        $question = new Question($_GET['id'],$attributs->getTitre(), $_GET['commentaire'], new DateTime($_GET['datePropositionDebut']), new DateTime($_GET['datePropositionFin']), new DateTime($_GET['dateVoteDebut']), new DateTime($_GET['dateVoteFin']));
         new QuestionRepository()->mettreAJour($question);
 
         $questions = new QuestionRepository()->recuperer();
