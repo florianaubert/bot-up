@@ -1,15 +1,36 @@
 <?php
 /** @var \App\Vote\Modele\DataObject\Question $question */
+/** @var \App\Vote\Modele\DataObject\Section $sections */
 $titreHTML = htmlspecialchars($question->getTitre());
-$planHTML = htmlspecialchars($question->getPlan());
 $commentaireHTML = htmlspecialchars($question->getCommentaire());
 $clePrimaireURL = rawurlencode($question->getId());
 ?>
 
 <div class="box">
     <p class="title is-5"><?php echo $titreHTML; ?> ?</p><br>
-    <p class="subtitle is-6">Voici le plan :</p>
-    <p class="content"><?php echo $planHTML; ?></p>
+    <?php
+    foreach ($sections as $index => $section) {
+        $titreHTML =  htmlspecialchars($section->getTitreSection());
+        echo '<p class="subtitle is-6">Section '.($index+1).'</p>';
+        echo "<p class='content'> {$titreHTML}</p>";
+    }
+    ?>
+
+    <p class="subtitle is-6">Dates de la phase de Proposition :</p>
+    <?php
+    setlocale(LC_TIME, 'fr_FR.UTF-8');
+    $datePropositionDebutHTML = htmlspecialchars($question->getDatePropositionDebut()->format("d-m-Y"));
+    $datePropositionFinHTML = htmlspecialchars($question->getDatePropositionFin()->format('d-m-Y'));
+    echo "<p class='content'> Début {$datePropositionDebutHTML} / Fin {$datePropositionFinHTML}</p>"
+    ?>
+
+    <p class="subtitle is-6">Dates de la phase de Vote :</p>
+    <?php
+    $dateVoteDebutHTML = htmlspecialchars($question->getDateVoteDebut()->format("d-m-Y"));
+    $dateVoteFinHTML = htmlspecialchars($question->getDateVoteFin()->format('d-m-Y'));
+    echo "<p class='content'> Début {$dateVoteDebutHTML} / Fin {$dateVoteFinHTML}</p>"
+    ?>
+
     <?php
         if (!empty($question->getCommentaire())){
             echo '<p class="subtitle is-6">Commentaire :</p>';

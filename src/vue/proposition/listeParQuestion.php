@@ -12,9 +12,9 @@ foreach ($propositions as $proposition) {
     echo "<div class='box'>";
     echo "<p class='subtitle'>$clePrimaireHTML</p>";
     echo "<div class='buttons'>";
-    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherDetail&id={$clePrimaireURL}'>{Voir Détails}</a>";
-    echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=proposition&action=supprimer&id={$clePrimaireURL}'>{Supprimer}</a>";
-    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireMiseAJour&id={$clePrimaireURL}'>{Modifier}</a>";
+    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherDetail&id={$clePrimaireURL}'>Voir Détails</a>";
+    echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=proposition&action=supprimer&id={$clePrimaireURL}'>Supprimer</a>";
+    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireMiseAJour&id={$clePrimaireURL}'>Modifier</a>";
     echo "</div>";
     echo "</div>";
 }

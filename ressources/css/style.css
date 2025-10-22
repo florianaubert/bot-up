@@ -21599,12 +21599,20 @@ footer {
   color: #313638;
 }
 
-input {
-  background-color: #c4c3b9 !important;
+.input {
+  background-color: #c4c3b9;
 }
 
-input::placeholder {
-  color: #313638 !important;
+.input::placeholder {
+  color: #313638;
+}
+
+.textarea {
+  background-color: #c4c3b9;
+}
+
+.textarea::placeholder {
+  color: #313638;
 }
 
 main {

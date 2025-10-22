@@ -12,10 +12,38 @@
             </div>
         </div>
 
+
+        <div id="sections">
+            <div class="field">
+                <label class="label" for="section_1">Section</label>
+                <div class="control">
+                    <textarea class="textarea" placeholder="Section attendu" name="section[]" id="section_1" rows="3" required></textarea>
+                </div>
+            </div>
+
+        </div>
+
+        <button type="button" onclick="ajouterSection()" class="button is-primary mt-3">Ajouter section</button>
+
         <div class="field">
-            <label class="label" for="plan_id">Plan</label>
+            <label class="label" for="datePropositionDebut_id">Date de début des Propositions</label>
             <div class="control">
-                <input class="input" type="text" placeholder="Plan attendu" name="plan" id="plan_id" required>
+                <input type="date" name="datePropositionDebut" id="datePropositionDebut_id">
+            </div>
+            <label class="label" for="datePropositionFin_id">Date de fin des Propositions</label>
+            <div class="control">
+                <input type="date" name="datePropositionFin" id="datePropositionFin_id">
+            </div>
+        </div>
+
+        <div class="field">
+            <label class="label" for="dateVoteDebut_id">Date de début des Votes</label>
+            <div class="control">
+                <input type="date" name="dateVoteDebut" id="dateVoteDebut_id">
+            </div>
+            <label class="label" for="dateVoteFin_id">Date de fin des Votes</label>
+            <div class="control">
+                <input type="date" name="dateVoteFin" id="dateVoteFin_id">
             </div>
         </div>
 
@@ -33,3 +61,20 @@
         </div>
     </fieldset>
 </form>
+<script>
+    let sectionCount = 1;
+
+    function ajouterSection() {
+        sectionCount++;
+        let div = document.createElement('div');
+        div.className = "field mb-3";
+        let textareaId = "section_" + sectionCount;
+        div.innerHTML =
+            `<label class="label" for="${textareaId}">Section ${sectionCount}</label>` +
+            '<div class="control">' +
+            `<textarea class="textarea" id="${textareaId}" name="section[]" placeholder="Section attendu" rows="3" required></textarea>` +
+            '</div>';
+        document.getElementById('sections').appendChild(div);
+    }
+</script>
+

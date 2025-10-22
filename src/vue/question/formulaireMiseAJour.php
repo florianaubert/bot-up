@@ -1,5 +1,10 @@
 <?php
 /** @var Question $question */
+/** @var Section $sections */
+
+use App\Vote\Modele\DataObject\Question;
+use App\Vote\Modele\DataObject\Section;
+
 ?>
 <form method="get" action="controleurFrontal.php">
     <input type="hidden" name="controleur" value="question">
@@ -19,10 +24,35 @@
         </div>
 
         <div class="field">
-            <label class="label" for="plan_id">Plan</label>
+            <?php
+            foreach ($sections as $index => $section) {
+                $titreHTML =  htmlspecialchars($section->getTitreSection());
+                echo '<p class="subtitle is-6">Section '.($index+1).'</p>';
+                echo "<input class='input' type='text' value=".htmlspecialchars($titreHTML)." name='titre'
+            id='titre_id' readonly required>";
+            }
+            ?>
+        </div>
+
+        <div class="field">
+            <label class="label" for="datePropositionDebut_id">Date de début des Propositions</label>
             <div class="control">
-                <input class="input" type="text" value="<?= htmlspecialchars($question->getPlan()) ?>" name="plan"
-                       id="plan_id" readonly required>
+                <input type="date" value="<?= $question->getDatePropositionDebut()->format('Y-m-d')?>" name="datePropositionDebut" id="datePropositionDebut_id">
+            </div>
+            <label class="label" for="datePropositionFin_id">Date de fin des Propositions</label>
+            <div class="control">
+                <input type="date" value="<?= $question->getDatePropositionFin()->format('Y-m-d')?>" name="datePropositionFin" id="datePropositionFin_id">
+            </div>
+        </div>
+
+        <div class="field">
+            <label class="label" for="dateVoteDebut_id">Date de début des Votes</label>
+            <div class="control">
+                <input type="date" value="<?= $question->getDateVoteDebut()->format('Y-m-d')?>" name="dateVoteDebut" id="dateVoteDebut_id">
+            </div>
+            <label class="label" for="dateVoteFin_id">Date de fin des Votes</label>
+            <div class="control">
+                <input type="date" value="<?= $question->getDateVoteFin()->format('Y-m-d')?>" name="dateVoteFin" id="dateVoteFin_id">
             </div>
         </div>
 
