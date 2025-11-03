@@ -3,6 +3,7 @@ namespace App\Vote\Controleur;
 
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\DataObject\Section;
+use App\Vote\Modele\Repository\ConnexionBaseDeDonnees;
 use App\Vote\Modele\Repository\QuestionRepository;
 use App\Vote\Modele\Repository\SectionRepository;
 use DateTime;
@@ -27,7 +28,7 @@ class ControleurQuestion {
     public static function afficherDetail() : void {
         if(isset($_GET['id'])) {
             $id = $_GET['id'];
-            $question = new QuestionRepository()->recupererParClePrimaire($id);
+            $question = new QuestionRepository()->recupererParClePrimaire([$id]);
             $sections = new SectionRepository()->recupererParQuestion($id);
             if ($question != null) {
                 self::afficherVue('vueGenerale.php', [
@@ -74,14 +75,25 @@ class ControleurQuestion {
 
         $question = new Question(null,$_GET['titre'], $_GET['commentaire'], new DateTime($_GET['datePropositionDebut']), new DateTime($_GET['datePropositionFin']), new DateTime($_GET['dateVoteDebut']), new DateTime($_GET['dateVoteFin']));
         $retour = new QuestionRepository()->ajouter($question);
+
         if (!$retour) {
             self::afficherErreur('Question non créée');
         }
 
-        if (isset($_GET['section']) && is_array($_GET['section'])) {
-            foreach ($_GET['section'] as $titreSection) {
+        if (
+            isset($_GET['section']) && is_array($_GET['section']) &&
+            isset($_GET['commentaireSection']) && is_array($_GET['commentaireSection'])
+        ) {
+            $idQuestion = $question->getId();
+            foreach ($_GET['section'] as $i => $titreSection) {
+                $commentaire = $_GET['commentaireSection'][$i] ?? null;
                 if (!empty($titreSection)) {
-                    $section = new Section(null,$question->getId(), $titreSection);
+                    $section = new Section(
+                        null,
+                        $idQuestion,
+                        $titreSection,
+                        $commentaire
+                    );
                     new SectionRepository()->ajouter($section);
                 }
             }
@@ -109,9 +121,9 @@ class ControleurQuestion {
         }
         else {
             $id = $_GET['id'];
-            $question = new QuestionRepository()->recupererParClePrimaire($id);
+            $question = new QuestionRepository()->recupererParClePrimaire([$id]);
             if($question != null) {
-                new QuestionRepository()->supprimerParLogin($id);
+                new QuestionRepository()->supprimerParLogin([$id]);
                 $questions = new QuestionRepository()->recuperer();
                 self::afficherVue('vueGenerale.php', [
                     'titre' => 'Liste des Questions',
@@ -126,7 +138,7 @@ class ControleurQuestion {
     }
 
     public static function afficherFormulaireMiseAJour(){
-        $question =  new QuestionRepository()->recupererParClePrimaire($_GET['id']);
+        $question =  new QuestionRepository()->recupererParClePrimaire([$_GET['id']]);
         $sections = new SectionRepository()->recupererParQuestion($_GET['id']);
         self::afficherVue('vueGenerale.php',[
             'titre' => 'Formulaire Modification',
@@ -154,9 +166,32 @@ class ControleurQuestion {
             return;
         }
 
-        $attributs = new QuestionRepository()->recupererParClePrimaire($_GET['id']);
+        $attributs = new QuestionRepository()->recupererParClePrimaire([$_GET['id']]);
         $question = new Question($_GET['id'],$attributs->getTitre(), $_GET['commentaire'], new DateTime($_GET['datePropositionDebut']), new DateTime($_GET['datePropositionFin']), new DateTime($_GET['dateVoteDebut']), new DateTime($_GET['dateVoteFin']));
         new QuestionRepository()->mettreAJour($question);
+
+        if (
+            isset($_GET['titreSection']) && is_array($_GET['titreSection']) &&
+            isset($_GET['commentaireSection']) && is_array($_GET['commentaireSection'])
+        ) {
+            $sectionRepo = new SectionRepository();
+
+            foreach ($_GET['titreSection'] as $i => $titreSection) {
+                $commentaireSection = $_GET['commentaireSection'][$i] ?? null;
+                $idSection = $_GET['sectionId'][$i] ?? null;
+
+                if (!empty($titreSection)) {
+                    $section = new Section(
+                        $idSection,
+                        $question->getId(),
+                        $titreSection,
+                        $commentaireSection
+                    );
+                    $sectionRepo->mettreAJour($section);
+                }
+            }
+        }
+
 
         $questions = new QuestionRepository()->recuperer();
         self::afficherVue('vueGenerale.php',[

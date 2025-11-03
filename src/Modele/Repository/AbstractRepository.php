@@ -8,35 +8,34 @@ use PDOException;
 
 abstract class AbstractRepository
 {
-    public function ajouter(AbstractDataObject $objet): bool
+    public function ajouter(AbstractDataObject &$objet): bool
     {
-        //try {
-            $nomDeTable = $this->getNomTable();
-            $tabColonnes = $this->getNomsColonnes();
-            $nomColonnes = join(",", $tabColonnes);
-            $valueColonnes = $tabColonnes;
-            for ($i=0;$i<count($tabColonnes);$i++){
-                $valueColonnes[$i] = ':'.$valueColonnes[$i].'Tag';
-            }
-            $valueColonnes = join(",", $valueColonnes);
-            $sql = "INSERT INTO $nomDeTable ($nomColonnes) VALUES ($valueColonnes)";
+        $nomDeTable = $this->getNomTable();
+        $tabColonnes = $this->getNomsColonnes();
+        $nomColonnes = join(",", $tabColonnes);
 
-            $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $valueColonnes = [];
+        foreach ($tabColonnes as $col) {
+            $valueColonnes[] = ':' . $col . 'Tag';
+        }
+        $valueColonnesStr = join(",", $valueColonnes);
 
-            $retour = $pdoStatement->execute($this->formatTableauSQL($objet));
-            if ($retour) {
-                $id = ConnexionBaseDeDonnees::getPdo()->lastInsertId();
-                if (method_exists($objet, 'setId')) {
-                    $objet->setId($id);
-                }
-                return true;
-            } else {
-                return false;
+        $sql = "INSERT INTO $nomDeTable ($nomColonnes) VALUES ($valueColonnesStr)";
+
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+
+        $retour = $pdoStatement->execute($this->formatTableauSQL($objet));
+
+        // Gestion de l'auto-increment uniquement pour clé primaire simple
+        if ($retour) {
+            $id = ConnexionBaseDeDonnees::getPdo()->lastInsertId();
+            if (method_exists($objet, 'setId')) {
+                $objet->setId($id);
             }
-        /*} catch (PDOException $e) {
-            return false;
-        }*/
+        }
+        return $retour;
     }
+
 
     public function mettreAJour(AbstractDataObject $objet): void
     {
@@ -45,44 +44,59 @@ abstract class AbstractRepository
         for($i = 0; $i < count($valuesColonnes); $i++) {
             $valuesColonnes[$i] = ":" . $valuesColonnes[$i] . "Tag";
         }
-        $tout = [];
+        $valeurSET = [];
         for($j = 0; $j < count($nomsColonnes); $j++) {
-            $tout[$j] = $nomsColonnes[$j] . "= " . $valuesColonnes[$j];
+            $valeurSET[$j] = $nomsColonnes[$j] . "= " . $valuesColonnes[$j];
         }
-        $final = join(",", $tout);
-        $sql = "UPDATE {$this->getNomTable()} SET $final WHERE {$this->getNomClePrimaire()}= :{$this->getNomClePrimaire()}Tag;";
+        $nomsClesPrimaires = $this->getNomClePrimaire();
+        $valeurWHERE = [];
+        for($j = 0; $j < count($nomsClesPrimaires); $j++) {
+            $valeurWHERE[$j] = $nomsClesPrimaires[$j] . "= :" . $nomsClesPrimaires[$j]. "Tag";
+        }
+        $finalValeurSET = join(",", $valeurSET);
+        $finalValeurWHERE = join (" AND ", $valeurWHERE);
+        $sql = "UPDATE {$this->getNomTable()} SET $finalValeurSET WHERE $finalValeurWHERE;";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = $this->formatTableauSQL($objet);
         $pdoStatement->execute($values);
     }
 
-    public function supprimerParLogin($valeurClePrimaire)
+    public function supprimerParLogin(array $valeurClePrimaire)
     {
-        $sql = "DELETE FROM {$this->getNomTable()} WHERE {$this->getNomClePrimaire()} = :valeurClePrimaireTag;";
+        $nomsClesPrimaires = $this->getNomClePrimaire();
+        $valeurWHERE = [];
+        $valeurEXECUTE = [];
+
+        for($j = 0; $j < count($nomsClesPrimaires); $j++) {
+            $paramKey = $nomsClesPrimaires[$j] . 'Tag';
+            $valeurWHERE[] = $nomsClesPrimaires[$j] . "= :" . $paramKey;
+            $valeurEXECUTE[$paramKey] = $valeurClePrimaire[$j];
+        }
+        $finalValeurWHERE = join (" AND ", $valeurWHERE);
+        $sql = "DELETE FROM {$this->getNomTable()} WHERE $finalValeurWHERE;";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
-        $values = array(
-            "valeurClePrimaireTag" => $valeurClePrimaire,
-        );
-        $pdoStatement->execute($values);
+        $pdoStatement->execute($valeurEXECUTE);
     }
 
-    public function recupererParClePrimaire(string $clePrimaire): ?AbstractDataObject
+    public function recupererParClePrimaire(array $clePrimaire): ?AbstractDataObject
     {
-        $nomClePrimaire = $this->getNomClePrimaire();
+        $nomsClesPrimaires = $this->getNomClePrimaire();
         $nomDeTable = $this->getNomTable();
-        $sql = "SELECT * from $nomDeTable WHERE $nomClePrimaire = :id";
-        // Préparation de la requête
+
+        $valeursWHERE = [];
+        $valeursEXECUTE = [];
+        for ($i = 0; $i < count($nomsClesPrimaires); $i++) {
+            $paramKey = $nomsClesPrimaires[$i] . "Tag";
+            $valeursWHERE[] = $nomsClesPrimaires[$i] . "= :" . $paramKey;
+            $valeursEXECUTE[$paramKey] = $clePrimaire[$i];
+        }
+        $finalValeursWHERE = join(' AND ', $valeursWHERE);
+
+        $sql = "SELECT * from $nomDeTable WHERE $finalValeursWHERE";
+
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-
-        $values = array(
-            "id" => $clePrimaire,
-        );
-        // On donne les valeurs et on exécute la requête
-        $pdoStatement->execute($values);
-
-        // On récupère les résultats comme précédemment
-        // Note: fetch() renvoie false si pas d'utilisateur correspondant
+        $pdoStatement->execute($valeursEXECUTE);
         $objetFormatTableau = $pdoStatement->fetch();
 
         return $objetFormatTableau ? $this->construireDepuisTableauSQL($objetFormatTableau) : null;
@@ -109,7 +123,7 @@ abstract class AbstractRepository
 
     protected abstract function getNomTable(): string;
 
-    protected abstract function getNomClePrimaire(): string;
+    protected abstract function getNomClePrimaire(): array;
 
     /** @return string[] */
     protected abstract function getNomsColonnes(): array;

@@ -38,9 +38,9 @@ class QuestionRepository extends AbstractRepository
         return 'question';
     }
 
-    protected function getNomClePrimaire(): string
+    protected function getNomClePrimaire(): array
     {
-        return 'idQuestion';
+        return ['idQuestion'];
     }
 
     protected function getNomsColonnes(): array

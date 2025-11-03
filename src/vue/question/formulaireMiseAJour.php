@@ -26,10 +26,14 @@ use App\Vote\Modele\DataObject\Section;
         <div class="field">
             <?php
             foreach ($sections as $index => $section) {
+                echo '<input type="hidden" name="sectionId[]" value="' . htmlspecialchars($section->getId()) . '">';
                 $titreHTML =  htmlspecialchars($section->getTitreSection());
                 echo '<p class="subtitle is-6">Section '.($index+1).'</p>';
-                echo "<input class='input' type='text' value=".htmlspecialchars($titreHTML)." name='titre'
+                echo "<input class='input' type='text' value=".htmlspecialchars($titreHTML)." name='titreSection[]'
             id='titre_id' readonly required>";
+                $commentaireHTML =  htmlspecialchars($section->getCommentaireSection());
+                echo '<p class="subtitle is-6">Commentaire '.($index+1).'</p>';
+                echo "<input class='input' type='text' value=\"".htmlspecialchars($commentaireHTML)."\" name='commentaireSection[]' id='titre_id'>";
             }
             ?>
         </div>

@@ -2,7 +2,7 @@
 /** @var \App\Vote\Modele\DataObject\Question $question */
 /** @var \App\Vote\Modele\DataObject\Section $sections */
 $titreHTML = htmlspecialchars($question->getTitre());
-$commentaireHTML = htmlspecialchars($question->getCommentaire());
+$commentaireQuestionHTML = htmlspecialchars($question->getCommentaire());
 $clePrimaireURL = rawurlencode($question->getId());
 ?>
 
@@ -13,6 +13,9 @@ $clePrimaireURL = rawurlencode($question->getId());
         $titreHTML =  htmlspecialchars($section->getTitreSection());
         echo '<p class="subtitle is-6">Section '.($index+1).'</p>';
         echo "<p class='content'> {$titreHTML}</p>";
+        $commentaireHTML =  htmlspecialchars($section->getCommentaireSection());
+        echo '<p class="subtitle is-6">Commentaire '.($index+1).'</p>';
+        echo "<p class='content'> {$commentaireHTML}</p>";
     }
     ?>
 
@@ -34,7 +37,7 @@ $clePrimaireURL = rawurlencode($question->getId());
     <?php
         if (!empty($question->getCommentaire())){
             echo '<p class="subtitle is-6">Commentaire :</p>';
-            echo "<p class='content'> {$commentaireHTML} </p>";
+            echo "<p class='content'> {$commentaireQuestionHTML} </p>";
         }
     ?>
 
