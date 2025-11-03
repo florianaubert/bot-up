@@ -4,6 +4,7 @@ namespace App\Vote\Modele\Repository;
 
 use App\Vote\Modele\DataObject\AbstractDataObject;
 use App\Vote\Modele\DataObject\Section;
+use PDO;
 
 class SectionRepository extends AbstractRepository
 {
@@ -29,14 +30,14 @@ class SectionRepository extends AbstractRepository
         return 'section';
     }
 
-    protected function getNomClePrimaire(): string
+    protected function getNomClePrimaire(): array
     {
-        return 'idSection';
+        return ['idSection'];
     }
 
     protected function getNomsColonnes(): array
     {
-        return ["idSection", "idQuestion", "titreSection"];
+        return ["idSection", "idQuestion", "titreSection", "commentaireSection"];
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
@@ -46,12 +47,13 @@ class SectionRepository extends AbstractRepository
             "idSectionTag" => $objet->getId(),
             "idQuestionTag" => $objet->getIdQuestion(),
             "titreSectionTag" => $objet->getTitreSection(),
+            "commentaireSectionTag" => $objet->getCommentaireSection(),
         ];
     }
 
     protected function construireDepuisTableauSQL(array $objetFormatTableau): AbstractDataObject
     {
         return new Section($objetFormatTableau['idSection'], $objetFormatTableau['idQuestion'],
-            $objetFormatTableau['titreSection']);
+            $objetFormatTableau['titreSection'], $objetFormatTableau['commentaireSection']);
     }
 }

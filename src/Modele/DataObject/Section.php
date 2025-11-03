@@ -10,11 +10,14 @@ class Section extends AbstractDataObject
 
     private string $titreSection;
 
-    public function __construct(?int $id, int $idQuestion, string $titreSection)
+    private string $commentaireSection;
+
+    public function __construct(?int $id, int $idQuestion, string $titreSection, string $commentaireSection)
     {
         $this->id = $id;
         $this->idQuestion = $idQuestion;
         $this->titreSection = $titreSection;
+        $this->commentaireSection = $commentaireSection;
     }
 
     public function getTitreSection(): string
@@ -45,5 +48,15 @@ class Section extends AbstractDataObject
     public function setId(?int $id): void
     {
         $this->id = $id;
+    }
+
+    public function getCommentaireSection(): string
+    {
+        return $this->commentaireSection;
+    }
+
+    public function setCommentaireSection(string $commentaireSection): void
+    {
+        $this->commentaireSection = $commentaireSection;
     }
 }

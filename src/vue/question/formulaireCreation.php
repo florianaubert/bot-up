@@ -19,6 +19,10 @@
                 <div class="control">
                     <textarea class="textarea" placeholder="Section attendu" name="section[]" id="section_1" rows="3" required></textarea>
                 </div>
+                <label class="label" for="commentaire_1">Commentaire</label>
+                <div class="control">
+                    <textarea class="textarea" placeholder="Commentaire Section" name="commentaireSection[]" id="commentaire_1" rows="3"></textarea>
+                </div>
             </div>
 
         </div>
@@ -68,11 +72,16 @@
         sectionCount++;
         let div = document.createElement('div');
         div.className = "field mb-3";
-        let textareaId = "section_" + sectionCount;
+        let sectionId = "section_" + sectionCount;
+        let commentaireId = "commentaire_" + sectionCount;
         div.innerHTML =
-            `<label class="label" for="${textareaId}">Section ${sectionCount}</label>` +
+            `<label class="label" for="${sectionId}">Section ${sectionCount}</label>` +
             '<div class="control">' +
-            `<textarea class="textarea" id="${textareaId}" name="section[]" placeholder="Section attendu" rows="3" required></textarea>` +
+            `<textarea class="textarea" id="${sectionId}" name="section[]" placeholder="Section attendu" rows="3" required></textarea>` +
+            '</div>' +
+            `<label class="label" for="${commentaireId}">Commentaire ${sectionCount}</label>` +
+            '<div class="control">' +
+            `<textarea class="textarea" id="${commentaireId}" name="commentaireSection[]" placeholder="Commentaire Section" rows="3"></textarea>` +
             '</div>';
         document.getElementById('sections').appendChild(div);
     }

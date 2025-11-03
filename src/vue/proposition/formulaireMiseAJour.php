@@ -1,30 +1,32 @@
 <form method="get" action="controleurFrontal.php">
-    <input type='hidden' name ='controleur' value="proposition">
-    <input type='hidden' name='action' value='mettreAJour'>
-    <input type='hidden' name='id' value='<?= htmlspecialchars($proposition->getId()) ?>'>
+    <input type="hidden" name="controleur" value="proposition">
+    <input type="hidden" name="action" value="mettreAJour">
+    <input type="hidden" name="idProposition" value="<?php echo htmlspecialchars($proposition->getId()); ?>">
+    <input type="hidden" name="idQuestion" value="<?php echo htmlspecialchars($proposition->getIdQuestion()); ?>">
 
     <fieldset class="box">
-        <legend class="title is-4">Mise à jour de la proposition</legend>
-
+        <legend class="title is-4">Modification de la proposition <?= htmlspecialchars($proposition->getId()); ?></legend>
+        <?php /** @var array $listeReponses */
+        foreach ($listeReponses as $reponse): ?>
         <div class="field">
-            <label class="label" for="idQuestion_id">idQuestion</label>
+            <label class="label" for="reponse_<?php echo $reponse->getIdSection(); ?>">
+                Section ID: <?php echo htmlspecialchars($reponse->getIdSection()); ?>
+            </label>
             <div class="control">
-                <input class="input" type="text" value=<?= htmlspecialchars($proposition->getIdQuestion()) ?>
-                name="idQuestion" id="idQuestion_id" required readonly>
+            <textarea
+                    class="textarea"
+                    id="reponse_<?php echo $reponse->getIdSection(); ?>"
+                    name="reponse[<?php echo $reponse->getIdSection(); ?>]"
+                    rows="3"
+                    required><?php echo htmlspecialchars($reponse->getTexteReponse()); ?></textarea>
+                <input type="hidden" name="idSection[<?php echo $reponse->getIdSection(); ?>]" value="<?php echo $reponse->getIdSection(); ?>">
             </div>
         </div>
-
-        <div class="field">
-            <label class="label" for="description_id">Description</label>
-            <div class="control">
-                <input class="input" type="text" value=<?= htmlspecialchars($proposition->getDescription()) ?>
-                name="description" id="description_id" required>
-            </div>
-        </div>
+        <?php endforeach; ?>
 
         <div class="field">
             <div class="control">
-                <button type="submit" class="button is-primary">Envoyer</button>
+                <button type="submit" class="button is-primary">Mettre à jour</button>
             </div>
         </div>
     </fieldset>
