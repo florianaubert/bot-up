@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Vote\Lib;
+
+use App\Vote\Modele\HTTP\Session;
+
+class ConnexionUtilisateur
+{
+    private static string $cleConnexion = "_utilisateurConnecte";
+
+    public static function connecter(string $loginUtilisateur): void
+    {
+        Session::getInstance()->enregistrer(self::$cleConnexion, $loginUtilisateur);
+    }
+
+    public static function estConnecte(): bool
+    {
+        return Session::getInstance()->contient(self::$cleConnexion);
+    }
+
+    public static function deconnecter(): void
+    {
+        Session::getInstance()->supprimer(self::$cleConnexion);
+    }
+
+    public static function getLoginUtilisateurConnecte(): ?string
+    {
+        return self::estConnecte() ?  Session::getInstance()->lire(self::$cleConnexion) : null;
+    }
+
+    public static function estUtilisateur($login): bool {
+        return self::getLoginUtilisateurConnecte() == $login;
+    }
+
+    public static function estAdministrateur() : bool {
+        return self::estConnecte() && new UtilisateurRepository()->recupererParClePrimaire(self::getLoginUtilisateurConnecte())->getEstAdmin();
+    }
+}

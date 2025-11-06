@@ -4,9 +4,10 @@
 
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\DataObject\Section;
+use App\Vote\Configuration\ConfigurationSite;
 
 ?>
-<form method="get" action="controleurFrontal.php">
+<form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
     <input type="hidden" name="controleur" value="question">
     <input type="hidden" name="action" value="mettreAJour">
     <input type="hidden" name="id" value="<?= htmlspecialchars($question->getId()) ?>">
