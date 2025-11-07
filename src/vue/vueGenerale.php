@@ -23,6 +23,22 @@
             </li>-->
         </ul>
     </nav>
+    <div>
+        <?php
+        /** @var string[][] $messagesFlash */
+        foreach($messagesFlash as $type => $messagesFlashPourUnType) {
+            // $type est l'une des valeurs suivantes : "success", "info", "warning", "danger"
+            // $messagesFlashPourUnType est la liste des messages flash d'un type
+            foreach ($messagesFlashPourUnType as $messageFlash) {
+                echo <<< HTML
+            <div class="alert alert-$type">
+               $messageFlash
+            </div>
+            HTML;
+            }
+        }
+        ?>
+    </div>
 </header>
 
 <main class="section">

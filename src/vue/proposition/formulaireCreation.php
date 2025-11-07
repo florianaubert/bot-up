@@ -1,4 +1,7 @@
-<form method="get" action="controleurFrontal.php">
+<?php
+use App\Vote\Configuration\ConfigurationSite;
+?>
+<form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
     <input type='hidden' name ='controleur' value="proposition">
     <input type='hidden' name='action' value='creerDepuisFormulaire'>
     <input type='hidden' name='idQuestion' value='<?php /**@var string $idQuestion*/ echo $idQuestion ?>'>
