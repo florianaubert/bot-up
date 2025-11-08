@@ -2,6 +2,10 @@
 
 namespace App\Vote\Lib;
 
+use App\Vote\Configuration\ConfigurationSite;
+use App\Vote\Modele\DataObject\Utilisateur;
+use App\Vote\Modele\Repository\UtilisateurRepository;
+
 class VerificationEmail
 {
     public static function envoiEmailValidation(Utilisateur $utilisateur): void

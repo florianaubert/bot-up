@@ -21579,16 +21579,7 @@ body {
 }
 
 .box > p {
-  color: #313638 !important;
-}
-
-.navbar li a {
   color: #313638;
-  text-decoration: none;
-}
-
-.navbar li a:hover {
-  color: #F06543;
 }
 
 footer {
@@ -21619,6 +21610,11 @@ main {
   flex: 1;
 }
 
+.navbar-item img {
+  width: 24px;
+  height: 24px;
+}
+
 .alert {
   padding: 15px;
   margin-bottom: 20px;
@@ -21631,7 +21627,7 @@ main {
   transform: translateX(-50%);
   z-index: 9999;
   min-width: 200px;
-  max-width: 400px;
+  max-width: 350px;
   width: 90%; /* Responsive */
   text-align: center;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Ombre pour visibilité */

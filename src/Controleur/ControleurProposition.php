@@ -62,9 +62,8 @@ class ControleurProposition extends ControleurGenerique {
             }
         }
         else {
-            //ReponseMalo
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de proposition");
-            self::rediriger("proposition", "afficherListeParQuestion");
+            self::rediriger("question", "afficherListe");
         }
     }
 
@@ -83,15 +82,13 @@ class ControleurProposition extends ControleurGenerique {
                     ]);
             }
             else {
-                //ReponseMalo
                 MessageFlash::ajouter("warning", "La question n'existe pas");
-                self::rediriger("proposition", "afficherListeParQuestion",["idQuestion" => $idQuestion]);
+                self::rediriger("question", "afficherListe");
             }
         }
         else {
-            //ReponseMalo
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
-            self::rediriger("proposition", "afficherListeParQuestion",["idQuestion" => $idQuestion]);
+            self::rediriger("proposition", "afficherListe");
         }
     }
 
@@ -129,12 +126,8 @@ class ControleurProposition extends ControleurGenerique {
                 (new ReponseRepository())->ajouter($reponse);
             }
         }
-
-
-        $propositions = (new PropositionRepository())->recupererParIdQuestion($idQuestion);
-        //ReponseMalo
         MessageFlash::ajouter("success", "La proposition a bien été créé");
-        self::rediriger("proposition", "afficherListeParQuestion",['id'=>$_REQUEST["idQuestion"]]);
+        self::rediriger("proposition", "afficherListeParQuestion",['idQuestion'=>$_REQUEST["idQuestion"]]);
     }
 
     public static function supprimer(){
@@ -142,35 +135,30 @@ class ControleurProposition extends ControleurGenerique {
             $proposition = new PropositionRepository()->recupererParClePrimaire([$_REQUEST['id']]);
             if($proposition != null) {
                 new PropositionRepository()->supprimerParLogin([$_REQUEST['id']]);
-                //ReponseMalo
                 MessageFlash::ajouter("success", "La proposition a bien été supprimé");
-                self::rediriger("proposition", "afficherFormulaireMiseAJour",['id'=>$_REQUEST["idProposition"]]);
+                self::rediriger("question", "afficherListe");
             }
             else {
-                //ReponseMalo
                 MessageFlash::ajouter("warning", "La proposition n'existe pas");
-                self::rediriger("proposition", "afficherDetail",['id'=>$_REQUEST["idProposition"]]);
+                self::rediriger("question", "afficherListe");
             }
         }
         else {
-            //ReponseMalo
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de proposition");
-            self::rediriger("proposition", "afficherDetail",['id'=>$_REQUEST["idProposition"]]);
+            self::rediriger("question", "afficherListe");
         }
     }
 
     public static function afficherFormulaireMiseAJour() {
         if (!isset($_REQUEST['id'])) {
-            //ReponseMalo
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de proposition");
-            self::rediriger("proposition", "afficherDetail",['id'=>$_REQUEST["idProposition"]]);
+            self::rediriger("question", "afficherListe");
         }
 
         $proposition = (new PropositionRepository())->recupererParClePrimaire([$_REQUEST['id']]);
         if ($proposition === null) {
-            //ReponseMalo
             MessageFlash::ajouter("warning", "La proposition n'existe pas");
-            self::rediriger("proposition", "afficherDetail",['id'=>$_REQUEST["idProposition"]]);
+            self::rediriger("question", "afficherListe");
         }
 
         $listeReponses = new ReponseRepository()->recupererParIdProposition($proposition->getId());
@@ -188,7 +176,6 @@ class ControleurProposition extends ControleurGenerique {
             self::rediriger("proposition", "afficherFormulaireMiseAJour",['id'=>$_REQUEST["idProposition"]]);
         }
         if (!isset($_REQUEST['idQuestion'])) {
-            //ReponseMalo
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
             self::rediriger("proposition", "afficherFormulaireMiseAJour",['id'=>$_REQUEST["idProposition"]]);
         }
@@ -217,19 +204,9 @@ class ControleurProposition extends ControleurGenerique {
             }
         }
 
-        $propositions = $propositionRepo->recupererParIdQuestion($idQuestion);
-        self::afficherVue('vueGenerale.php', [
-            'titre' => "Liste des Propositions pour la question $idQuestion",
-            'propositions' => $propositions,
-            'idQuestion' => $idQuestion,
-            'cheminCorpsVue' => 'proposition/propositionMiseAJour.php'
-        ]);
-        //ReponseMalo
         MessageFlash::ajouter("success", "La proposition a bien été modifié");
-        self::rediriger("proposition", "afficherFormulaireMiseAJour",['id'=>$_REQUEST["idProposition"]]);
+        self::rediriger("proposition", "afficherListeParQuestion",['idQuestion'=>$_REQUEST["idQuestion"]]);
     }
-
-
 }
 
 ?>

@@ -97,7 +97,6 @@ class ControleurQuestion extends ControleurGenerique {
                 }
             }
         }
-
         MessageFlash::ajouter("success", "Question créée");
         self::rediriger("question", "afficherListe");
     }
@@ -105,23 +104,19 @@ class ControleurQuestion extends ControleurGenerique {
     public static function supprimer(){
         if(!isset($_REQUEST['id']) || $_REQUEST['id'] == null) {
             MessageFlash::ajouter("warning", "Vous n'avez pas saisi d'id");
-            self::rediriger("question", "afficherDetail",['id'=>$_REQUEST["id"]]);
+            self::rediriger("question", "afficherListe");
         }
         else {
             $id = $_REQUEST['id'];
             $question = new QuestionRepository()->recupererParClePrimaire([$id]);
             if($question != null) {
                 new QuestionRepository()->supprimerParLogin([$id]);
-                $questions = new QuestionRepository()->recuperer();
-                self::afficherVue('vueGenerale.php', [
-                    'titre' => 'Liste des Questions',
-                    'questions' => $questions,
-                    'cheminCorpsVue' => 'question/questionSupprime.php'
-                ]);
+                MessageFlash::ajouter("success", "Question supprimée");
+                self::rediriger("question", "afficherListe");
             }
             else {
                 MessageFlash::ajouter("warning", "L'id ne correspond à aucune question");
-                self::rediriger("question", "afficherDetail",['id'=>$_REQUEST["id"]]);
+                self::rediriger("question", "afficherListe");
             }
         }
     }
@@ -140,19 +135,19 @@ class ControleurQuestion extends ControleurGenerique {
     public static function mettreAJour(){
         if (strtotime($_REQUEST['datePropositionDebut']) < time()) {
             MessageFlash::ajouter("warning", "La date de début de proposition ne peut pas être antérieure à la date actuelle");
-            self::rediriger("question", "afficherDetail",['id'=>$_REQUEST["id"]]);
+            self::rediriger("question", "afficherFormulaireMiseAJour",['id'=>$_REQUEST["id"]]);
         }
         if (strtotime($_REQUEST['datePropositionDebut']) >= strtotime($_REQUEST['datePropositionFin'])) {
             MessageFlash::ajouter("warning", "La date de début de proposition doit être avant la date de fin");
-            self::rediriger("question", "afficherDetail",['id'=>$_REQUEST["id"]]);
+            self::rediriger("question", "afficherFormulaireMiseAJour",['id'=>$_REQUEST["id"]]);
         }
         if (strtotime($_REQUEST['dateVoteDebut']) >= strtotime($_REQUEST['dateVoteFin'])) {
             MessageFlash::ajouter("warning", "La date de début de vote doit être avant la date de fin");
-            self::rediriger("question", "afficherDetail",['id'=>$_REQUEST["id"]]);
+            self::rediriger("question", "afficherFormulaireMiseAJour",['id'=>$_REQUEST["id"]]);
         }
         if (strtotime($_REQUEST['datePropositionFin']) >= strtotime($_REQUEST['dateVoteDebut'])) {
             MessageFlash::ajouter("warning", "La phase de proposition doit être avant la phase de vote");
-            self::rediriger("question", "afficherDetail",['id'=>$_REQUEST["id"]]);
+            self::rediriger("question", "afficherFormulaireMiseAJour",['id'=>$_REQUEST["id"]]);
         }
 
         $attributs = new QuestionRepository()->recupererParClePrimaire([$_REQUEST['id']]);
@@ -181,13 +176,8 @@ class ControleurQuestion extends ControleurGenerique {
             }
         }
 
-
-        $questions = new QuestionRepository()->recuperer();
-        self::afficherVue('vueGenerale.php',[
-            'titre' => 'Liste des questions',
-            'questions' => $questions,
-            'cheminCorpsVue' => 'question/questionMisAJour.php'
-        ]);
+        MessageFlash::ajouter("success", "Question modifiée");
+        self::rediriger("question", "afficherListe");
     }
 
 }
