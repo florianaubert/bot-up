@@ -31,16 +31,7 @@ body {
 }
 
 .box > p {
-  color: #313638 !important;
-}
-
-.navbar li a {
   color: #313638;
-  text-decoration: none;
-}
-
-.navbar li a:hover {
-  color: #F06543;
 }
 
 footer {
@@ -69,6 +60,11 @@ footer {
 
 main {
   flex: 1;
+}
+
+.navbar-item img {
+  width: 24px;
+  height: 24px;
 }
 
 .alert {

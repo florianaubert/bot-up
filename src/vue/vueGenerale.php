@@ -5,23 +5,45 @@
     <link rel="stylesheet" href="../ressources/css/style.css">
     <link rel="stylesheet" href="../ressources/scss/style.scss">
     <title><?php
+
+        use App\Vote\Lib\ConnexionUtilisateur;
         /**
          * @var string $titre
          */
-        echo $titre; ?></title>
+        echo htmlspecialchars($titre); ?></title>
 </head>
 <body>
 
-<header class="navbar is-primary">
-    <nav class="navbar-menu">
-        <ul class="navbar-start">
-            <li class="navbar-item">
-                <a href="controleurFrontal.php?controleur=question">Gestion des Questions</a>
-            </li>
-            <!--<li class="navbar-item">
-                <a href="controleurFrontal.php?controleur=proposition">Gestion des Propositions</a>
-            </li>-->
-        </ul>
+<header>
+    <nav class="navbar is-primary">
+        <div class="navbar-menu is-active">
+            <div class="navbar-start">
+                <a class="navbar-item" href="controleurFrontal.php?controleur=question">Gestion des Questions</a>
+            </div>
+            <div class="navbar-end">
+                <?php
+                if(!ConnexionUtilisateur::estConnecte()) {
+                    echo '<a class="navbar-item" href ="controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireCreation">
+                                <img src="../ressources/img/add-user.png" alt="icône inscription"/>
+                            </a>
+                            <a class="navbar-item" href="controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireConnexion">
+                                <img src="../ressources/img/enter.png" alt="icône connexion"/>
+                            </a>';
+                }
+                else {
+                    $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+                    $loginURL = urlencode($loginUtilisateur);
+                    echo "<a class='navbar-item' href=\"controleurFrontal.php?controleur=utilisateur&action=afficherDetail&login={$loginURL}\">
+                                <img src=\"../ressources/img/user.png\" alt=\"icône détails\" width=\"18\"/>
+                            </a>
+                        ";
+                    echo '<a class="navbar-item" href="controleurFrontal.php?controleur=utilisateur&action=deconnecter">
+                                <img src="../ressources/img/logout.png" alt="icône déconnexion" width="18"/>
+                            </a>';
+                }
+                ?>
+            </div>
+        </div>
     </nav>
     <div>
         <?php
