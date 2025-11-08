@@ -15,9 +15,11 @@ class Question extends AbstractDataObject
     private DateTime $datePropositionFin;
     private DateTime $dateVoteDebut;
     private DateTime $dateVoteFin;
+    private String $typeScrutin;
+    private bool $afficherClassement;
 
     public function __construct(?int $id, string $titre, string $commentaire,
-        DateTime $datePropositionDebut, DateTime $datePropositionFin, DateTime $dateVoteDebut,  DateTime $dateVoteFin)
+        DateTime $datePropositionDebut, DateTime $datePropositionFin, DateTime $dateVoteDebut,  DateTime $dateVoteFin, String $typeScrutin, bool $afficherClassement)
     {
         $this->titre = $titre;
         $this->id = $id;
@@ -26,6 +28,8 @@ class Question extends AbstractDataObject
         $this->datePropositionFin = $datePropositionFin;
         $this->dateVoteDebut = $dateVoteDebut;
         $this->dateVoteFin = $dateVoteFin;
+        $this->typeScrutin = $typeScrutin;
+        $this->afficherClassement = $afficherClassement;
     }
 
     public function getTitre(): string {
@@ -89,5 +93,25 @@ class Question extends AbstractDataObject
     public function setDatePropositionDebut(DateTime $datePropositionDebut): void
     {
         $this->datePropositionDebut = $datePropositionDebut;
+    }
+
+    public function getTypeScrutin(): string
+    {
+        return $this->typeScrutin;
+    }
+
+    public function setTypeScrutin(string $typeScrutin): void
+    {
+        $this->typeScrutin = $typeScrutin;
+    }
+
+    public function getAfficherClassement(): bool
+    {
+        return $this->afficherClassement;
+    }
+
+    public function setAfficherClassement(bool $afficherClassement): void
+    {
+        $this->afficherClassement = $afficherClassement;
     }
 }

@@ -2,9 +2,11 @@
 namespace App\Vote\Controleur;
 
 use App\Vote\Lib\MessageFlash;
+use App\Vote\Modele\DataObject\Mention;
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\DataObject\Section;
 use App\Vote\Modele\Repository\ConnexionBaseDeDonnees;
+use App\Vote\Modele\Repository\MentionRepository;
 use App\Vote\Modele\Repository\QuestionRepository;
 use App\Vote\Modele\Repository\SectionRepository;
 use DateTime;
@@ -53,7 +55,10 @@ class ControleurQuestion extends ControleurGenerique {
             MessageFlash::ajouter("warning", "Vous n'avez pas saisi de titre");
             self::rediriger("question", "afficherFormulaireCreation");
         }
-
+        if (!isset($_REQUEST['typeScrutin']) || $_REQUEST['typeScrutin'] == null) {
+            MessageFlash::ajouter("warning", "Vous n'avez pas saisi de type scrutin");
+            self::rediriger("question", "afficherFormulaireCreation");
+        }
         if (strtotime($_REQUEST['datePropositionDebut']) < time()) {
             MessageFlash::ajouter("warning", "La date de début de proposition ne peut pas être antérieure à la date actuelle");
             self::rediriger("question", "afficherFormulaireCreation");
@@ -71,7 +76,7 @@ class ControleurQuestion extends ControleurGenerique {
             self::rediriger("question", "afficherFormulaireCreation");
         }
 
-        $question = new Question(null,$_REQUEST['titre'], $_REQUEST['commentaire'], new DateTime($_REQUEST['datePropositionDebut']), new DateTime($_REQUEST['datePropositionFin']), new DateTime($_REQUEST['dateVoteDebut']), new DateTime($_REQUEST['dateVoteFin']));
+        $question = new Question(null,$_REQUEST['titre'], $_REQUEST['commentaire'], new DateTime($_REQUEST['datePropositionDebut']), new DateTime($_REQUEST['datePropositionFin']), new DateTime($_REQUEST['dateVoteDebut']), new DateTime($_REQUEST['dateVoteFin']), $_REQUEST['typeScrutin'], $_REQUEST['afficherClassement']);
         $retour = new QuestionRepository()->ajouter($question);
 
         if (!$retour) {
@@ -97,6 +102,22 @@ class ControleurQuestion extends ControleurGenerique {
                 }
             }
         }
+
+        if (
+            $question->getTypeScrutin() === 'jugement_majoritaire' &&
+            isset($_REQUEST['mention']) && is_array($_REQUEST['mention'])
+        ) {
+            $idQuestion = $question->getId();
+            foreach ($_REQUEST['mention'] as $ordre => $nomMention) {
+                $nomMention = trim($nomMention);
+                if (!empty($nomMention)) {
+                    $mention = new Mention(null, $nomMention, $idQuestion,$ordre + 1
+                    );
+                    new MentionRepository()->ajouter($mention);
+                }
+            }
+        }
+
         MessageFlash::ajouter("success", "Question créée");
         self::rediriger("question", "afficherListe");
     }
@@ -151,7 +172,7 @@ class ControleurQuestion extends ControleurGenerique {
         }
 
         $attributs = new QuestionRepository()->recupererParClePrimaire([$_REQUEST['id']]);
-        $question = new Question($_REQUEST['id'],$attributs->getTitre(), $_REQUEST['commentaire'], new DateTime($_REQUEST['datePropositionDebut']), new DateTime($_REQUEST['datePropositionFin']), new DateTime($_REQUEST['dateVoteDebut']), new DateTime($_REQUEST['dateVoteFin']));
+        $question = new Question($_REQUEST['id'],$attributs->getTitre(), $_REQUEST['commentaire'], new DateTime($_REQUEST['datePropositionDebut']), new DateTime($_REQUEST['datePropositionFin']), new DateTime($_REQUEST['dateVoteDebut']), new DateTime($_REQUEST['dateVoteFin']), $_REQUEST['typeScrutin'], $_REQUEST['afficherClassement']);
         new QuestionRepository()->mettreAJour($question);
 
         if (

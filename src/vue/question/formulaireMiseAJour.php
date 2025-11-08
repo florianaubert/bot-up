@@ -5,6 +5,7 @@
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\DataObject\Section;
 use App\Vote\Configuration\ConfigurationSite;
+use App\Vote\Modele\Repository\MentionRepository;
 
 ?>
 <form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
@@ -68,6 +69,30 @@ use App\Vote\Configuration\ConfigurationSite;
                        name="commentaire" id="commentaire_id">
             </div>
         </div>
+
+        <div class="field">
+            <label class="label">Type de scrutin</label>
+            <div class="control">
+                <input type="text" class="input" value="<?= htmlspecialchars($question->getTypeScrutin()) ?>" readonly required>
+            </div>
+        </div>
+
+        <?php if ($question->getTypeScrutin() === 'jugement_majoritaire'): ?>
+            <div class="field">
+                <label class="label">Mentions utilisées</label>
+                <div>
+                    <?php foreach (new MentionRepository()->recupererMentionParQuestionEnOrdre($question->getId()) as $mention): ?>
+                        <input class="input mb-2" type="text" readonly value="<?= htmlspecialchars($mention) ?>">
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <div class="field">
+                <label class="label">
+                    Afficher le classement des propositions
+                    <input type="checkbox" disabled <?= $question->getAfficherClassement() ? 'checked' : '' ?>>
+                </label>
+            </div>
+        <?php endif; ?>
 
         <div class="field">
             <div class="control">
