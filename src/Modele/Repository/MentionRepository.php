@@ -60,12 +60,12 @@ class MentionRepository extends AbstractRepository {
         }
     }
 
-    public function recupererIdMention(int $idQuestion, int $ordreMention) : ?Mention {
-        $sql = "SELECT * FROM " . $this->getNomTable() . " WHERE idQuestion = :idQuestionTag AND ordreMention = :ordreMentionTag";
+    public function recupererIdMention(int $idQuestion, String $nomMention) : ?Mention {
+        $sql = "SELECT * FROM " . $this->getNomTable() . " WHERE idQuestion = :idQuestionTag AND nomMention = :nomMentionTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = [
             'idQuestionTag' => $idQuestion,
-            'ordreMentionTag' => $ordreMention,
+            'nomMentionTag' => $nomMention,
         ];
         $pdoStatement->execute($values);
         $objetFormatTableau = $pdoStatement->fetch();

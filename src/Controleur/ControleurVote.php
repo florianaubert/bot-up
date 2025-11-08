@@ -53,4 +53,18 @@ class ControleurVote extends ControleurGenerique {
         self::rediriger("proposition", "afficherListeParQuestion",['idQuestion'=>$_REQUEST["idQuestion"]]);
     }
 
+    public static function afficherResultat() : void {
+        if (!isset($_REQUEST['idQuestion'])) {
+            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
+            self::rediriger("question", "afficherDetail");
+        }
+        $question = new QuestionRepository()->recupererParClePrimaire([$_REQUEST['idQuestion']]);
+        $afficherClassement = $question->getAfficherClassement();
+        $mentions = new MentionRepository()->recupererMentionParQuestionEnOrdre($_REQUEST['idQuestion']);
+        $votes = new VoteMajoritaireRepository()->recupererParQuestion($_REQUEST['idQuestion']);
+        $classement = new VoteMajoritaireRepository()->classement($votes, $_REQUEST['idQuestion']);
+        self::afficherVue('vueGenerale.php', ['titre' => 'Formulaire de vote', 'cheminCorpsVue' => 'vote/resultat.php',
+            "afficherClassement" => $afficherClassement, "classement" => $classement, "mentions" => $mentions]);
+    }
+
 }

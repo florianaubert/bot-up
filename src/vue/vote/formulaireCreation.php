@@ -16,11 +16,9 @@ use App\Vote\Configuration\ConfigurationSite;
             <label class="label" for="vote">Votre vote : </label>
             <div class="control">
                 <select name="vote" id="vote">
-                    <?php
-                    $i = 1;
-                    foreach ($mentions as $mention): ?>
-                        <option value="<?=$i?>"><?=htmlspecialchars($mention)?></option>
-                    <?php endforeach; ?>
+                    <?php foreach ($mentions as $mention): ?>
+                        <option value="<?=htmlspecialchars($mention)?>"><?=htmlspecialchars($mention)?></option>
+                    <?php endforeach?>
                 </select>
             </div>
         </div>
