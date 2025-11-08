@@ -23,9 +23,9 @@ class VoteMajoritaireRepository extends AbstractRepository {
     protected function formatTableauSQL(AbstractDataObject $objet): array {
         /** @var VoteMajoritaire $objet */
         return [
-            "idProposition" => $objet->getIdProposition(),
-            "idMention" => $objet->getIdMention(),
-            "idVotant" => $objet->getIdVotant(),
+            "idPropositionTag" => $objet->getIdProposition(),
+            "idMentionTag" => $objet->getIdMention(),
+            "idVotantTag" => $objet->getIdVotant(),
         ];
     }
 

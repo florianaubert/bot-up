@@ -47,4 +47,28 @@ class MentionRepository extends AbstractRepository {
         }
         return $mentions;
     }
+
+    public function supprimerParQuestion(int $idQuestion) {
+        $sql = "SELECT idMention FROM " . $this->getNomTable() . " WHERE idQuestion = :idQuestionTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = [
+            'idQuestionTag' => $idQuestion,
+        ];
+        $pdoStatement->execute($values);
+        foreach ($pdoStatement as $mention) {
+            $this->supprimerParLogin([$mention['idMention']]);
+        }
+    }
+
+    public function recupererIdMention(int $idQuestion, int $ordreMention) : ?Mention {
+        $sql = "SELECT * FROM " . $this->getNomTable() . " WHERE idQuestion = :idQuestionTag AND ordreMention = :ordreMentionTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = [
+            'idQuestionTag' => $idQuestion,
+            'ordreMentionTag' => $ordreMention,
+        ];
+        $pdoStatement->execute($values);
+        $objetFormatTableau = $pdoStatement->fetch();
+        return $objetFormatTableau ? $this->construireDepuisTableauSQL($objetFormatTableau) : null;
+    }
 }

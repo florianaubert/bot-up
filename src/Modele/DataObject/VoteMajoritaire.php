@@ -8,9 +8,9 @@ class VoteMajoritaire extends AbstractDataObject {
 
     private int $idMention;
 
-    private int $idVotant;
+    private String $idVotant;
 
-    public function __construct(int $idProposition, int $idMention, int $idVotant) {
+    public function __construct(int $idProposition, int $idMention, String $idVotant) {
         $this->idProposition = $idProposition;
         $this->idMention = $idMention;
         $this->idVotant = $idVotant;
@@ -36,12 +36,12 @@ class VoteMajoritaire extends AbstractDataObject {
         $this->idMention = $idMention;
     }
 
-    public function getIdVotant(): int
+    public function getIdVotant(): String
     {
         return $this->idVotant;
     }
 
-    public function setIdVotant(int $idVotant): void
+    public function setIdVotant(String $idVotant): void
     {
         $this->idVotant = $idVotant;
     }

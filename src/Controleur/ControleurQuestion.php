@@ -131,6 +131,7 @@ class ControleurQuestion extends ControleurGenerique {
             $id = $_REQUEST['id'];
             $question = new QuestionRepository()->recupererParClePrimaire([$id]);
             if($question != null) {
+                new MentionRepository()->supprimerParQuestion($id);
                 new QuestionRepository()->supprimerParLogin([$id]);
                 MessageFlash::ajouter("success", "Question supprimée");
                 self::rediriger("question", "afficherListe");
