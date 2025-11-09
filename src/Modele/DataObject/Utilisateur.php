@@ -12,7 +12,8 @@ class Utilisateur extends AbstractDataObject
         private string $mdpHache,
         private String $email,
         private String $emailAValider,
-        private String $nonce
+        private String $nonce,
+        private bool $estAdmin
     ) {
         $this->login = substr($login,0,64);
     }
@@ -83,6 +84,16 @@ class Utilisateur extends AbstractDataObject
     public function setNonce(string $nonce): void
     {
         $this->nonce = $nonce;
+    }
+
+    public function getEstAdmin(): bool
+    {
+        return $this->estAdmin;
+    }
+
+    public function setEstAdmin(bool $estAdmin): void
+    {
+        $this->estAdmin = $estAdmin;
     }
 
 }

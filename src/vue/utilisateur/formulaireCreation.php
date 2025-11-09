@@ -1,5 +1,7 @@
 <?php
 use App\Vote\Configuration\ConfigurationSite;
+use App\Vote\Lib\ConnexionUtilisateur;
+
 ?>
 <form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
     <input type="hidden" name="controleur" value="utilisateur">
@@ -49,6 +51,17 @@ use App\Vote\Configuration\ConfigurationSite;
                 <input class="input" type="email" placeholder="toto@yopmail.com" name="email" id="email_id" required>
             </div>
         </div>
+
+        <?php
+        if(ConnexionUtilisateur::estAdministrateur()) {
+            echo'<div class="field">
+                    <label class="label" for="estAdmin_id">Administrateur</label>
+                    <div class="control">
+                        <input type="checkbox" name="estAdmin" id="estAdmin_id">
+                    </div>
+                </div>';
+        }
+        ?>
 
         <div class="field">
             <div class="control">
