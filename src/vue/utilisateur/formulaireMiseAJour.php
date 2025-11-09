@@ -1,5 +1,6 @@
 <?php
 use App\Vote\Configuration\ConfigurationSite;
+use App\Vote\Lib\ConnexionUtilisateur;
 use App\Vote\Modele\DataObject\Utilisateur;
 /**@var Utilisateur $utilisateur*/
 ?>
@@ -63,6 +64,23 @@ use App\Vote\Modele\DataObject\Utilisateur;
                 <input class="input" type="password" name="mdp2" id="mdp2_id" required>
             </div>
         </div>
+
+        <?php
+        if(ConnexionUtilisateur::estAdministrateur()) {
+            echo'<div class="field">
+                    <label class="label" for="estAdmin_id">Administrateur</label>
+                    <div class="control">
+                        <input type="checkbox" name="estAdmin" id="estAdmin_id"';
+            if(!$utilisateur->getEstAdmin()) {
+                echo '>';
+            }
+            else {
+                echo ' checked>';
+            }
+            echo '</div>
+                </div>';
+        }
+        ?>
 
         <div class="field">
             <div class="control">

@@ -15,7 +15,8 @@ class UtilisateurRepository extends AbstractRepository
             $objetFormatTableau['mdpHache'],
             $objetFormatTableau['email'],
             $objetFormatTableau['emailAValider'],
-            $objetFormatTableau['nonce']
+            $objetFormatTableau['nonce'],
+            $objetFormatTableau['estAdmin']
         );
     }
 
@@ -31,7 +32,7 @@ class UtilisateurRepository extends AbstractRepository
 
     /** @return string[] */
     protected function getNomsColonnes(): array {
-        return ["login", "nom", "prenom", "mdpHache", "email", "emailAValider", "nonce"];
+        return ["login", "nom", "prenom", "mdpHache", "email", "emailAValider", "nonce", "estAdmin"];
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array {
@@ -43,7 +44,8 @@ class UtilisateurRepository extends AbstractRepository
             "mdpHacheTag" => $objet->getMdpHache(),
             "emailTag" => $objet->getEmail(),
             "emailAValiderTag" => $objet->getEmailAValider(),
-            "nonceTag" => $objet->getNonce()
+            "nonceTag" => $objet->getNonce(),
+            "estAdminTag" => $objet->getEstAdmin() ? 1 : 0
         ];
     }
 

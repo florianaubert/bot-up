@@ -22,22 +22,49 @@ class ControleurUtilisateur extends ControleurGenerique
             'prenom' => $tableauDonneesFormulaire['prenom'],
             'mdpHache' => MotDePasse::hacher($tableauDonneesFormulaire['mdp']),
             'email' => "",
-            "emailAValider" => $tableauDonneesFormulaire['email'],
-            "nonce" => MotDePasse::genererChaineAleatoire()
+            'emailAValider' => $tableauDonneesFormulaire['email'],
+            'nonce' => MotDePasse::genererChaineAleatoire(),
+            'estAdmin' => isset($tableauDonneesFormulaire['estAdmin']) ? 1 :0
         ];
         return new UtilisateurRepository()->construireDepuisTableauSQL($infos);
     }
 
+    public static function verifierConnexion(): void
+    {
+        if (!ConnexionUtilisateur::estConnecte()) {
+            MessageFlash::ajouter("warning", "Vous devez vous connecter pour effectuer cette action.");
+            self::rediriger("utilisateur", "afficherFormulaireConnexion");
+        }
+    }
+
     public static function afficherDetail() : void {
+        self::verifierConnexion();
         if (!isset($_REQUEST['login'])) {
             MessageFlash::ajouter("warning", "Vous n'avez saisi aucun login.");
-            self::rediriger("question", "afficherListe");
+            self::rediriger("utilisateur", "afficherDetail",
+                ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
         }
         $login = $_REQUEST['login'];
+        if(!ConnexionUtilisateur::estAdministrateur()){
+            if(ConnexionUtilisateur::getLoginUtilisateurConnecte() != $login) {
+                MessageFlash::ajouter("warning", "Les informations personnelles ne sont visibles 
+                que pour l'utilisateur connecté.");
+                self::rediriger("utilisateur", "afficherDetail",
+                    ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
+            }
+        }
+        else {
+            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+                MessageFlash::ajouter("warning", "Login incconu.");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        /** @var Utilisateur $utilisateur */
         $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$login]);
         if ($utilisateur == null) {
             MessageFlash::ajouter("warning", "Le login ne correspond à aucun utilisateur.");
-            self::rediriger("question", "afficherListe");
+            self::rediriger("utilisateur", "afficherDetail",
+                ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
         }
         ControleurGenerique::afficherVue('vueGenerale.php',
             ["titre" => "Détails de l'utilisateur $login",
@@ -59,10 +86,11 @@ class ControleurUtilisateur extends ControleurGenerique
             && isset($_REQUEST['mdp2'])
             && isset($_REQUEST['email'])
         )) {
-            MessageFlash::ajouter("warning", "Vous n'avez pas saisi toutes les informations nécessaires.");
+            MessageFlash::ajouter("warning", "Données manquantes.");
             self::rediriger("utilisateur", "afficherFormulaireCreation");
         }
         $login = $_REQUEST['login'];
+        /** @var Utilisateur $utilisateur */
         $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$login]);
         if($utilisateur != null) {
             MessageFlash::ajouter("warning", "Ce nom d'utilisateur est déjà utilisé.");
@@ -76,12 +104,16 @@ class ControleurUtilisateur extends ControleurGenerique
             MessageFlash::ajouter("warning", "L'email n'est pas conforme.");
             self::rediriger("utilisateur", "afficherFormulaireCreation");
         }
+        if(isset($_REQUEST['estAdmin']) && !ConnexionUtilisateur::estAdministrateur()){
+            unset($_REQUEST['estAdmin']);
+        }
+        /** @var Utilisateur $utilisateur */
         $utilisateur = self::construireDepuisFormulaire($_REQUEST);
         $retour = new UtilisateurRepository()->ajouter($utilisateur);
         if ($retour) {
             VerificationEmail::envoiEmailValidation($utilisateur);
             MessageFlash::ajouter("success", "Utilisateur créé");
-            self::rediriger("question", "afficherListe");
+            self::rediriger("utilisateur", "afficherFormulaireConnexion");
         } else {
             MessageFlash::ajouter('warning','Utilisateur non créé');
             self::rediriger("utilisateur", "afficherFormulaireCreation");
@@ -89,27 +121,35 @@ class ControleurUtilisateur extends ControleurGenerique
     }
 
     public static function supprimer() : void {
-        if (ConnexionUtilisateur::getLoginUtilisateurConnecte() != $_REQUEST['login']) {
-            MessageFlash::ajouter('danger','La suppression n\’est possible que pour l\’utilisateur connecté !');
-            self:self::rediriger('question', 'afficherListe');
-        }
+        self::verifierConnexion();
         if (!isset($_REQUEST['login'])) {
             MessageFlash::ajouter("warning", "Vous n'avez saisi aucun login.");
-            self::rediriger("question", "afficherListe");
+            self::rediriger("utilisateur", "afficherDetail",
+                ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
         }
-        $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$_REQUEST['login']]);
-        if($utilisateur == null) {
-            MessageFlash::ajouter("warning", "Le login ne correspond à aucun utilisateur.");
-            self::rediriger("question", "afficherListe");
-        }
-        /*if(!ConnexionUtilisateur::estAdministrateur()) {
-            if($utilisateur->getLogin() != ConnexionUtilisateur::getLoginUtilisateurConnecte()) {
-                ControleurUtilisateur::afficherErreur("La suppression n’est possible que pour l’utilisateur connecté.");
-                return;
+        $login= $_REQUEST['login'];
+        if(!ConnexionUtilisateur::estAdministrateur()) {
+            if (ConnexionUtilisateur::getLoginUtilisateurConnecte() != $login) {
+                MessageFlash::ajouter('danger',"La suppression n'est possible que pour l'utilisateur connecté !");
+                self:self::rediriger("utilisateur", "afficherDetail",
+                    ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
             }
-        }*/
-        new UtilisateurRepository()->supprimerParLogin([$_REQUEST['login']]);
-        if(ConnexionUtilisateur::estUtilisateur($_REQUEST['login'])){
+        }
+        else {
+            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+                MessageFlash::ajouter("warning", "Login incconu.");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        /** @var Utilisateur $utilisateur */
+        $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$login]);
+        if($utilisateur == null) {
+            MessageFlash::ajouter("warning", "Utilisateur inexistant.");
+            self::rediriger("utilisateur", "afficherDetail",
+                ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
+        }
+        new UtilisateurRepository()->supprimerParLogin([$login]);
+        if(ConnexionUtilisateur::estUtilisateur($login)){
             ConnexionUtilisateur::deconnecter();
         }
         MessageFlash::ajouter("success", "Utilisateur supprimé");
@@ -117,26 +157,33 @@ class ControleurUtilisateur extends ControleurGenerique
     }
 
     public static function afficherFormulaireMiseAJour() : void {
-        if (ConnexionUtilisateur::getLoginUtilisateurConnecte() != $_REQUEST['login']) {
-            MessageFlash::ajouter('danger','La suppression n\’est possible que pour l\’utilisateur connecté !');
-            self:self::rediriger('question', 'afficherListe');
-        }
+        self::verifierConnexion();
         if (!isset($_REQUEST['login'])) {
             MessageFlash::ajouter("warning", "Vous n'avez saisi aucun login.");
-            self::rediriger("question", "afficherListe");
+            self::rediriger("utilisateur", "afficherDetail",
+                ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
         }
         $login = $_REQUEST['login'];
+        if(!ConnexionUtilisateur::estAdministrateur()) {
+            if (ConnexionUtilisateur::getLoginUtilisateurConnecte() != $login) {
+                MessageFlash::ajouter('danger',"La mise à jour n'est possible que pour l'utilisateur connecté !");
+                self:self::rediriger("utilisateur", "afficherDetail",
+                    ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
+            }
+        }
+        else {
+            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+                MessageFlash::ajouter("warning", "Login incconu.");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        /** @var Utilisateur $utilisateur */
         $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$login]);
         if($utilisateur == null) {
-            MessageFlash::ajouter("warning", "Le login ne correspond à aucun utilisateur.");
-            self::rediriger("question", "afficherListe");
+            MessageFlash::ajouter("warning", "Utilisateur inexistant.");
+            self::rediriger("utilisateur", "afficherDetail",
+                ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
         }
-        /*if(!ConnexionUtilisateur::estAdministrateur()) {
-            if ($utilisateur->getLogin() != ConnexionUtilisateur::getLoginUtilisateurConnecte()) {
-                ControleurUtilisateur::afficherErreur("La mise à jour n’est possible que pour l’utilisateur connecté.");
-                return;
-            }
-        }*/
         ControleurGenerique::afficherVue('vueGenerale.php',
             ["titre" => "Formulaire de mise à jour de l'utilisateur $login",
                 'cheminCorpsVue' => 'utilisateur/formulaireMiseAJour.php',
@@ -144,18 +191,36 @@ class ControleurUtilisateur extends ControleurGenerique
     }
 
     public static function mettreAJour() : void {
-        $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$_REQUEST['login']]);
-        if(!$utilisateur) {
-            MessageFlash::ajouter('warning','Utilisateur inexistant');
-            self::rediriger("question", "afficherListe");
+        self::verifierConnexion();
+        if(!isset($_REQUEST['login'])) {
+            MessageFlash::ajouter("warning", "Vous n'avez saisi aucun login.");
+            self::rediriger("utilisateur", "afficherDetail",
+                ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
         }
-        if (ConnexionUtilisateur::getLoginUtilisateurConnecte() != $_REQUEST['login']) {
-            MessageFlash::ajouter('danger','La mise à jour n’est possible que pour l’utilisateur connecté');
-            self::rediriger("question", "afficherListe");
+        $login = $_REQUEST['login'];
+        /** @var Utilisateur $utilisateur */
+        $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$login]);
+        if($utilisateur == null) {
+            MessageFlash::ajouter("warning", "Utilisateur inexistant.");
+            self::rediriger("utilisateur", "afficherDetail",
+                ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
         }
-        foreach (["login", "nom", "prenom", "mdpAncien", "mdp", "mdp2"] as $champAttendu) {
+        if(!ConnexionUtilisateur::estAdministrateur()) {
+            if (ConnexionUtilisateur::getLoginUtilisateurConnecte() != $login) {
+                MessageFlash::ajouter('danger', 'La mise à jour n’est possible que pour l’utilisateur connecté');
+                self::rediriger("utilisateur", "afficherFormulaireMiseAJour",
+                    ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
+            }
+        }
+        else {
+            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+                MessageFlash::ajouter("warning", "Login incconu.");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        foreach (["nom", "prenom", "mdpAncien", "mdp", "mdp2", "email"] as $champAttendu) {
             if(!isset($_REQUEST[$champAttendu])){
-                MessageFlash::ajouter('warning','Données manquantes ');
+                MessageFlash::ajouter('warning',"Données manquantes.");
                 self::rediriger("utilisateur", "afficherFormulaireMiseAJour",['login'=>$_REQUEST["login"]]);
             }
         }
@@ -167,27 +232,40 @@ class ControleurUtilisateur extends ControleurGenerique
             MessageFlash::ajouter('warning','Ancien mot de passe erroné');
             self::rediriger("utilisateur", "afficherFormulaireMiseAJour",['login'=>$_REQUEST["login"]]);
         }
-        if ($_REQUEST['email'] != $utilisateur->getEmail() && !filter_var($_REQUEST['email'], FILTER_VALIDATE_EMAIL)) {
+        if($_REQUEST['email'] != $utilisateur->getEmail()) {
+            if (!filter_var($_REQUEST['email'], FILTER_VALIDATE_EMAIL)) {
+                MessageFlash::ajouter('warning', "L'email n'est pas conforme.");
+                self::rediriger("utilisateur", "afficherFormulaireMiseAJour", ['login' => $_REQUEST["login"]]);
+            }
             $utilisateur->setEmailAValider($_REQUEST['email']);
             $utilisateur->setNonce(MotDePasse::genererChaineAleatoire());
             VerificationEmail::envoiEmailValidation($utilisateur);
         }
-        $utilisateur->setLogin($_REQUEST['login']);
         $utilisateur->setNom($_REQUEST['nom']);
         $utilisateur->setPrenom($_REQUEST['prenom']);
         $utilisateur->setMdpHache(MotDePasse::hacher($_REQUEST['mdp']));
         new UtilisateurRepository()->mettreAjour($utilisateur);
         MessageFlash::ajouter("success", "Utilisateur modifié");
-        self::rediriger("question", "afficherListe");
+        self::rediriger("utilisateur", "afficherDetail", ['login'=>$_REQUEST["login"]]);
     }
 
     public static function afficherFormulaireConnexion() : void {
+        if(ConnexionUtilisateur::estConnecte()) {
+            MessageFlash::ajouter("success", "Vous êtes déjà connecté");
+            self::rediriger("utilisateur", "afficherDetail",
+                ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
+        }
         ControleurGenerique::afficherVue('vueGenerale.php',
             ["titre" => "Formulaire de Connexion",
                 'cheminCorpsVue' => 'utilisateur/formulaireConnexion.php']);
     }
 
     public static function connecter() : void {
+        if(ConnexionUtilisateur::estConnecte()) {
+            MessageFlash::ajouter("success", "Vous êtes déjà connecté");
+            self::rediriger("utilisateur", "afficherDetail",
+                ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
+        }
         if(!isset($_REQUEST['login'])) {
             MessageFlash::ajouter("warning", "Login manquant.");
             self::rediriger("utilisateur", "afficherFormulaireConnexion");
@@ -200,7 +278,7 @@ class ControleurUtilisateur extends ControleurGenerique
         /** @var Utilisateur $utilisateur */
         $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$login]);
         if($utilisateur == null) {
-            MessageFlash::ajouter("warning", "Login incorrect.");
+            MessageFlash::ajouter("warning", "Utilisateur inexistant.");
             self::rediriger("utilisateur", "afficherFormulaireConnexion");
         }
         if(!MotDePasse::verifier($_REQUEST['mdp'], $utilisateur->getMdpHache())) {
@@ -213,10 +291,11 @@ class ControleurUtilisateur extends ControleurGenerique
         }
         ConnexionUtilisateur::connecter($login);
         MessageFlash::ajouter("success", "Utilisateur connecté");
-        self::rediriger("utilisateur", "afficherDetail", ['login'=>$_REQUEST['login']]);
+        self::rediriger("utilisateur", "afficherDetail", ['login'=>$login]);
     }
 
     public static function deconnecter() : void {
+        self::verifierConnexion();
         ConnexionUtilisateur::deconnecter();
         MessageFlash::ajouter("success", "Utilisateur deconnecté");
         self::rediriger("question", "afficherListe");
@@ -236,7 +315,11 @@ class ControleurUtilisateur extends ControleurGenerique
             self::rediriger("question", "afficherListe");
         }
         MessageFlash::ajouter('success', 'Adresse email validée');
-        self::rediriger('question', 'afficherDetail');
+        if(ConnexionUtilisateur::estConnecte()) {
+            self::rediriger("utilisateur", "afficherDetail",
+                ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
+        }
+        self::rediriger("utilisateur", "afficherFormulaireConnexion");
     }
 
 }
