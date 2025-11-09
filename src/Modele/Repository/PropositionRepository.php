@@ -78,6 +78,17 @@ class PropositionRepository extends AbstractRepository {
         return $propositions;
     }
 
+    public function recupererIdQuestion(int $idProposition): int {
+        $nomDeTable = new PropositionRepository()->getNomTable();
+        $sql = "SELECT idQuestion FROM $nomDeTable WHERE idProposition = :idPropositionTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = [
+            'idPropositionTag' => $idProposition,
+        ];
+        $pdoStatement->execute($values);
+        return $pdoStatement->fetchColumn();
+    }
+
 }
 
 ?>

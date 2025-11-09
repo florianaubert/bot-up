@@ -15,6 +15,9 @@ foreach ($questions as $question) {
     echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=question&action=afficherDetail&id={$clePrimaireURL}'>Voir Détails</a>";
     echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=question&action=supprimer&id={$clePrimaireURL}'>Supprimer</a>";
     echo "<a class='button is-warning is-light' href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&id={$clePrimaireURL}'>Modifier</a>";
+    if (strtotime($question->getDateVoteFin()->format("Y-m-d")) <= time()) {
+        echo "<span class='button is-success is-light ml-6'>FINI</span>";
+    }
     echo "</div>";
     echo "</div>";
 }

@@ -62,6 +62,34 @@ use App\Vote\Configuration\ConfigurationSite;
         </div>
 
         <div class="field">
+            <label class="label">Type de scrutin</label>
+            <div class="control">
+                <label class="radio">
+                    <input type="radio" name="typeScrutin" value="jugement_majoritaire" onclick="toggleMentions(true)" required>
+                    Jugement majoritaire
+                </label>
+                <label class="radio">
+                    <input type="radio" name="typeScrutin" value="vote_australien" onclick="toggleMentions(false)">
+                    Vote australien
+                </label>
+            </div>
+        </div>
+
+        <div class="field" id="mentionsBox" style="display:none;">
+            <label class="label">Mentions utilisées (Dans l'ordre)</label>
+            <div id="mentions"></div>
+            <button type="button" onclick="ajouterMention()" class="button is-primary">Ajouter une mention</button>
+
+            <div class="field">
+                <label class="label">
+                    Afficher le classement des propositions
+                    <input type="checkbox" name="afficherClassement" value="1">
+                </label>
+            </div>
+        </div>
+
+
+        <div class="field">
             <div class="control">
                 <button type="submit" class="button is-primary">Envoyer</button>
             </div>
@@ -87,6 +115,22 @@ use App\Vote\Configuration\ConfigurationSite;
             `<textarea class="textarea" id="${commentaireId}" name="commentaireSection[]" placeholder="Commentaire Section" rows="3"></textarea>` +
             '</div>';
         document.getElementById('sections').appendChild(div);
+    }
+
+    let mentionCount = 0;
+
+    function ajouterMention() {
+        mentionCount++;
+        let mentionDiv = document.createElement('div');
+        let mentionId = "mention_" + mentionCount;
+        mentionDiv.className = "field";
+        mentionDiv.innerHTML =
+            `<input class="input" type="text" name="mention[]" id="${mentionId}" placeholder="Nom de la mention (ex : Très bien)" required>`;
+        document.getElementById('mentions').appendChild(mentionDiv);
+    }
+
+    function toggleMentions(show) {
+        document.getElementById('mentionsBox').style.display = show ? 'block' : 'none';
     }
 </script>
 

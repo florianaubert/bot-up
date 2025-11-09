@@ -51,5 +51,8 @@ Voir la liste des propositions</a>";
 // Bouton pour créer une nouvelle proposition
 echo "<a class='button is-primary mt-4' 
 href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireCreation&idQuestion=$clePrimaireURL'>
-Créer une Proposition</a></div>";
+Créer une Proposition</a>";
+echo "<a class='button is-primary mt-4' 
+href='controleurFrontal.php?controleur=vote&action=afficherResultat&idQuestion=$clePrimaireURL'>
+Voir le résultat</a></div>";
 ?>

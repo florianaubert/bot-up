@@ -20,6 +20,8 @@ class QuestionRepository extends AbstractRepository
             new DateTime($objetFormatTableau['datePropositionFin']),
             new DateTime($objetFormatTableau['dateVoteDebut']),
             new DateTime($objetFormatTableau['dateVoteFin']),
+            $objetFormatTableau['typeScrutin'],
+            $objetFormatTableau['afficherClassement'],
         );
     }
 
@@ -53,6 +55,8 @@ class QuestionRepository extends AbstractRepository
             "datePropositionFin",
             "dateVoteDebut",
             "dateVoteFin",
+            "typeScrutin",
+            "afficherClassement",
             ];
     }
 
@@ -67,6 +71,8 @@ class QuestionRepository extends AbstractRepository
             "datePropositionFinTag" => $objet->getDatePropositionFin()->format('Y-m-d'),
             "dateVoteDebutTag" => $objet->getDateVoteDebut()->format('Y-m-d'),
             "dateVoteFinTag" => $objet->getDateVoteFin()->format('Y-m-d'),
+            "typeScrutinTag" => $objet->getTypeScrutin(),
+            "afficherClassementTag" => $objet->getAfficherClassement() ? 1 : 0,
         ];
     }
 }
