@@ -64,26 +64,26 @@ use App\Vote\Configuration\ConfigurationSite;
         <div class="field">
             <label class="label">Type de scrutin</label>
             <div class="control">
-                <label class="radio">
-                    <input type="radio" name="typeScrutin" value="jugement_majoritaire" onclick="toggleMentions(true)" required>
+                <label class="radio" for="majoritaire_id">
+                    <input type="radio" name="typeScrutin" id="majoritaire_id" value="jugement_majoritaire" onclick="toggleMentions(true)" required>
                     Jugement majoritaire
                 </label>
-                <label class="radio">
-                    <input type="radio" name="typeScrutin" value="vote_australien" onclick="toggleMentions(false)">
+                <label class="radio" for="australien_id">
+                    <input type="radio" name="typeScrutin" id="australien_id" value="vote_australien" onclick="toggleMentions(false)">
                     Vote australien
                 </label>
             </div>
         </div>
 
         <div class="field" id="mentionsBox" style="display:none;">
-            <label class="label">Mentions utilisées (Dans l'ordre)</label>
+            <label class="label" for="mention_id">Mentions utilisées (Dans l'ordre)</label>
             <div id="mentions"></div>
-            <button type="button" onclick="ajouterMention()" class="button is-primary">Ajouter une mention</button>
+            <button type="button" onclick="ajouterMention()" class="button is-primary" id="mention_id">Ajouter une mention</button>
 
             <div class="field">
-                <label class="label">
+                <label class="label" for="classement_id">
                     Afficher le classement des propositions
-                    <input type="checkbox" name="afficherClassement" value="1">
+                    <input type="checkbox" name="afficherClassement" id="classement_id">
                 </label>
             </div>
         </div>
@@ -94,6 +94,7 @@ use App\Vote\Configuration\ConfigurationSite;
                 <button type="submit" class="button is-primary">Envoyer</button>
             </div>
         </div>
+
     </fieldset>
 </form>
 <script>

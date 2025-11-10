@@ -8,7 +8,7 @@ use PDOException;
 
 abstract class AbstractRepository
 {
-    public function ajouter(AbstractDataObject &$objet): bool
+    public function ajouter(AbstractDataObject $objet): bool
     {
         $nomDeTable = $this->getNomTable();
         $tabColonnes = $this->getNomsColonnes();

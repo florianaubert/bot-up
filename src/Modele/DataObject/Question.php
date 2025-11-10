@@ -18,8 +18,10 @@ class Question extends AbstractDataObject
     private String $typeScrutin;
     private bool $afficherClassement;
 
+    private String $loginOrganisateur;
+
     public function __construct(?int $id, string $titre, string $commentaire,
-        DateTime $datePropositionDebut, DateTime $datePropositionFin, DateTime $dateVoteDebut,  DateTime $dateVoteFin, String $typeScrutin, ?bool $afficherClassement)
+        DateTime $datePropositionDebut, DateTime $datePropositionFin, DateTime $dateVoteDebut,  DateTime $dateVoteFin, String $typeScrutin, bool $afficherClassement, String $loginOrganisateur)
     {
         $this->titre = $titre;
         $this->id = $id;
@@ -29,7 +31,8 @@ class Question extends AbstractDataObject
         $this->dateVoteDebut = $dateVoteDebut;
         $this->dateVoteFin = $dateVoteFin;
         $this->typeScrutin = $typeScrutin;
-        $this->afficherClassement = isset($afficherClassement) ? $afficherClassement : false;
+        $this->afficherClassement = $afficherClassement;
+        $this->loginOrganisateur = $loginOrganisateur;
     }
 
     public function getTitre(): string {
@@ -114,4 +117,15 @@ class Question extends AbstractDataObject
     {
         $this->afficherClassement = $afficherClassement;
     }
+
+    public function getLoginOrganisateur(): string
+    {
+        return $this->loginOrganisateur;
+    }
+
+    public function setLoginOrganisateur(string $loginOrganisateur): void
+    {
+        $this->loginOrganisateur = $loginOrganisateur;
+    }
+
 }

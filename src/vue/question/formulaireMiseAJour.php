@@ -1,6 +1,6 @@
 <?php
 /** @var Question $question */
-/** @var Section $sections */
+/** @var Section[] $sections */
 
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\DataObject\Section;
@@ -43,22 +43,26 @@ use App\Vote\Modele\Repository\MentionRepository;
         <div class="field">
             <label class="label" for="datePropositionDebut_id">Date de début des Propositions</label>
             <div class="control">
-                <input type="date" value="<?= $question->getDatePropositionDebut()->format('Y-m-d')?>" name="datePropositionDebut" id="datePropositionDebut_id">
+                <input type="date" value="<?= $question->getDatePropositionDebut()->format('Y-m-d')?>"
+                       name="datePropositionDebut" id="datePropositionDebut_id" readonly required>
             </div>
             <label class="label" for="datePropositionFin_id">Date de fin des Propositions</label>
             <div class="control">
-                <input type="date" value="<?= $question->getDatePropositionFin()->format('Y-m-d')?>" name="datePropositionFin" id="datePropositionFin_id">
+                <input type="date" value="<?= $question->getDatePropositionFin()->format('Y-m-d')?>"
+                       name="datePropositionFin" id="datePropositionFin_id" readonly required>
             </div>
         </div>
 
         <div class="field">
             <label class="label" for="dateVoteDebut_id">Date de début des Votes</label>
             <div class="control">
-                <input type="date" value="<?= $question->getDateVoteDebut()->format('Y-m-d')?>" name="dateVoteDebut" id="dateVoteDebut_id">
+                <input type="date" value="<?= $question->getDateVoteDebut()->format('Y-m-d')?>" name="dateVoteDebut"
+                       id="dateVoteDebut_id" readonly required>
             </div>
             <label class="label" for="dateVoteFin_id">Date de fin des Votes</label>
             <div class="control">
-                <input type="date" value="<?= $question->getDateVoteFin()->format('Y-m-d')?>" name="dateVoteFin" id="dateVoteFin_id">
+                <input type="date" value="<?= $question->getDateVoteFin()->format('Y-m-d')?>" name="dateVoteFin"
+                       id="dateVoteFin_id" readonly required>
             </div>
         </div>
 
@@ -82,7 +86,7 @@ use App\Vote\Modele\Repository\MentionRepository;
                 <label class="label">Mentions utilisées</label>
                 <div>
                     <?php foreach (new MentionRepository()->recupererMentionParQuestionEnOrdre($question->getId()) as $mention): ?>
-                        <input class="input mb-2" type="text" readonly value="<?= htmlspecialchars($mention) ?>">
+                        <input class="input mb-2" type="text" value="<?= htmlspecialchars($mention) ?>" readonly>
                     <?php endforeach; ?>
                 </div>
             </div>

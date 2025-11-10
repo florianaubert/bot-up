@@ -3,6 +3,7 @@
 namespace App\Vote\Lib;
 
 use App\Vote\Modele\HTTP\Session;
+use App\Vote\Modele\Repository\QuestionRepository;
 use App\Vote\Modele\Repository\UtilisateurRepository;
 
 class ConnexionUtilisateur
@@ -35,5 +36,9 @@ class ConnexionUtilisateur
 
     public static function estAdministrateur() : bool {
         return self::estConnecte() && new UtilisateurRepository()->recupererParClePrimaire([self::getLoginUtilisateurConnecte()])->getEstAdmin();
+    }
+
+    public static function estOrganisateur(int $idQuestion) : bool {
+        return self::estConnecte() && self::getLoginUtilisateurConnecte() == new QuestionRepository()->recupererParClePrimaire([$idQuestion])->getLoginOrganisateur();
     }
 }
