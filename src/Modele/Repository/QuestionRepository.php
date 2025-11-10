@@ -22,6 +22,7 @@ class QuestionRepository extends AbstractRepository
             new DateTime($objetFormatTableau['dateVoteFin']),
             $objetFormatTableau['typeScrutin'],
             $objetFormatTableau['afficherClassement'],
+            $objetFormatTableau['loginOrganisateur']
         );
     }
 
@@ -57,6 +58,7 @@ class QuestionRepository extends AbstractRepository
             "dateVoteFin",
             "typeScrutin",
             "afficherClassement",
+            "loginOrganisateur"
             ];
     }
 
@@ -73,6 +75,24 @@ class QuestionRepository extends AbstractRepository
             "dateVoteFinTag" => $objet->getDateVoteFin()->format('Y-m-d'),
             "typeScrutinTag" => $objet->getTypeScrutin(),
             "afficherClassementTag" => $objet->getAfficherClassement() ? 1 : 0,
+            "loginOrganisateurTag" => $objet->getLoginOrganisateur()
         ];
     }
+
+    public function recupererParLoginOrganisateur(string $loginOrganisateur): array
+    {
+        $nomDeTable = new QuestionRepository()->getNomTable();
+        $sql = "SELECT * FROM $nomDeTable WHERE loginOrganisateur = :loginOrganisateurTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = [
+            'loginOrganisateurTag' => $loginOrganisateur,
+        ];
+        $pdoStatement->execute($values);
+        $questions = [];
+        foreach ($pdoStatement as $proposition) {
+            $questions[] = new QuestionRepository()->construireDepuisTableauSQL($proposition);
+        }
+        return $questions;
+    }
+
 }

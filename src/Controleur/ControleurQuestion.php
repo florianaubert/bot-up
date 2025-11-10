@@ -1,6 +1,7 @@
 <?php
 namespace App\Vote\Controleur;
 
+use App\Vote\Lib\ConnexionUtilisateur;
 use App\Vote\Lib\MessageFlash;
 use App\Vote\Modele\DataObject\Mention;
 use App\Vote\Modele\DataObject\Question;
@@ -9,6 +10,7 @@ use App\Vote\Modele\Repository\ConnexionBaseDeDonnees;
 use App\Vote\Modele\Repository\MentionRepository;
 use App\Vote\Modele\Repository\QuestionRepository;
 use App\Vote\Modele\Repository\SectionRepository;
+use App\Vote\Modele\Repository\UtilisateurRepository;
 use DateTime;
 
 class ControleurQuestion extends ControleurGenerique {
@@ -23,34 +25,47 @@ class ControleurQuestion extends ControleurGenerique {
         ]);
     }
 
-    public static function afficherDetail() : void {
-        if(isset($_REQUEST['id'])) {
-            $id = $_REQUEST['id'];
-            $question = new QuestionRepository()->recupererParClePrimaire([$id]);
-            $sections = new SectionRepository()->recupererParQuestion($id);
-            if ($question != null) {
-                self::afficherVue('vueGenerale.php', [
-                    'titre' => 'Détail d\'une Question',
-                    'cheminCorpsVue' => 'question/detail.php',
-                    'question' => $question,
-                    'sections'  => $sections
-                ]);
-            } else {
-                MessageFlash::ajouter("danger", "La question n'existe pas");
-                self::rediriger("question", "afficherListe");
-            }
+    public static function afficherListeUtilisateur() : void {
+        self::verifierConnexion();
+        $questions = new QuestionRepository()->recupererParLoginOrganisateur(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        if($questions == []) {
+            MessageFlash::ajouter("warning", "Vous n'avez pas créé de question.");
+            self::rediriger("question", "afficherListe");
         }
-        else {
+        self::afficherVue('vueGenerale.php', [
+            'titre' => 'Liste des questions',
+            'questions' => $questions,
+            'cheminCorpsVue' => 'question/liste.php'
+        ]);
+    }
+
+    public static function afficherDetail() : void {
+        if(!isset($_REQUEST['id'])) {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
             self::rediriger("question", "afficherListe");
         }
+        $id = $_REQUEST['id'];
+        $question = new QuestionRepository()->recupererParClePrimaire([$id]);
+        $sections = new SectionRepository()->recupererParQuestion($id);
+        if ($question == null) {
+            MessageFlash::ajouter("danger", "La question n'existe pas");
+            self::rediriger("question", "afficherListe");
+        }
+        self::afficherVue('vueGenerale.php', [
+            'titre' => 'Détail d\'une Question',
+            'cheminCorpsVue' => 'question/detail.php',
+            'question' => $question,
+            'sections'  => $sections
+        ]);
     }
 
     public static function afficherFormulaireCreation() : void {
+        self::verifierConnexion();
         self::afficherVue('vueGenerale.php', ['titre' => 'Formulaire de création d\'une question', 'cheminCorpsVue' => 'question/formulaireCreation.php']);
     }
 
     public static function creerDepuisFormulaire() : void {
+        self::verifierConnexion();
         if (!isset($_REQUEST['titre']) || $_REQUEST['titre'] == null) {
             MessageFlash::ajouter("warning", "Vous n'avez pas saisi de titre");
             self::rediriger("question", "afficherFormulaireCreation");
@@ -76,7 +91,10 @@ class ControleurQuestion extends ControleurGenerique {
             self::rediriger("question", "afficherFormulaireCreation");
         }
 
-        $question = new Question(null,$_REQUEST['titre'], $_REQUEST['commentaire'], new DateTime($_REQUEST['datePropositionDebut']), new DateTime($_REQUEST['datePropositionFin']), new DateTime($_REQUEST['dateVoteDebut']), new DateTime($_REQUEST['dateVoteFin']), $_REQUEST['typeScrutin'], $_REQUEST['afficherClassement']);
+        $question = new Question(null,$_REQUEST['titre'], $_REQUEST['commentaire'],
+            new DateTime($_REQUEST['datePropositionDebut']), new DateTime($_REQUEST['datePropositionFin']),
+            new DateTime($_REQUEST['dateVoteDebut']), new DateTime($_REQUEST['dateVoteFin']), $_REQUEST['typeScrutin'],
+            isset($_REQUEST['afficherClassement']) ? 1 : 0, ConnexionUtilisateur::getLoginUtilisateurConnecte());
         $retour = new QuestionRepository()->ajouter($question);
 
         if (!$retour) {
@@ -117,35 +135,61 @@ class ControleurQuestion extends ControleurGenerique {
                 }
             }
         }
-
         MessageFlash::ajouter("success", "Question créée");
-        self::rediriger("question", "afficherListe");
+        self::rediriger("question", "afficherListeUtilisateur");
     }
 
     public static function supprimer(){
+        self::verifierConnexion();
         if(!isset($_REQUEST['id']) || $_REQUEST['id'] == null) {
             MessageFlash::ajouter("warning", "Vous n'avez pas saisi d'id");
             self::rediriger("question", "afficherListe");
         }
-        else {
-            $id = $_REQUEST['id'];
-            $question = new QuestionRepository()->recupererParClePrimaire([$id]);
-            if($question != null) {
-                new MentionRepository()->supprimerParQuestion($id);
-                new QuestionRepository()->supprimerParLogin([$id]);
-                MessageFlash::ajouter("success", "Question supprimée");
-                self::rediriger("question", "afficherListe");
-            }
-            else {
-                MessageFlash::ajouter("warning", "L'id ne correspond à aucune question");
+        $id = $_REQUEST['id'];
+        $question = new QuestionRepository()->recupererParClePrimaire([$id]);
+        if($question == null) {
+            MessageFlash::ajouter("warning", "L'id ne correspond à aucune question");
+            self::rediriger("question", "afficherListe");
+        }
+        if(!ConnexionUtilisateur::estAdministrateur()) {
+            if (!ConnexionUtilisateur::estOrganisateur($id)) {
+                MessageFlash::ajouter("warning", "Vous n'êtes pas l'organisateur de cette question");
                 self::rediriger("question", "afficherListe");
             }
         }
+        else {
+            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+                MessageFlash::ajouter("warning", "Login incconu.");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        new MentionRepository()->supprimerParQuestion($id);
+        new QuestionRepository()->supprimerParLogin([$id]);
+        MessageFlash::ajouter("success", "Question supprimée");
+        self::rediriger("question", "afficherListe");
     }
 
     public static function afficherFormulaireMiseAJour(){
-        $question =  new QuestionRepository()->recupererParClePrimaire([$_REQUEST['id']]);
-        $sections = new SectionRepository()->recupererParQuestion($_REQUEST['id']);
+        self::verifierConnexion();
+        if(!isset($_REQUEST['id']) || $_REQUEST['id'] == null) {
+            MessageFlash::ajouter("warning", "Vous n'avez pas saisi d'id");
+            self::rediriger("question", "afficherListe");
+        }
+        $id = $_REQUEST['id'];
+        if(!ConnexionUtilisateur::estAdministrateur()) {
+            if (!ConnexionUtilisateur::estOrganisateur($id)) {
+                MessageFlash::ajouter("warning", "Vous n'êtes pas l'organisateur de cette question");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        else {
+            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+                MessageFlash::ajouter("warning", "Login incconu.");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        $question =  new QuestionRepository()->recupererParClePrimaire([$id]);
+        $sections = new SectionRepository()->recupererParQuestion($id);
         self::afficherVue('vueGenerale.php',[
             'titre' => 'Formulaire Modification',
             'question' => $question,
@@ -155,25 +199,28 @@ class ControleurQuestion extends ControleurGenerique {
     }
 
     public static function mettreAJour(){
-        if (strtotime($_REQUEST['datePropositionDebut']) < time()) {
-            MessageFlash::ajouter("warning", "La date de début de proposition ne peut pas être antérieure à la date actuelle");
-            self::rediriger("question", "afficherFormulaireMiseAJour",['id'=>$_REQUEST["id"]]);
+        self::verifierConnexion();
+        if(!isset($_REQUEST['id']) || $_REQUEST['id'] == null) {
+            MessageFlash::ajouter("warning", "Vous n'avez pas saisi d'id");
+            self::rediriger("question", "afficherListe");
         }
-        if (strtotime($_REQUEST['datePropositionDebut']) >= strtotime($_REQUEST['datePropositionFin'])) {
-            MessageFlash::ajouter("warning", "La date de début de proposition doit être avant la date de fin");
-            self::rediriger("question", "afficherFormulaireMiseAJour",['id'=>$_REQUEST["id"]]);
+        $id = $_REQUEST['id'];
+        if(!ConnexionUtilisateur::estAdministrateur()) {
+            if (!ConnexionUtilisateur::estOrganisateur($id)) {
+                MessageFlash::ajouter("warning", "Vous n'êtes pas l'organisateur de cette question");
+                self::rediriger("question", "afficherListe");
+            }
         }
-        if (strtotime($_REQUEST['dateVoteDebut']) >= strtotime($_REQUEST['dateVoteFin'])) {
-            MessageFlash::ajouter("warning", "La date de début de vote doit être avant la date de fin");
-            self::rediriger("question", "afficherFormulaireMiseAJour",['id'=>$_REQUEST["id"]]);
-        }
-        if (strtotime($_REQUEST['datePropositionFin']) >= strtotime($_REQUEST['dateVoteDebut'])) {
-            MessageFlash::ajouter("warning", "La phase de proposition doit être avant la phase de vote");
-            self::rediriger("question", "afficherFormulaireMiseAJour",['id'=>$_REQUEST["id"]]);
+        else {
+            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+                MessageFlash::ajouter("warning", "Login incconu.");
+                self::rediriger("question", "afficherListe");
+            }
         }
 
-        $attributs = new QuestionRepository()->recupererParClePrimaire([$_REQUEST['id']]);
-        $question = new Question($_REQUEST['id'],$attributs->getTitre(), $_REQUEST['commentaire'], new DateTime($_REQUEST['datePropositionDebut']), new DateTime($_REQUEST['datePropositionFin']), new DateTime($_REQUEST['dateVoteDebut']), new DateTime($_REQUEST['dateVoteFin']), $_REQUEST['typeScrutin'], $_REQUEST['afficherClassement']);
+        /** @var Question $question */
+        $question = new QuestionRepository()->recupererParClePrimaire([$id]);
+        $question->setCommentaire($_REQUEST['commentaire'] ?? "");
         new QuestionRepository()->mettreAJour($question);
 
         if (
@@ -197,7 +244,6 @@ class ControleurQuestion extends ControleurGenerique {
                 }
             }
         }
-
         MessageFlash::ajouter("success", "Question modifiée");
         self::rediriger("question", "afficherListe");
     }

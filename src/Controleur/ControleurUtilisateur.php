@@ -29,14 +29,6 @@ class ControleurUtilisateur extends ControleurGenerique
         return new UtilisateurRepository()->construireDepuisTableauSQL($infos);
     }
 
-    public static function verifierConnexion(): void
-    {
-        if (!ConnexionUtilisateur::estConnecte()) {
-            MessageFlash::ajouter("warning", "Vous devez vous connecter pour effectuer cette action.");
-            self::rediriger("utilisateur", "afficherFormulaireConnexion");
-        }
-    }
-
     public static function afficherDetail() : void {
         self::verifierConnexion();
         if (!isset($_REQUEST['login'])) {
