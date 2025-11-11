@@ -4,6 +4,7 @@ namespace App\Vote\Lib;
 
 use App\Vote\Modele\HTTP\Session;
 use App\Vote\Modele\Repository\CoAuteurRepository;
+use App\Vote\Modele\Repository\ParticiperRepository;
 use App\Vote\Modele\Repository\PropositionRepository;
 use App\Vote\Modele\Repository\QuestionRepository;
 use App\Vote\Modele\Repository\UtilisateurRepository;
@@ -50,6 +51,10 @@ class ConnexionUtilisateur
 
     public static function estCoAuteur(int $idProposition) : bool {
         return self::estConnecte() && new CoAuteurRepository()->estCoAuteurProposition(self::getLoginUtilisateurConnecte(),$idProposition);
+    }
+
+    public static function estParticipant(int $idQuestion) : bool {
+        return self::estConnecte() && new ParticiperRepository()->estParticipantQuestion(self::getLoginUtilisateurConnecte(),$idQuestion);
     }
 
 }
