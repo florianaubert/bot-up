@@ -464,6 +464,7 @@ class ControleurUtilisateur extends ControleurGenerique
         $participant = new Participer($loginParticipant, $idQuestion);
         $retour = new ParticiperRepository()->ajouter($participant);
         if ($retour) {
+            VerificationEmail::envoiEmailQuestionMailjet(new UtilisateurRepository()->recupererParClePrimaire([$loginParticipant]), $question);
             MessageFlash::ajouter("success", "Participant inscrit");
             self::rediriger("question", "afficherListe");
         } else {
