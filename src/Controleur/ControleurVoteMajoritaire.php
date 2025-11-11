@@ -10,13 +10,13 @@ use App\Vote\Modele\Repository\QuestionRepository;
 use App\Vote\Modele\Repository\UtilisateurRepository;
 use App\Vote\Modele\Repository\VoteMajoritaireRepository;
 
-class ControleurVote extends ControleurGenerique {
+class ControleurVoteMajoritaire extends ControleurGenerique {
 
     public static function afficherFormulaireCreation() : void {
         $idProposition = $_REQUEST['id'];
         $idQuestion = new PropositionRepository()->recupererIdQuestion($idProposition);
         $mentions = new MentionRepository()->recupererMentionParQuestionEnOrdre($idQuestion);
-        self::afficherVue('vueGenerale.php', ['titre' => 'Formulaire de vote', 'cheminCorpsVue' => 'vote/formulaireCreation.php',
+        self::afficherVue('vueGenerale.php', ['titre' => 'Formulaire de vote', 'cheminCorpsVue' => 'voteMajoritaire/formulaireCreation.php',
             "idProposition" => $idProposition, "mentions" => $mentions, "idQuestion" => $idQuestion]);
     }
 
@@ -27,21 +27,21 @@ class ControleurVote extends ControleurGenerique {
         }
         if (!isset($_REQUEST['idProposition'])) {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de proposition");
-            self::rediriger("vote", "afficherFormulaireCreation");
+            self::rediriger("voteMajoritaire", "afficherFormulaireCreation");
         }
         if (!isset($_REQUEST['vote'])) {
             MessageFlash::ajouter("warning", "Vous devez donner votre vote");
-            self::rediriger("vote", "afficherFormulaireCreation");
+            self::rediriger("voteMajoritaire", "afficherFormulaireCreation");
         }
         $votant = new UtilisateurRepository()->recupererParClePrimaire([$_REQUEST['login']]);
         if (is_null($votant)) {
             MessageFlash::ajouter("warning", "Utilisateur inconnu");
-            self::rediriger("vote", "afficherFormulaireCreation");
+            self::rediriger("voteMajoritaire", "afficherFormulaireCreation");
         }
         $mention = new MentionRepository()->recupererIdMention($_REQUEST['idQuestion'], $_REQUEST['vote']);
         if (is_null($mention)) {
             MessageFlash::ajouter("warning", "Vote inconnu");
-            self::rediriger("vote", "afficherFormulaireCreation");
+            self::rediriger("voteMajoritaire", "afficherFormulaireCreation");
         }
         $vote = new VoteMajoritaire($_REQUEST['idProposition'], $mention->getIdMention(), $_REQUEST['login']);
         $retour = new VoteMajoritaireRepository()->ajouter($vote);
@@ -56,14 +56,14 @@ class ControleurVote extends ControleurGenerique {
     public static function afficherResultat() : void {
         if (!isset($_REQUEST['idQuestion'])) {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
-            self::rediriger("question", "afficherDetail");
+            self::rediriger("question", "afficherListe");
         }
         $question = new QuestionRepository()->recupererParClePrimaire([$_REQUEST['idQuestion']]);
         $afficherClassement = $question->getAfficherClassement();
         $mentions = new MentionRepository()->recupererMentionParQuestionEnOrdre($_REQUEST['idQuestion']);
         $votes = new VoteMajoritaireRepository()->recupererParQuestion($_REQUEST['idQuestion']);
         $classement = new VoteMajoritaireRepository()->classement($votes, $_REQUEST['idQuestion']);
-        self::afficherVue('vueGenerale.php', ['titre' => 'Formulaire de vote', 'cheminCorpsVue' => 'vote/resultat.php',
+        self::afficherVue('vueGenerale.php', ['titre' => 'Formulaire de vote', 'cheminCorpsVue' => 'voteMajoritaire/resultat.php',
             "afficherClassement" => $afficherClassement, "classement" => $classement, "mentions" => $mentions]);
     }
 
