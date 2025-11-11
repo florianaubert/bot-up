@@ -6,8 +6,11 @@ use App\Vote\Lib\ConnexionUtilisateur;
 use App\Vote\Lib\MessageFlash;
 use App\Vote\Lib\MotDePasse;
 use App\Vote\Lib\VerificationEmail;
+use App\Vote\Modele\DataObject\CoAuteur;
 use App\Vote\Modele\DataObject\Utilisateur;
 use App\Vote\Modele\HTTP\Cookie;
+use App\Vote\Modele\Repository\CoAuteurRepository;
+use App\Vote\Modele\Repository\PropositionRepository;
 use App\Vote\Modele\Repository\UtilisateurRepository;
 use DateTime;
 
@@ -312,6 +315,80 @@ class ControleurUtilisateur extends ControleurGenerique
                 ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
         }
         self::rediriger("utilisateur", "afficherFormulaireConnexion");
+    }
+
+    public static function afficherFormulaireInscriptionCoAuteur() : void {
+        self::verifierConnexion();
+        if(!isset($_REQUEST['idProposition'])) {
+            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de proposition.");
+            self::rediriger("question", "afficherListe");
+        }
+        $idProposition = $_REQUEST['idProposition'];
+        $proposition = new PropositionRepository()->recupererParClePrimaire([$idProposition]);
+        if($proposition == null) {
+            MessageFlash::ajouter("warning", "La proposition n'existe pas.");
+            self::rediriger("proposition", "afficherListe");
+        }
+        if(!ConnexionUtilisateur::estAdministrateur()) {
+            if (!ConnexionUtilisateur::estAuteur($idProposition) && !ConnexionUtilisateur::estCoAuteur($idProposition)) {
+                MessageFlash::ajouter("warning", "Vous n'êtes pas auteur de cette proposition");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        else {
+            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+                MessageFlash::ajouter("warning", "Login incconu.");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        ControleurGenerique::afficherVue('vueGenerale.php',
+            ["titre" => "Formulaire d'inscription d'un Co-Auteur",
+                'cheminCorpsVue' => 'utilisateur/formulaireInscriptionCoAuteur.php',
+                '$idProposition' => $idProposition]);
+    }
+
+    public static function inscrireCoAuteur() : void {
+        self::verifierConnexion();
+        if(!isset($_REQUEST['idProposition'])) {
+            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de proposition.");
+            self::rediriger("question", "afficherListe");
+        }
+        $idProposition = $_REQUEST['idProposition'];
+        $proposition = new PropositionRepository()->recupererParClePrimaire([$idProposition]);
+        if($proposition == null) {
+            MessageFlash::ajouter("warning", "La proposition n'existe pas.");
+            self::rediriger("proposition", "afficherListe");
+        }
+        if(!ConnexionUtilisateur::estAdministrateur()) {
+            if (!ConnexionUtilisateur::estAuteur($idProposition) && !ConnexionUtilisateur::estCoAuteur($idProposition)) {
+                MessageFlash::ajouter("warning", "Vous n'êtes pas auteur de cette proposition");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        else {
+            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+                MessageFlash::ajouter("warning", "Login incconu.");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        if(!isset($_REQUEST['loginCoAuteur'])) {
+            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de Co-Auteur.");
+            self::rediriger("proposition", "afficherListe");
+        }
+        $loginCoAuteur = $_REQUEST['loginCoAuteur'];
+        if($proposition->getLoginAuteur() == $loginCoAuteur || new CoAuteurRepository()->estCoAuteurProposition($loginCoAuteur,$idProposition)) {
+            MessageFlash::ajouter("warning", "Cet utilisateur est déjà auteur pour cette proposition.");
+            self::rediriger("proposition", "afficherListe");
+        }
+        $coAuteur = new CoAuteur($loginCoAuteur, $idProposition );
+        $retour = new CoAuteurRepository()->ajouter($coAuteur);
+        if ($retour) {
+            MessageFlash::ajouter("success", "Co-Auteur ajouté");
+            self::rediriger("proposition", "afficherListe");
+        } else {
+            MessageFlash::ajouter('warning','Co-Auteur non ajouté');
+            self::rediriger("proposition", "afficherListe");
+        }
     }
 
 }

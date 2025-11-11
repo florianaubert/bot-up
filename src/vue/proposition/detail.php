@@ -1,15 +1,17 @@
 <?php
+
 /** @var \App\Vote\Modele\DataObject\Proposition $proposition */
 /** @var \App\Vote\Modele\DataObject\Reponse[] $listeReponses */
+/** @var string  $titreQuestion */
 // On suppose la variable $listeReponses passée à la vue ou récupérable via une méthode.
 // Idéalement chaque Réponse a une méthode getSection() ou getTitreSection() pour afficher l’intitulé.
 
-$idQuestionHTML = htmlspecialchars($proposition->getIdQuestion());
+$titreHTML = htmlspecialchars($titreQuestion);
 $idPropositionHTML = htmlspecialchars($proposition->getId());
 ?>
 
 <div class="box">
-    <p class="title is-5">Proposition <?= $idPropositionHTML ?> pour la question <?php echo $idQuestionHTML; ?></p>
+    <p class="title is-5">Proposition <?= $idPropositionHTML ?> pour la question : <?php echo "$titreHTML ?"; ?></p>
     <hr>
     <?php foreach ($listeReponses as $reponse) : ?>
         <?php

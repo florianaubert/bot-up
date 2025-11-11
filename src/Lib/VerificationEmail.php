@@ -32,7 +32,7 @@ class VerificationEmail
 
     public static function traiterEmailValidation($login, $nonce): bool
     {
-        $utilisateur = new UtilisateurRepository()->recupererParClePrimaire($login);
+        $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$login]);
         if ($utilisateur == null) {
             return false;
         }
