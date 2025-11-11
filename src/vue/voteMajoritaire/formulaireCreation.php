@@ -5,7 +5,7 @@ use App\Vote\Configuration\ConfigurationSite;
 /**@var int $idQuestion*/
 ?>
 <form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
-    <input type='hidden' name ='controleur' value="vote">
+    <input type='hidden' name ='controleur' value="voteMajoritaire">
     <input type='hidden' name='action' value='creerDepuisFormulaire'>
     <input type='hidden' name="idQuestion" value='<?=$idQuestion?>'>
     <input type='hidden' name='idProposition' value='<?php echo $idProposition; ?>'>

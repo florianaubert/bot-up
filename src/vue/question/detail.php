@@ -1,6 +1,9 @@
 <?php
 /** @var \App\Vote\Modele\DataObject\Question $question */
 /** @var \App\Vote\Modele\DataObject\Section $sections */
+
+use App\Vote\Modele\Repository\QuestionRepository;
+
 $titreHTML = htmlspecialchars($question->getTitre());
 $commentaireQuestionHTML = htmlspecialchars($question->getCommentaire());
 $clePrimaireURL = rawurlencode($question->getId());
@@ -52,7 +55,16 @@ Voir la liste des propositions</a>";
 echo "<a class='button is-primary mt-4' 
 href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireCreation&idQuestion=$clePrimaireURL'>
 Créer une Proposition</a>";
-echo "<a class='button is-primary mt-4' 
-href='controleurFrontal.php?controleur=vote&action=afficherResultat&idQuestion=$clePrimaireURL'>
-Voir le résultat</a></div>";
+if (new QuestionRepository()->recupererParClePrimaire([$clePrimaireURL])->getTypeScrutin() == "vote_australien") {
+    echo "<a class='button is-primary mt-4' 
+    href='controleurFrontal.php?controleur=voteAustralien&action=afficherFormulaireCreation&idQuestion=$clePrimaireURL'>
+    Voter</a>";
+    echo "<a class='button is-primary mt-4' 
+    href='controleurFrontal.php?controleur=voteAustralien&action=afficherResultat&idQuestion=$clePrimaireURL'>
+    Voir le résultat</a></div>";
+} else {
+    echo "<a class='button is-primary mt-4' 
+    href='controleurFrontal.php?controleur=voteMajoritaire&action=afficherResultat&idQuestion=$clePrimaireURL'>
+    Voir le résultat</a></div>";
+}
 ?>
