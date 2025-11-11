@@ -7,10 +7,13 @@ use App\Vote\Lib\MessageFlash;
 use App\Vote\Lib\MotDePasse;
 use App\Vote\Lib\VerificationEmail;
 use App\Vote\Modele\DataObject\CoAuteur;
+use App\Vote\Modele\DataObject\Participer;
 use App\Vote\Modele\DataObject\Utilisateur;
 use App\Vote\Modele\HTTP\Cookie;
 use App\Vote\Modele\Repository\CoAuteurRepository;
+use App\Vote\Modele\Repository\ParticiperRepository;
 use App\Vote\Modele\Repository\PropositionRepository;
+use App\Vote\Modele\Repository\QuestionRepository;
 use App\Vote\Modele\Repository\UtilisateurRepository;
 use DateTime;
 
@@ -344,7 +347,7 @@ class ControleurUtilisateur extends ControleurGenerique
         ControleurGenerique::afficherVue('vueGenerale.php',
             ["titre" => "Formulaire d'inscription d'un Co-Auteur",
                 'cheminCorpsVue' => 'utilisateur/formulaireInscriptionCoAuteur.php',
-                '$idProposition' => $idProposition]);
+                'idProposition' => $idProposition]);
     }
 
     public static function inscrireCoAuteur() : void {
@@ -380,14 +383,92 @@ class ControleurUtilisateur extends ControleurGenerique
             MessageFlash::ajouter("warning", "Cet utilisateur est déjà auteur pour cette proposition.");
             self::rediriger("proposition", "afficherListe");
         }
+        if(!new ParticiperRepository()->estParticipantQuestion($loginCoAuteur,$proposition->getIdQuestion())) {
+            MessageFlash::ajouter("warning", "Vous ne pouvez pas inscrire cet utilisateur.");
+            self::rediriger("proposition", "afficherListe");
+        }
         $coAuteur = new CoAuteur($loginCoAuteur, $idProposition );
         $retour = new CoAuteurRepository()->ajouter($coAuteur);
         if ($retour) {
-            MessageFlash::ajouter("success", "Co-Auteur ajouté");
+            MessageFlash::ajouter("success", "Co-Auteur inscrit");
             self::rediriger("proposition", "afficherListe");
         } else {
-            MessageFlash::ajouter('warning','Co-Auteur non ajouté');
+            MessageFlash::ajouter('warning','Co-Auteur non inscrit');
             self::rediriger("proposition", "afficherListe");
+        }
+    }
+
+    public static function afficherFormulaireInscriptionParticipant() : void {
+        self::verifierConnexion();
+        if(!isset($_REQUEST['idQuestion'])) {
+            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question.");
+            self::rediriger("question", "afficherListe");
+        }
+        $idQuestion = $_REQUEST['idQuestion'];
+        $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
+        if($question == null) {
+            MessageFlash::ajouter("warning", "La question n'existe pas.");
+            self::rediriger("question", "afficherListe");
+        }
+        if(!ConnexionUtilisateur::estAdministrateur()) {
+            if (!ConnexionUtilisateur::estOrganisateur($idQuestion)) {
+                MessageFlash::ajouter("warning", "Vous n'êtes pas l'organisateur de cette question");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        else {
+            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+                MessageFlash::ajouter("warning", "Login incconu.");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        ControleurGenerique::afficherVue('vueGenerale.php',
+            ["titre" => "Formulaire d'inscription d'un Co-Auteur",
+                'cheminCorpsVue' => 'utilisateur/formulaireInscriptionParticipant.php',
+                'idQuestion' => $idQuestion]);
+    }
+
+    public static function inscrireParticipant() : void {
+        self::verifierConnexion();
+        if(!isset($_REQUEST['idQuestion'])) {
+            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question.");
+            self::rediriger("question", "afficherListe");
+        }
+        $idQuestion = $_REQUEST['idQuestion'];
+        $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
+        if($question == null) {
+            MessageFlash::ajouter("warning", "La question n'existe pas.");
+            self::rediriger("question", "afficherListe");
+        }
+        if(!ConnexionUtilisateur::estAdministrateur()) {
+            if (!ConnexionUtilisateur::estOrganisateur($idQuestion)) {
+                MessageFlash::ajouter("warning", "Vous n'êtes pas l'organisateur de cette question");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        else {
+            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+                MessageFlash::ajouter("warning", "Login incconu.");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        if(!isset($_REQUEST['loginParticipant'])) {
+            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de Participant.");
+            self::rediriger("question", "afficherListe");
+        }
+        $loginParticipant = $_REQUEST['loginParticipant'];
+        if($question->getLoginOrganisateur() == $loginParticipant) {
+            MessageFlash::ajouter("warning", "Cet utilisateur est déjà organisateur pour cette proposition.");
+            self::rediriger("question", "afficherListe");
+        }
+        $participant = new Participer($loginParticipant, $idQuestion);
+        $retour = new ParticiperRepository()->ajouter($participant);
+        if ($retour) {
+            MessageFlash::ajouter("success", "Participant inscrit");
+            self::rediriger("question", "afficherListe");
+        } else {
+            MessageFlash::ajouter('warning','Participant non inscrit');
+            self::rediriger("question", "afficherListe");
         }
     }
 

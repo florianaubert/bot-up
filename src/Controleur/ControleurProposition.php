@@ -81,6 +81,10 @@ class ControleurProposition extends ControleurGenerique {
             MessageFlash::ajouter("warning", "La question n'existe pas");
             self::rediriger("question", "afficherListe");
         }
+        if(!ConnexionUtilisateur::estParticipant($idQuestion)) {
+            MessageFlash::ajouter("warning", "Vous ne pouvez pas répondre à cette question.");
+            self::rediriger("question", "afficherListe");
+        }
         self::afficherVue('vueGenerale.php',
             ["cheminCorpsVue" => "proposition/formulaireCreation.php",
                 'titre' => 'Formulaire de création d\'une proposition',
@@ -98,11 +102,14 @@ class ControleurProposition extends ControleurGenerique {
 
         $idQuestion = $_REQUEST['idQuestion'];
         $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
-        if ($question === null) {
+        if ($question == null) {
             MessageFlash::ajouter("warning", "La question n'existe pas");
             self::rediriger("proposition", "afficherFormulaireCreation");
         }
-
+        if(!ConnexionUtilisateur::estParticipant($idQuestion)) {
+            MessageFlash::ajouter("warning", "Vous ne pouvez pas répondre à cette question.");
+            self::rediriger("question", "afficherListe");
+        }
         if (!isset($_REQUEST['reponse']) || !is_array($_REQUEST['reponse'])) {
             MessageFlash::ajouter("warning", "Vous devez remplir toutes les réponses aux sections");
             self::rediriger("proposition", "afficherFormulaireCreation");
