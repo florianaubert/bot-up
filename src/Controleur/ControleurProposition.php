@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Vote\Controleur;
+use App\Vote\Lib\ConnexionUtilisateur;
 use App\Vote\Lib\MessageFlash;
 use App\Vote\Modele\DataObject\Proposition;
 use App\Vote\Modele\DataObject\Reponse;
@@ -9,6 +10,7 @@ use App\Vote\Modele\Repository\PropositionRepository;
 use App\Vote\Modele\Repository\QuestionRepository;
 use App\Vote\Modele\Repository\ReponseRepository;
 use App\Vote\Modele\Repository\SectionRepository;
+use App\Vote\Modele\Repository\UtilisateurRepository;
 
 class ControleurProposition extends ControleurGenerique {
 
@@ -22,84 +24,78 @@ class ControleurProposition extends ControleurGenerique {
     }
 
     public static function afficherListeParQuestion() : void {
-        if(isset($_REQUEST['idQuestion'])){
-            $idQuestion = $_REQUEST['idQuestion'];
-            $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
-            if($question != null) {
-                $propositions = new PropositionRepository()->recupererParIdQuestion($idQuestion);
-                self::afficherVue('vueGenerale.php', [
-                    'titre' => "Liste des propositions pour la question $idQuestion",
-                    'propositions' => $propositions,
-                    'cheminCorpsVue' => 'proposition/listeParQuestion.php',
-                    'idQuestion' => $idQuestion,
-                ]);
-            }
-            else {
-                MessageFlash::ajouter("warning", "La question n'existe pas");
-                self::rediriger("question", "afficherListe");
-            }
-        }
-        else {
+        if(!isset($_REQUEST['idQuestion'])) {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
             self::rediriger("question", "afficherListe");
         }
+        $idQuestion = $_REQUEST['idQuestion'];
+        $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
+        if($question == null) {
+            MessageFlash::ajouter("warning", "La question n'existe pas");
+            self::rediriger("question", "afficherListe");
+        }
+        $propositions = new PropositionRepository()->recupererParIdQuestion($idQuestion);
+        $titreQuestion = $question->getTitre();
+        self::afficherVue('vueGenerale.php', [
+            'titre' => "Liste des propositions pour la question : $titreQuestion",
+            'propositions' => $propositions,
+            'cheminCorpsVue' => 'proposition/listeParQuestion.php',
+            'idQuestion' => $idQuestion,
+        ]);
+
     }
 
     public static function afficherDetail() : void {
-        if(isset($_REQUEST['id'])) {
-            $proposition = new PropositionRepository()->recupererParClePrimaire([$_REQUEST['id']]);
-            if ($proposition == null) {
-                MessageFlash::ajouter("warning", "La proposition n'existe pas");
-                self::rediriger("proposition", "afficherListeParQuestion");
-            } else {
-                $listeReponses = new ReponseRepository()->recupererParIdProposition($_REQUEST['id']);
-                self::afficherVue('vueGenerale.php', [
-                    'titre' => 'Détail d\'une Proposition',
-                    'cheminCorpsVue' => 'proposition/detail.php',
-                    'proposition' => $proposition,
-                    'listeReponses' => $listeReponses
-                ]);
-            }
-        }
-        else {
+        if(!isset($_REQUEST['idQuestion'])) {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de proposition");
             self::rediriger("question", "afficherListe");
         }
+        $idQuestion = $_REQUEST['idQuestion'];
+        $proposition = new PropositionRepository()->recupererParClePrimaire([$idQuestion]);
+        if ($proposition == null) {
+            MessageFlash::ajouter("warning", "La proposition n'existe pas");
+            self::rediriger("proposition", "afficherListeParQuestion");
+        }
+        $listeReponses = new ReponseRepository()->recupererParIdProposition($idQuestion);
+        self::afficherVue('vueGenerale.php', [
+            'titre' => 'Détail d\'une Proposition',
+            'cheminCorpsVue' => 'proposition/detail.php',
+            'proposition' => $proposition,
+            'listeReponses' => $listeReponses
+        ]);
     }
 
     public static function afficherFormulaireCreation() : void {
-        if(isset($_REQUEST['idQuestion'])){
-            $idQuestion = $_REQUEST['idQuestion'];
-            $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
-            $listeSections = new SectionRepository()->recupererParQuestion($idQuestion);
-
-            if($question != null) {
-                self::afficherVue('/../vue/vueGenerale.php',
-                    ["cheminCorpsVue" => "/proposition/formulaireCreation.php",
-                        'titre' => 'Formulaire de création d\'une proposition',
-                        "idQuestion" => $idQuestion,
-                        "listeSections" => $listeSections
-                    ]);
-            }
-            else {
-                MessageFlash::ajouter("warning", "La question n'existe pas");
-                self::rediriger("question", "afficherListe");
-            }
-        }
-        else {
+        self::verifierConnexion();
+        if(!isset($_REQUEST['idQuestion'])){
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
             self::rediriger("proposition", "afficherListe");
         }
+        $idQuestion = $_REQUEST['idQuestion'];
+        $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
+        $listeSections = new SectionRepository()->recupererParQuestion($idQuestion);
+
+        if($question == null) {
+            MessageFlash::ajouter("warning", "La question n'existe pas");
+            self::rediriger("question", "afficherListe");
+        }
+        self::afficherVue('vueGenerale.php',
+            ["cheminCorpsVue" => "proposition/formulaireCreation.php",
+                'titre' => 'Formulaire de création d\'une proposition',
+                "idQuestion" => $idQuestion,
+                "listeSections" => $listeSections
+            ]);
     }
 
     public static function creerDepuisFormulaire() : void {
+        self::verifierConnexion();
         if (!isset($_REQUEST['idQuestion'])) {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
             self::rediriger("proposition", "afficherFormulaireCreation");
         }
 
         $idQuestion = $_REQUEST['idQuestion'];
-        $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
+        $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
         if ($question === null) {
             MessageFlash::ajouter("warning", "La question n'existe pas");
             self::rediriger("proposition", "afficherFormulaireCreation");
@@ -110,8 +106,8 @@ class ControleurProposition extends ControleurGenerique {
             self::rediriger("proposition", "afficherFormulaireCreation");
         }
 
-        $proposition = new Proposition(null, $idQuestion);
-        $retour = (new PropositionRepository())->ajouter($proposition);
+        $proposition = new Proposition(null, $idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        $retour = new PropositionRepository()->ajouter($proposition);
         if (!$retour) {
             MessageFlash::ajouter("warning", "Proposition non créée");
             self::rediriger("proposition", "afficherFormulaireCreation");
@@ -123,44 +119,66 @@ class ControleurProposition extends ControleurGenerique {
             $idSection = $_REQUEST['idSection'][$i];
             if (trim($texteReponse) !== '') {
                 $reponse = new Reponse($idSection, $idPropositionCree, $texteReponse);
-                (new ReponseRepository())->ajouter($reponse);
+                new ReponseRepository()->ajouter($reponse);
             }
         }
         MessageFlash::ajouter("success", "La proposition a bien été créé");
         self::rediriger("proposition", "afficherListeParQuestion",['idQuestion'=>$_REQUEST["idQuestion"]]);
     }
 
-    public static function supprimer(){
-        if(isset($_REQUEST['id'])) {
-            $proposition = new PropositionRepository()->recupererParClePrimaire([$_REQUEST['id']]);
-            if($proposition != null) {
-                new PropositionRepository()->supprimerParLogin([$_REQUEST['id']]);
-                MessageFlash::ajouter("success", "La proposition a bien été supprimé");
-                self::rediriger("question", "afficherListe");
-            }
-            else {
-                MessageFlash::ajouter("warning", "La proposition n'existe pas");
+    public static function supprimer() : void{
+        self::verifierConnexion();
+        if(!isset($_REQUEST['id'])) {
+            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de proposition");
+            self::rediriger("question", "afficherListe");
+        }
+        $id = $_REQUEST['id'];
+        $proposition = new PropositionRepository()->recupererParClePrimaire([$id]);
+        if($proposition == null) {
+            MessageFlash::ajouter("warning", "La proposition n'existe pas");
+            self::rediriger("question", "afficherListe");
+        }
+        if(!ConnexionUtilisateur::estAdministrateur()) {
+            if (!ConnexionUtilisateur::estAuteur($id)) {
+                MessageFlash::ajouter("warning", "Vous n'êtes pas l'auteur de cette proposition");
                 self::rediriger("question", "afficherListe");
             }
         }
         else {
-            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de proposition");
-            self::rediriger("question", "afficherListe");
+            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+                MessageFlash::ajouter("warning", "Login incconu.");
+                self::rediriger("question", "afficherListe");
+            }
         }
+        new PropositionRepository()->supprimerParLogin([$id]);
+        MessageFlash::ajouter("success", "La proposition a bien été supprimé");
+        self::rediriger("question", "afficherListe");
     }
 
     public static function afficherFormulaireMiseAJour() {
+        self::verifierConnexion();
         if (!isset($_REQUEST['id'])) {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de proposition");
             self::rediriger("question", "afficherListe");
         }
-
-        $proposition = (new PropositionRepository())->recupererParClePrimaire([$_REQUEST['id']]);
+        $id = $_REQUEST['id'];
+        $proposition = new PropositionRepository()->recupererParClePrimaire([$id]);
         if ($proposition === null) {
             MessageFlash::ajouter("warning", "La proposition n'existe pas");
             self::rediriger("question", "afficherListe");
         }
-
+        if(!ConnexionUtilisateur::estAdministrateur()) {
+            if (!ConnexionUtilisateur::estAuteur($id)) {
+                MessageFlash::ajouter("warning", "Vous n'êtes pas l'auteur de cette proposition");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        else {
+            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+                MessageFlash::ajouter("warning", "Login incconu.");
+                self::rediriger("question", "afficherListe");
+            }
+        }
         $listeReponses = new ReponseRepository()->recupererParIdProposition($proposition->getId());
         self::afficherVue('vueGenerale.php', [
             'titre' => 'Formulaire de modification d\'une proposition',
@@ -171,27 +189,29 @@ class ControleurProposition extends ControleurGenerique {
     }
 
     public static function mettreAJour() {
+        self::verifierConnexion();
         if (!isset($_REQUEST['idProposition'])) {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de proposition");
-            self::rediriger("proposition", "afficherFormulaireMiseAJour",['id'=>$_REQUEST["idProposition"]]);
+            self::rediriger("question", "afficherListe");
         }
-        if (!isset($_REQUEST['idQuestion'])) {
-            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
-            self::rediriger("proposition", "afficherFormulaireMiseAJour",['id'=>$_REQUEST["idProposition"]]);
-        }
-
         $idProposition = $_REQUEST['idProposition'];
-        $idQuestion = $_REQUEST['idQuestion'];
-        $propositionRepo = new PropositionRepository();
-        $proposition = $propositionRepo->recupererParClePrimaireEtIdQuestion($idProposition, $idQuestion);
+        $proposition = new PropositionRepository()->recupererParClePrimaire($idProposition);
         if ($proposition == null) {
             MessageFlash::ajouter("warning", "La proposition n'existe pas");
-            self::rediriger("proposition", "afficherFormulaireMiseAJour");
+            self::rediriger("question", "afficherListe");
         }
-
-        $proposition = new Proposition($idProposition, $idQuestion);
-        $propositionRepo->mettreAjour($proposition);
-
+        if(!ConnexionUtilisateur::estAdministrateur()) {
+            if (!ConnexionUtilisateur::estAuteur($idProposition)) {
+                MessageFlash::ajouter("warning", "Vous n'êtes pas l'auteur de cette proposition");
+                self::rediriger("question", "afficherListe");
+            }
+        }
+        else {
+            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+                MessageFlash::ajouter("warning", "Login incconu.");
+                self::rediriger("question", "afficherListe");
+            }
+        }
         if (isset($_REQUEST['reponse']) && is_array($_REQUEST['reponse'])) {
             $reponseRepo = new ReponseRepository();
             foreach ($_REQUEST['reponse'] as $index => $nouveauTexte) {
@@ -205,7 +225,7 @@ class ControleurProposition extends ControleurGenerique {
         }
 
         MessageFlash::ajouter("success", "La proposition a bien été modifié");
-        self::rediriger("proposition", "afficherListeParQuestion",['idQuestion'=>$_REQUEST["idQuestion"]]);
+        self::rediriger("proposition", "afficherListeParQuestion",['idQuestion'=>$proposition->getIdQuestion()]);
     }
 }
 

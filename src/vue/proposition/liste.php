@@ -1,6 +1,8 @@
 <?php
 /** @var string $titre */
 use App\Vote\Modele\DataObject\Proposition;
+use \App\Vote\Lib\ConnexionUtilisateur;
+use App\Vote\Modele\Repository\UtilisateurRepository;
 
 echo "<h1 class='title'>{$titre}</h1>";
 
@@ -12,10 +14,13 @@ foreach ($propositions as $p) {
     echo "<div class='box'>";
     echo "<p class='subtitle'>$clePrimaireHTML</p>";
     echo "<div class='buttons'>";
-    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherDetail&id={$clePrimaireURL}'>Voir Détails</a>";
-    echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=proposition&action=supprimer&id={$clePrimaireURL}'>Supprimer</a>";
-    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireMiseAJour&id={$clePrimaireURL}'>Modifier</a>";
-    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=vote&action=afficherFormulaireCreation&id={$clePrimaireURL}'>Voter</a>";
+    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherDetail&idQuestion={$clePrimaireURL}'>Voir Détails</a>";
+    if((!ConnexionUtilisateur::estAdministrateur() && ConnexionUtilisateur::estAuteur($p->getId())) ||
+        (ConnexionUtilisateur::estAdministrateur() && new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) != null)) {
+        echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=proposition&action=supprimer&idQuestion={$clePrimaireURL}'>Supprimer</a>";
+        echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireMiseAJour&idQuestion={$clePrimaireURL}'>Modifier</a>";
+    }
+    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=vote&action=afficherFormulaireCreation&idQuestion={$clePrimaireURL}'>Voter</a>";
     echo "</div>";
     echo "</div>";
 }
