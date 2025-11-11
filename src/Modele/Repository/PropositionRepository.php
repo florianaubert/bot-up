@@ -8,7 +8,8 @@ use App\Vote\Modele\DataObject\Proposition;
 class PropositionRepository extends AbstractRepository {
 
     protected function construireDepuisTableauSQL(array $propositionFormatTableau) : Proposition {
-        return new Proposition($propositionFormatTableau['idProposition'], $propositionFormatTableau['idQuestion']);
+        return new Proposition($propositionFormatTableau['idProposition'], $propositionFormatTableau['idQuestion'],
+            $propositionFormatTableau['loginAuteur']);
     }
 
     protected function getNomTable(): string
@@ -23,7 +24,7 @@ class PropositionRepository extends AbstractRepository {
 
     protected function getNomsColonnes(): array
     {
-        return ["idProposition", "idQuestion"];
+        return ["idProposition", "idQuestion", "loginAuteur"];
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
@@ -32,6 +33,7 @@ class PropositionRepository extends AbstractRepository {
         return [
             "idPropositionTag" => $objet->getId(),
             "idQuestionTag" => $objet->getIdQuestion(),
+            "loginAuteurTag" => $objet->getLoginAuteur()
         ];
     }
 
