@@ -15,13 +15,14 @@ foreach ($propositions as $proposition) {
     echo "<div class='box'>";
     echo "<p class='subtitle'>Proposition $compteur</p>";
     echo "<div class='buttons'>";
-    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherDetail&idQuestion={$clePrimaireURL}'>Voir Détails</a>";
-    if((!ConnexionUtilisateur::estAdministrateur() && ConnexionUtilisateur::estAuteur($proposition->getId())) ||
+    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherDetail&idProposition={$clePrimaireURL}'>Voir Détails</a>";
+    if((!ConnexionUtilisateur::estAdministrateur() && (ConnexionUtilisateur::estAuteur($proposition->getId()) || ConnexionUtilisateur::estCoAuteur($proposition->getId()))) ||
         (ConnexionUtilisateur::estAdministrateur() && new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) != null)) {
-        echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=proposition&action=supprimer&idQuestion={$clePrimaireURL}'>Supprimer</a>";
-        echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireMiseAJour&idQuestion={$clePrimaireURL}'>Modifier</a>";
+        echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=proposition&action=supprimer&idProposition={$clePrimaireURL}'>Supprimer</a>";
+        echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireMiseAJour&idProposition={$clePrimaireURL}'>Modifier</a>";
+        echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireInscriptionCoAuteur&idProposition={$clePrimaireURL}'>Inscrire Co-Auteur</a>";
     }
-    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=vote&action=afficherFormulaireCreation&idQuestion={$clePrimaireURL}'>Voter</a>";
+    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=vote&action=afficherFormulaireCreation&id={$clePrimaireURL}'>Voter</a>";
     echo "</div>";
     echo "</div>";
     $compteur++;
