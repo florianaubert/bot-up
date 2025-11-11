@@ -6,10 +6,11 @@
 use App\Vote\Modele\Repository\VoteMajoritaireRepository;
 
 ?>
+<div class="box">
 <?php if ($afficherClassement) {
-    echo "<h2 class='subtitle'>Classement des propositions (Jugement majoritaire)</h2>";
+    echo "<p class='title is-5'>Classement des propositions (Jugement majoritaire)</p>";
     echo "<table class='table is-striped' border='1' cellpadding='6' cellspacing='0' style='border-collapse: collapse; text-align: center;'>";
-    echo "<tr><th>Rang</th><th>Proposition</th><th>Médiane</th></tr>";
+    echo "<tr><th class='titreTable'>Proposition</th><th class='titreTable'>Rang</th><th class='titreTable'>Médiane</th></tr>";
     $rang = 1;
     foreach ($classement as $indiceMention => $propositions) {
         if (empty($propositions)) continue;
@@ -22,7 +23,7 @@ use App\Vote\Modele\Repository\VoteMajoritaireRepository;
             if ($i > 0) {
                 $nomPrec = $propositionsNoms[$i - 1];
                 $votesPrec = $propositions[$nomPrec];
-                $resultatComparaison = new VoteMajoritaireRepository()->compareMediane($votes1, $votesPrec, $indiceMention, $indiceMention);
+                $resultatComparaison = new VoteMajoritaireRepository()->compareMediane($votes1, $votesPrec, $mentions);
                 if ($resultatComparaison === 0) {
                     $rangAffiche = $rang - 1;
                 } else {
@@ -32,13 +33,14 @@ use App\Vote\Modele\Repository\VoteMajoritaireRepository;
                 $rangAffiche = $rang;
             }
             echo "<tr>";
-            echo "<td>$rangAffiche</td><td>$nom1</td><td>$mediane1</td>";
+            echo "<td class='valeurTable'>$nom1</td><td class='valeurTable'>$rangAffiche</td><td class='valeurTable'>$mediane1</td>";
             echo "</tr>";
             $rang++;
         }
     }
     echo "</table><br>";
 } else {
+    echo '<p class="title is-5">La Proposition Gagnante est : ';
     for ($i = 0; $i < sizeof($classement); $i++) {
         if (!empty($classement[$i])) {
             foreach ($classement[$i] as $proposition => $listeVotes) {
@@ -47,4 +49,6 @@ use App\Vote\Modele\Repository\VoteMajoritaireRepository;
             }
         }
     }
-}
+    echo '</p>';
+}?>
+</div>

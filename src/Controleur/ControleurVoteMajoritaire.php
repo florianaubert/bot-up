@@ -2,6 +2,7 @@
 
 namespace App\Vote\Controleur;
 
+use App\Vote\Lib\ConnexionUtilisateur;
 use App\Vote\Lib\MessageFlash;
 use App\Vote\Modele\DataObject\VoteMajoritaire;
 use App\Vote\Modele\Repository\MentionRepository;
@@ -33,23 +34,24 @@ class ControleurVoteMajoritaire extends ControleurGenerique {
             MessageFlash::ajouter("warning", "Vous devez donner votre vote");
             self::rediriger("voteMajoritaire", "afficherFormulaireCreation");
         }
+        /*
         $votant = new UtilisateurRepository()->recupererParClePrimaire([$_REQUEST['login']]);
         if (is_null($votant)) {
             MessageFlash::ajouter("warning", "Utilisateur inconnu");
             self::rediriger("voteMajoritaire", "afficherFormulaireCreation");
-        }
+        }*/
         $mention = new MentionRepository()->recupererIdMention($_REQUEST['idQuestion'], $_REQUEST['vote']);
         if (is_null($mention)) {
             MessageFlash::ajouter("warning", "Vote inconnu");
             self::rediriger("voteMajoritaire", "afficherFormulaireCreation");
         }
-        $vote = new VoteMajoritaire($_REQUEST['idProposition'], $mention->getIdMention(), $_REQUEST['login']);
+        $vote = new VoteMajoritaire($_REQUEST['idProposition'], $mention->getIdMention(), ConnexionUtilisateur::getLoginUtilisateurConnecte());
         $retour = new VoteMajoritaireRepository()->ajouter($vote);
         if (!$retour) {
             MessageFlash::ajouter("warning", "Vote non enregistré");
             self::rediriger("proposition", "afficherFormulaireCreation");
         }
-        MessageFlash::ajouter("success", "La proposition a bien été créé");
+        MessageFlash::ajouter("success", "Le vote a bien été enregistré");
         self::rediriger("proposition", "afficherListeParQuestion",['idQuestion'=>$_REQUEST["idQuestion"]]);
     }
 
