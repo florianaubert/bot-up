@@ -31,12 +31,6 @@ use App\Vote\Modele\DataObject\Proposition;
             </div>
         <?php endforeach; ?>
         <div class="field">
-            <label class="label" for="login">Login</label>
-            <div class="control">
-                <input class="input" type="text" name="login" id="login" required>
-            </div>
-        </div>
-        <div class="field">
             <div class="control">
                 <button type="submit" class="button is-primary">Envoyer</button>
             </div>
