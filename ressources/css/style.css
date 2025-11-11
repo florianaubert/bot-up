@@ -21657,4 +21657,26 @@ main {
   border-color: #ebccd1;
 }
 
+.table {
+  width: 70%;
+  margin: 0 auto; /* Centre la table */
+  border-collapse: collapse;
+  border-color: #313638;
+}
+
+.titreTable {
+  text-align: center !important; /* Centre le texte des titres */
+  padding: 10px;
+  border: 1px solid #333;
+  background: #E0DFD5 !important;
+  color: #313638 !important;
+}
+
+.valeurTable {
+  padding: 8px;
+  border: 1px solid #333;
+  background: #E0DFD5 !important;
+  color: #313638 !important;
+}
+
 /*# sourceMappingURL=style.css.map */

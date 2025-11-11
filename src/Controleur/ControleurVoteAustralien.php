@@ -2,6 +2,7 @@
 
 namespace App\Vote\Controleur;
 
+use App\Vote\Lib\ConnexionUtilisateur;
 use App\Vote\Lib\MessageFlash;
 use App\Vote\Modele\DataObject\VoteAustralien;
 use App\Vote\Modele\Repository\PropositionRepository;
@@ -40,11 +41,11 @@ class ControleurVoteAustralien extends ControleurGenerique {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
             self::rediriger("question", "afficherListe");
         }
-        $votant = new UtilisateurRepository()->recupererParClePrimaire([$_REQUEST['login']]);
+        /*$votant = new UtilisateurRepository()->recupererParClePrimaire([$_REQUEST['login']]);
         if (is_null($votant)) {
             MessageFlash::ajouter("warning", "Utilisateur inconnu");
             self::rediriger("voteAustralien", "afficherFormulaireCreation");
-        }
+        }*/
         if (!isset($_REQUEST['classement'])) {
             MessageFlash::ajouter("warning", "Aucun classement renseigné");
             self::rediriger("voteAustralien", "afficherFormulaireCreation");
@@ -55,7 +56,7 @@ class ControleurVoteAustralien extends ControleurGenerique {
             self::rediriger("voteAustralien", "afficherFormulaireCreation");
         }
         foreach ($_REQUEST['classement'] as $idProposition => $classement) {
-            $vote = new VoteAustralien($idProposition, $_REQUEST['login'], $classement);
+            $vote = new VoteAustralien($idProposition, ConnexionUtilisateur::getLoginUtilisateurConnecte(), $classement);
             $retour = new VoteAustralienRepository()->ajouter($vote);
             if (!$retour) {
                 MessageFlash::ajouter("warning", "Vote non enregistré");

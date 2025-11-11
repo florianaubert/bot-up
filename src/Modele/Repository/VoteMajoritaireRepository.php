@@ -152,7 +152,7 @@ class VoteMajoritaireRepository extends AbstractRepository {
                 if ($j < count($trieParMention[$i]) - 1) {
                     foreach ($trieParMention[$i] as $proposition2 => $listeVotes2) {
                         if ($proposition1 != $proposition2) {
-                            if ($this->compareMediane($listeVotes1, $listeVotes2, $i, $i) == 2) {
+                            if ($this->compareMediane($listeVotes1, $listeVotes2, $mentions) == 2) {
                                 $trieParMention[$i] = $this->echangerPositions($trieParMention[$i], $proposition1, $proposition2);
                             }
                         }
