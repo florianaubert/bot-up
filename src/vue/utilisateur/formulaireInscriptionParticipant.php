@@ -11,7 +11,7 @@ use App\Vote\Configuration\ConfigurationSite;
         <legend class="title is-4">Inscription participant :</legend>
 
         <div class="field">
-            <label class="label" for="loginParticipant_id">Login Co-Auteur</label>
+            <label class="label" for="loginParticipant_id">Login Participant</label>
             <div class="control">
                 <input class="input" type="text" placeholder="trombettonig" name="loginParticipant" id="loginParticipant_id" required>
             </div>
