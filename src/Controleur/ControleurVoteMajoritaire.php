@@ -14,57 +14,110 @@ use App\Vote\Modele\Repository\VoteMajoritaireRepository;
 class ControleurVoteMajoritaire extends ControleurGenerique {
 
     public static function afficherFormulaireCreation() : void {
+        self::verifierConnexion();
+        if(!isset($_REQUEST['id']) || $_REQUEST['id'] == "") {
+            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de proposition");
+            self::rediriger("question", "afficherListe");
+        }
         $idProposition = $_REQUEST['id'];
+        if(new PropositionRepository()->recupererParClePrimaire([$idProposition]) == null) {
+            MessageFlash::ajouter("warning", "Proposition inexistante");
+            self::rediriger("question", "afficherListe");
+        }
+        /*if(ConnexionUtilisateur::estAuteur($idProposition) || ConnexionUtilisateur::estCoAuteur($idProposition)) {
+            MessageFlash::ajouter("warning", "Vous ne pouvez pas voter pour votre proposition");
+            self::rediriger("question", "afficherListe");
+        }*/
         $idQuestion = new PropositionRepository()->recupererIdQuestion($idProposition);
+        $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
+        if($question->getTypeScrutin() != 'jugement_majoritaire') {
+            MessageFlash::ajouter("warning", "Il ne s'agit pas du bon type de vote");
+            self::rediriger("question", "afficherListe");
+        }
+        if(!ConnexionUtilisateur::estParticipant($idQuestion)) {
+            MessageFlash::ajouter("warning", "Vous ne pouvez pas participer au vote");
+            self::rediriger("question", "afficherListe");
+        }
+        if(new VoteMajoritaireRepository()->aVote($idProposition, ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+            MessageFlash::ajouter("warning", "Vous avez déjà voté pour cette proposition");
+            self::rediriger("question", "afficherListe");
+        }
         $mentions = new MentionRepository()->recupererMentionParQuestionEnOrdre($idQuestion);
         self::afficherVue('vueGenerale.php', ['titre' => 'Formulaire de vote', 'cheminCorpsVue' => 'voteMajoritaire/formulaireCreation.php',
             "idProposition" => $idProposition, "mentions" => $mentions, "idQuestion" => $idQuestion]);
     }
 
     public static function creerDepuisFormulaire() : void {
-        if (!isset($_REQUEST['idQuestion'])) {
+        self::verifierConnexion();
+        if (!isset($_REQUEST['idQuestion']) || $_REQUEST['idQuestion'] == "") {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
-            self::rediriger("proposition", "afficherFormulaireCreation");
+            self::rediriger("question", "afficherListe");
         }
-        if (!isset($_REQUEST['idProposition'])) {
+        $idQuestion = $_REQUEST['idQuestion'];
+        if(new QuestionRepository()->recupererParClePrimaire([$idQuestion]) == null) {
+            MessageFlash::ajouter("warning", "Question inexistante");
+            self::rediriger("question", "afficherListe");
+        }
+        $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
+        if($question->getTypeScrutin() != 'jugement_majoritaire') {
+            MessageFlash::ajouter("warning", "Il ne s'agit pas du bon type de vote");
+            self::rediriger("question", "afficherListe");
+        }
+        if(!ConnexionUtilisateur::estParticipant($idQuestion)) {
+            MessageFlash::ajouter("warning", "Vous ne pouvez pas participer au vote");
+            self::rediriger("question", "afficherListe");
+        }
+        if (!isset($_REQUEST['idProposition']) || $_REQUEST['idProposition'] == "") {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de proposition");
-            self::rediriger("voteMajoritaire", "afficherFormulaireCreation");
+            self::rediriger("question", "afficherListe");
         }
-        if (!isset($_REQUEST['vote'])) {
-            MessageFlash::ajouter("warning", "Vous devez donner votre vote");
-            self::rediriger("voteMajoritaire", "afficherFormulaireCreation");
+        $idProposition = $_REQUEST['idProposition'];
+        if(new PropositionRepository()->recupererParClePrimaire([$idProposition]) == null) {
+            MessageFlash::ajouter("warning", "Proposition inexistante");
+            self::rediriger("question", "afficherListe");
         }
-        /*
-        $votant = new UtilisateurRepository()->recupererParClePrimaire([$_REQUEST['login']]);
-        if (is_null($votant)) {
-            MessageFlash::ajouter("warning", "Utilisateur inconnu");
-            self::rediriger("voteMajoritaire", "afficherFormulaireCreation");
+        /*if(ConnexionUtilisateur::estAuteur($idProposition) || ConnexionUtilisateur::estCoAuteur($idProposition)) {
+            MessageFlash::ajouter("warning", "Vous ne pouvez pas voter pour votre proposition");
+            self::rediriger("question", "afficherListe");
         }*/
-        $mention = new MentionRepository()->recupererIdMention($_REQUEST['idQuestion'], $_REQUEST['vote']);
+        if(new VoteMajoritaireRepository()->aVote($idProposition, ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+            MessageFlash::ajouter("warning", "Vous avez déjà voté pour cette proposition");
+            self::rediriger("question", "afficherListe");
+        }
+        if (!isset($_REQUEST['vote']) || $_REQUEST['vote'] == "") {
+            MessageFlash::ajouter("warning", "Vous n'avez pas attribué de mention");
+            self::rediriger("voteMajoritaire", "afficherFormulaireCreation", ['idProposition' => $idProposition]);
+        }
+        $mention = new MentionRepository()->recupererIdMention($idQuestion, $_REQUEST['vote']);
         if (is_null($mention)) {
             MessageFlash::ajouter("warning", "Vote inconnu");
             self::rediriger("voteMajoritaire", "afficherFormulaireCreation");
         }
-        $vote = new VoteMajoritaire($_REQUEST['idProposition'], $mention->getIdMention(), ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        $vote = new VoteMajoritaire($idProposition, $mention->getIdMention(), ConnexionUtilisateur::getLoginUtilisateurConnecte());
         $retour = new VoteMajoritaireRepository()->ajouter($vote);
         if (!$retour) {
             MessageFlash::ajouter("warning", "Vote non enregistré");
             self::rediriger("proposition", "afficherFormulaireCreation");
         }
         MessageFlash::ajouter("success", "Le vote a bien été enregistré");
-        self::rediriger("proposition", "afficherListeParQuestion",['idQuestion'=>$_REQUEST["idQuestion"]]);
+        self::rediriger("proposition", "afficherListeParQuestion",['idQuestion'=>$idQuestion]);
     }
 
     public static function afficherResultat() : void {
-        if (!isset($_REQUEST['idQuestion'])) {
+        if (!isset($_REQUEST['idQuestion']) || $_REQUEST['idQuestion'] == "") {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
             self::rediriger("question", "afficherListe");
         }
-        $question = new QuestionRepository()->recupererParClePrimaire([$_REQUEST['idQuestion']]);
+        $idQuestion = $_REQUEST['idQuestion'];
+        if(new QuestionRepository()->recupererParClePrimaire([$idQuestion]) == null) {
+            MessageFlash::ajouter("warning", "Question inexistante");
+            self::rediriger("question", "afficherListe");
+        }
+        $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
         $afficherClassement = $question->getAfficherClassement();
-        $mentions = new MentionRepository()->recupererMentionParQuestionEnOrdre($_REQUEST['idQuestion']);
-        $votes = new VoteMajoritaireRepository()->recupererParQuestion($_REQUEST['idQuestion']);
-        $classement = new VoteMajoritaireRepository()->classement($votes, $_REQUEST['idQuestion']);
+        $mentions = new MentionRepository()->recupererMentionParQuestionEnOrdre($idQuestion);
+        $votes = new VoteMajoritaireRepository()->recupererParQuestion($idQuestion);
+        $classement = new VoteMajoritaireRepository()->classement($votes, $idQuestion);
         self::afficherVue('vueGenerale.php', ['titre' => 'Formulaire de vote', 'cheminCorpsVue' => 'voteMajoritaire/resultat.php',
             "afficherClassement" => $afficherClassement, "classement" => $classement, "mentions" => $mentions]);
     }

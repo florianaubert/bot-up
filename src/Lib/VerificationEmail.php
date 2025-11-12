@@ -3,6 +3,7 @@
 namespace App\Vote\Lib;
 require_once __DIR__ . '/../../vendor/autoload.php';
 
+use App\Vote\Modele\DataObject\Question;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 

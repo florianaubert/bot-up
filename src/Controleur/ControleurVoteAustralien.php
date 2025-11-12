@@ -13,40 +13,63 @@ use App\Vote\Modele\Repository\VoteAustralienRepository;
 class ControleurVoteAustralien extends ControleurGenerique {
 
     public static function afficherFormulaireCreation() : void {
-        if(isset($_REQUEST['idQuestion'])){
-            $idQuestion = $_REQUEST['idQuestion'];
-            $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
-            if($question != null) {
-                $propositions = new PropositionRepository()->recupererParIdQuestion($idQuestion);
-                self::afficherVue('vueGenerale.php', [
-                    'titre' => "Formulaire de vote",
-                    'propositions' => $propositions,
-                    'cheminCorpsVue' => 'voteAustralien/formulaireCreation.php',
-                    'idQuestion' => $idQuestion,
-                ]);
-            }
-            else {
-                MessageFlash::ajouter("warning", "La question n'existe pas");
-                self::rediriger("question", "afficherListe");
-            }
-        }
-        else {
+        self::verifierConnexion();
+        if(!isset($_REQUEST['idQuestion']) || $_REQUEST['idQuestion'] == "") {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
             self::rediriger("question", "afficherListe");
         }
+        $idQuestion = $_REQUEST['idQuestion'];
+        $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
+        if($question == null) {
+            MessageFlash::ajouter("warning", "Question inexistante");
+            self::rediriger("question", "afficherListe");
+        }
+        if($question->getTypeScrutin() != 'vote_australien') {
+            MessageFlash::ajouter("warning", "Il ne s'agit pas du bon type de vote");
+            self::rediriger("question", "afficherListe");
+        }
+        if(!ConnexionUtilisateur::estParticipant($idQuestion)) {
+            MessageFlash::ajouter("warning", "Vous ne pouvez pas participer au vote");
+            self::rediriger("question", "afficherListe");
+        }
+        if(new VoteAustralienRepository()->aVotePourQuestion($idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+            MessageFlash::ajouter("warning", "Vous avez déjà voté");
+            self::rediriger("question", "afficherListe");
+        }
+        $propositions = new PropositionRepository()->recupererParIdQuestion($idQuestion);
+        self::afficherVue('vueGenerale.php', [
+            'titre' => "Formulaire de vote",
+            'propositions' => $propositions,
+            'cheminCorpsVue' => 'voteAustralien/formulaireCreation.php',
+            'idQuestion' => $idQuestion,
+        ]);
     }
 
     public static function creerDepuisFormulaire() : void {
-        if (!isset($_REQUEST['idQuestion'])) {
+        self::verifierConnexion();
+        if (!isset($_REQUEST['idQuestion']) || $_REQUEST['idQuestion'] == "") {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
             self::rediriger("question", "afficherListe");
         }
-        /*$votant = new UtilisateurRepository()->recupererParClePrimaire([$_REQUEST['login']]);
-        if (is_null($votant)) {
-            MessageFlash::ajouter("warning", "Utilisateur inconnu");
-            self::rediriger("voteAustralien", "afficherFormulaireCreation");
-        }*/
-        if (!isset($_REQUEST['classement'])) {
+        $idQuestion = $_REQUEST['idQuestion'];
+        $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
+        if($question == null) {
+            MessageFlash::ajouter("warning", "Question inexistante");
+            self::rediriger("question", "afficherListe");
+        }
+        if($question->getTypeScrutin() != 'vote_australien') {
+            MessageFlash::ajouter("warning", "Il ne s'agit pas du bon type de vote");
+            self::rediriger("question", "afficherListe");
+        }
+        if(!ConnexionUtilisateur::estParticipant($idQuestion)) {
+            MessageFlash::ajouter("warning", "Vous ne pouvez pas participer au vote");
+            self::rediriger("question", "afficherListe");
+        }
+        if(new VoteAustralienRepository()->aVotePourQuestion($idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+            MessageFlash::ajouter("warning", "Vous avez déjà voté");
+            self::rediriger("question", "afficherListe");
+        }
+        if (!isset($_REQUEST['classement']) || $_REQUEST['classement'] == "") {
             MessageFlash::ajouter("warning", "Aucun classement renseigné");
             self::rediriger("voteAustralien", "afficherFormulaireCreation");
         }
@@ -68,8 +91,13 @@ class ControleurVoteAustralien extends ControleurGenerique {
     }
 
     public static function afficherResultat() : void {
-        if (!isset($_REQUEST['idQuestion'])) {
+        if (!isset($_REQUEST['idQuestion']) || $_REQUEST['idQuestion'] == "") {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
+            self::rediriger("question", "afficherListe");
+        }
+        $idQuestion = $_REQUEST['idQuestion'];
+        if(new QuestionRepository()->recupererParClePrimaire([$idQuestion]) == null) {
+            MessageFlash::ajouter("warning", "Question inexistante");
             self::rediriger("question", "afficherListe");
         }
         $votes = new VoteAustralienRepository()->recupererParQuestion($_REQUEST['idQuestion']);

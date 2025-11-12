@@ -40,7 +40,7 @@ class ControleurQuestion extends ControleurGenerique {
     }
 
     public static function afficherDetail() : void {
-        if(!isset($_REQUEST['id'])) {
+        if(!isset($_REQUEST['id']) || $_REQUEST['id'] == "") {
             MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
             self::rediriger("question", "afficherListe");
         }
@@ -72,6 +72,16 @@ class ControleurQuestion extends ControleurGenerique {
         }
         if (!isset($_REQUEST['typeScrutin']) || $_REQUEST['typeScrutin'] == null) {
             MessageFlash::ajouter("warning", "Vous n'avez pas saisi de type scrutin");
+            self::rediriger("question", "afficherFormulaireCreation");
+        }
+        $typeScrutin = $_REQUEST['typeScrutin'];
+        if($typeScrutin != 'jugement_majoritaire' && $typeScrutin != 'vote_australien') {
+            MessageFlash::ajouter("warning", "Le type de scrutin n'est pas conforme");
+            self::rediriger("question", "afficherFormulaireCreation");
+        }
+        if($typeScrutin == 'jugement_majoritaire' &&
+            (!isset($_REQUEST['mention']) || !is_array($_REQUEST['mention']) || count($_REQUEST['mention']) < 2)) {
+            MessageFlash::ajouter("warning", "Il faut au moins deux mentions");
             self::rediriger("question", "afficherFormulaireCreation");
         }
         if (strtotime($_REQUEST['datePropositionDebut']) < time()) {
@@ -121,8 +131,9 @@ class ControleurQuestion extends ControleurGenerique {
             }
         }
 
+
         if (
-            $question->getTypeScrutin() === 'jugement_majoritaire' &&
+            $typeScrutin === 'jugement_majoritaire' &&
             isset($_REQUEST['mention']) && is_array($_REQUEST['mention'])
         ) {
             $idQuestion = $question->getId();
@@ -142,28 +153,23 @@ class ControleurQuestion extends ControleurGenerique {
     public static function supprimer(){
         self::verifierConnexion();
         if(!isset($_REQUEST['id']) || $_REQUEST['id'] == null) {
-            MessageFlash::ajouter("warning", "Vous n'avez pas saisi d'id");
+            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
             self::rediriger("question", "afficherListe");
         }
         $id = $_REQUEST['id'];
         $question = new QuestionRepository()->recupererParClePrimaire([$id]);
         if($question == null) {
-            MessageFlash::ajouter("warning", "L'id ne correspond à aucune question");
+            MessageFlash::ajouter("warning", "La question n'existe pas");
             self::rediriger("question", "afficherListe");
         }
-        if(!ConnexionUtilisateur::estAdministrateur()) {
-            if (!ConnexionUtilisateur::estOrganisateur($id)) {
-                MessageFlash::ajouter("warning", "Vous n'êtes pas l'organisateur de cette question");
-                self::rediriger("question", "afficherListe");
-            }
+        if (!ConnexionUtilisateur::estAdministrateur() && !ConnexionUtilisateur::estOrganisateur($id)) {
+            MessageFlash::ajouter("warning", "Vous n'êtes pas l'organisateur de cette question");
+            self::rediriger("question", "afficherListe");
         }
-        else {
-            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
-                MessageFlash::ajouter("warning", "Login incconu.");
-                self::rediriger("question", "afficherListe");
-            }
+        if(ConnexionUtilisateur::estAdministrateur() && new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+            MessageFlash::ajouter("warning", "Login incconu.");
+            self::rediriger("question", "afficherListe");
         }
-        new MentionRepository()->supprimerParQuestion($id);
         new QuestionRepository()->supprimerParLogin([$id]);
         MessageFlash::ajouter("success", "Question supprimée");
         self::rediriger("question", "afficherListe");
@@ -176,17 +182,13 @@ class ControleurQuestion extends ControleurGenerique {
             self::rediriger("question", "afficherListe");
         }
         $id = $_REQUEST['id'];
-        if(!ConnexionUtilisateur::estAdministrateur()) {
-            if (!ConnexionUtilisateur::estOrganisateur($id)) {
-                MessageFlash::ajouter("warning", "Vous n'êtes pas l'organisateur de cette question");
-                self::rediriger("question", "afficherListe");
-            }
+        if (!ConnexionUtilisateur::estAdministrateur() && !ConnexionUtilisateur::estOrganisateur($id)) {
+            MessageFlash::ajouter("warning", "Vous n'êtes pas l'organisateur de cette question");
+            self::rediriger("question", "afficherListe");
         }
-        else {
-            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
-                MessageFlash::ajouter("warning", "Login incconu.");
-                self::rediriger("question", "afficherListe");
-            }
+        if(ConnexionUtilisateur::estAdministrateur() && new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+            MessageFlash::ajouter("warning", "Login incconu.");
+            self::rediriger("question", "afficherListe");
         }
         $question =  new QuestionRepository()->recupererParClePrimaire([$id]);
         $sections = new SectionRepository()->recupererParQuestion($id);
@@ -205,17 +207,13 @@ class ControleurQuestion extends ControleurGenerique {
             self::rediriger("question", "afficherListe");
         }
         $id = $_REQUEST['id'];
-        if(!ConnexionUtilisateur::estAdministrateur()) {
-            if (!ConnexionUtilisateur::estOrganisateur($id)) {
-                MessageFlash::ajouter("warning", "Vous n'êtes pas l'organisateur de cette question");
-                self::rediriger("question", "afficherListe");
-            }
+        if (!ConnexionUtilisateur::estAdministrateur() && !ConnexionUtilisateur::estOrganisateur($id)) {
+            MessageFlash::ajouter("warning", "Vous n'êtes pas l'organisateur de cette question");
+            self::rediriger("question", "afficherListe");
         }
-        else {
-            if(new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
-                MessageFlash::ajouter("warning", "Login incconu.");
-                self::rediriger("question", "afficherListe");
-            }
+        if(ConnexionUtilisateur::estAdministrateur() && new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+            MessageFlash::ajouter("warning", "Login incconu.");
+            self::rediriger("question", "afficherListe");
         }
 
         /** @var Question $question */
