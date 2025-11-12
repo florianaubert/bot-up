@@ -1,27 +1,76 @@
-<!DOCTYPE html>
+<?php
+use App\Vote\Lib\ConnexionUtilisateur;
+
+$lien1 = "";
+$nom1 = "";
+if(!ConnexionUtilisateur::estConnecte()) {
+    $lien2 = "controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireCreation";
+    $img2 = "../ressources/img/add-user.png";
+    $alt2 = "icône inscription";
+    $lien3 = "controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireConnexion";
+    $img3 = "../ressources/img/enter.png";
+    $alt3 = "icône connexion";
+}
+else {
+    $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+    $loginURL = urlencode($loginUtilisateur);
+    $lien1 = "controleurFrontal.php?controleur=question&action=afficherListeUtilisateur";
+    $nom1 = "Gestion des Questions";
+    $lien2 = "controleurFrontal.php?controleur=utilisateur&action=afficherDetail&login=$loginURL";
+    $img2 = "../ressources/img/user.png";
+    $alt2 = "icône détails";
+    $lien3 = "controleurFrontal.php?controleur=utilisateur&action=deconnecter";
+    $img3 = "../ressources/img/logout.png";
+    $alt3 = "icône déconnexion";
+}
+?><!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="../ressources/css/style.css">
+    <link rel="stylesheet" href="../ressources/scss/style.scss">
     <title><?php
+
         /**
          * @var string $titre
          */
-        echo $titre; ?></title>
+        echo htmlspecialchars($titre); ?></title>
 </head>
 <body>
 
-<header class="navbar is-primary">
-    <nav class="navbar-menu">
-        <ul class="navbar-start">
-            <li class="navbar-item">
-                <a href="controleurFrontal.php?controleur=question">Gestion des Questions</a>
-            </li>
-            <!--<li class="navbar-item">
-                <a href="controleurFrontal.php?controleur=proposition">Gestion des Propositions</a>
-            </li>-->
-        </ul>
+<header>
+    <nav class="navbar is-primary">
+        <div class="navbar-menu is-active">
+            <div class="navbar-start">
+                <a class="navbar-item" href="controleurFrontal.php?controleur=question&action=afficherListe">Liste des Questions</a>
+                <a class="navbar-item" href=<?= $lien1 ?>><?= $nom1 ?></a>
+            </div>
+            <div class="navbar-end">
+                <a class="navbar-item" href =<?= $lien2 ?>>
+                    <img src=<?= $img2 ?> alt=<?= $alt2 ?> width="18"/>
+                </a>
+                <a class="navbar-item" href=<?= $lien3 ?>>
+                    <img src=<?= $img3 ?> alt=<?= $alt3 ?> width="18"/>
+                </a>
+            </div>
+        </div>
     </nav>
+    <div>
+        <?php
+        /** @var string[][] $messagesFlash */
+        foreach($messagesFlash as $type => $messagesFlashPourUnType) {
+            // $type est l'une des valeurs suivantes : "success", "info", "warning", "danger"
+            // $messagesFlashPourUnType est la liste des messages flash d'un type
+            foreach ($messagesFlashPourUnType as $messageFlash) {
+                echo <<< HTML
+            <div class="alert alert-$type">
+               $messageFlash
+            </div>
+            HTML;
+            }
+        }
+        ?>
+    </div>
 </header>
 
 <main class="section">

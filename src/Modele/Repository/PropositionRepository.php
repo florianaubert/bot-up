@@ -9,7 +9,7 @@ class PropositionRepository extends AbstractRepository {
 
     protected function construireDepuisTableauSQL(array $propositionFormatTableau) : Proposition {
         return new Proposition($propositionFormatTableau['idProposition'], $propositionFormatTableau['idQuestion'],
-            $propositionFormatTableau['description']);
+            $propositionFormatTableau['loginAuteur']);
     }
 
     protected function getNomTable(): string
@@ -17,14 +17,14 @@ class PropositionRepository extends AbstractRepository {
         return 'proposition';
     }
 
-    protected function getNomClePrimaire(): string
+    protected function getNomClePrimaire(): array
     {
-        return 'idProposition';
+        return ['idProposition'];
     }
 
     protected function getNomsColonnes(): array
     {
-        return ["idProposition", "idQuestion", "description"];
+        return ["idProposition", "idQuestion", "loginAuteur"];
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
@@ -33,7 +33,7 @@ class PropositionRepository extends AbstractRepository {
         return [
             "idPropositionTag" => $objet->getId(),
             "idQuestionTag" => $objet->getIdQuestion(),
-            "descriptionTag" => $objet->getDescription(),
+            "loginAuteurTag" => $objet->getLoginAuteur()
         ];
     }
 
@@ -60,10 +60,16 @@ class PropositionRepository extends AbstractRepository {
     public function recupererParClePrimaireEtIdQuestion(int $clePrimaire, int $idQuestion): array
     {
         $nomDeTable = new PropositionRepository()->getNomTable();
-        $sql = "SELECT * FROM $nomDeTable WHERE {$this->getNomClePrimaire()} = :clePrimaireTag AND idQuestion = :idQuestionTag";
+        $nomsClesPrimaires = $this->getNomClePrimaire();
+        $valeurWHERE = [];
+        for($j = 0; $j < count($nomsClesPrimaires); $j++) {
+            $valeurWHERE[$j] = $nomsClesPrimaires[$j] . "= :" . $nomsClesPrimaires[$j]. "Tag";
+        }
+        $finalValeurWHERE = join(' AND ', $valeurWHERE);
+        $sql = "SELECT * FROM $nomDeTable WHERE $finalValeurWHERE AND idQuestion = :idQuestionTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = [
-            'clePrimaireTag' => $clePrimaire,
+            'idPropositionTag' => $clePrimaire,
             'idQuestionTag' => $idQuestion,
         ];
         $pdoStatement->execute($values);
@@ -72,6 +78,17 @@ class PropositionRepository extends AbstractRepository {
             $propositions[] = new PropositionRepository()->construireDepuisTableauSQL($proposition);
         }
         return $propositions;
+    }
+
+    public function recupererIdQuestion(int $idProposition): int {
+        $nomDeTable = new PropositionRepository()->getNomTable();
+        $sql = "SELECT idQuestion FROM $nomDeTable WHERE idProposition = :idPropositionTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = [
+            'idPropositionTag' => $idProposition,
+        ];
+        $pdoStatement->execute($values);
+        return $pdoStatement->fetchColumn();
     }
 
 }
