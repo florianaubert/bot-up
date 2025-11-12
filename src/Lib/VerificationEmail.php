@@ -56,7 +56,7 @@ class VerificationEmail
 
     public static function traiterEmailValidation($login, $nonce): bool
     {
-        $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$login]);
+        $utilisateur = (new UtilisateurRepository())->recupererParClePrimaire([$login]);
         if ($utilisateur == null) {
             return false;
         }
@@ -66,7 +66,7 @@ class VerificationEmail
         $utilisateur->setEmail($utilisateur->getEmailAValider());
         $utilisateur->setEmailAValider("");
         $utilisateur->setNonce("");
-        new UtilisateurRepository()->mettreAJour($utilisateur);
+        (new UtilisateurRepository())->mettreAJour($utilisateur);
         return true;
     }
 

@@ -94,7 +94,7 @@ class VoteAustralienRepository extends VoteRepository {
 
     public function aVotePourQuestion(int $idQuestion, string $loginVotant) : bool {
         $aVote = false;
-        $propositions = new PropositionRepository()->recupererParIdQuestion($idQuestion);
+        $propositions = (new PropositionRepository())->recupererParIdQuestion($idQuestion);
         foreach($propositions as $proposition) {
             if($this->aVote($proposition->getId(), $loginVotant)) {
                 $aVote = true;

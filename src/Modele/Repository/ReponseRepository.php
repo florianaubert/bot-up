@@ -19,7 +19,7 @@ class ReponseRepository extends AbstractRepository
         $pdoStatement->execute($values);
         $reponses = [];
         foreach ($pdoStatement as $section) {
-            $reponses[] = new ReponseRepository()->construireDepuisTableauSQL($section);
+            $reponses[] = (new ReponseRepository())->construireDepuisTableauSQL($section);
         }
         return $reponses;
     }

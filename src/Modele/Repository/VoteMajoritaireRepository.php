@@ -42,7 +42,7 @@ class VoteMajoritaireRepository extends VoteRepository {
         $pdoStatement->execute($values);
         $voteMajoritaire = [];
         foreach ($pdoStatement as $proposition) {
-            $mention = new MentionRepository()->recupererParClePrimaire([$proposition['idMention']]);
+            $mention = (new MentionRepository())->recupererParClePrimaire([$proposition['idMention']]);
             $voteMajoritaire[] = $mention->getNomMention();
         }
         return $voteMajoritaire;
@@ -144,7 +144,7 @@ class VoteMajoritaireRepository extends VoteRepository {
     }
 
     public function classement (array $votes, int $idQuestion) : array {
-        $mentions = new MentionRepository()->recupererMentionParQuestionEnOrdre($idQuestion);
+        $mentions = (new MentionRepository())->recupererMentionParQuestionEnOrdre($idQuestion);
         $trieParMention = $this->trieParMediane($votes, $mentions);
         for ($i = 0; $i < count($mentions); $i++) {
             $j = 0;

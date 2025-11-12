@@ -20,7 +20,7 @@ class SectionRepository extends AbstractRepository
         $pdoStatement->execute($values);
         $sections = [];
         foreach ($pdoStatement as $section) {
-            $sections[] = new SectionRepository()->construireDepuisTableauSQL($section);
+            $sections[] = (new SectionRepository())->construireDepuisTableauSQL($section);
         }
         return $sections;
     }
