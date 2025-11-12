@@ -6,7 +6,7 @@ use App\Vote\Modele\DataObject\AbstractDataObject;
 use App\Vote\Modele\DataObject\Mention;
 use App\Vote\Modele\DataObject\VoteMajoritaire;
 
-class VoteMajoritaireRepository extends AbstractRepository {
+class VoteMajoritaireRepository extends VoteRepository {
 
     protected function getNomTable(): string {
         return 'voteMajoritaire';
@@ -164,4 +164,5 @@ class VoteMajoritaireRepository extends AbstractRepository {
         }
         return $trieParMention;
     }
+
 }

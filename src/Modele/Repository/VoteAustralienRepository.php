@@ -5,7 +5,7 @@ namespace App\Vote\Modele\Repository;
 use App\Vote\Modele\DataObject\AbstractDataObject;
 use App\Vote\Modele\DataObject\VoteAustralien;
 
-class VoteAustralienRepository extends AbstractRepository {
+class VoteAustralienRepository extends VoteRepository {
 
     protected function getNomTable(): string {
         return 'voteAustralien';
@@ -29,7 +29,7 @@ class VoteAustralienRepository extends AbstractRepository {
     }
 
     protected function construireDepuisTableauSQL(array $voteAustralienFormatTableau): AbstractDataObject {
-        return new VoteAustralien($voteAustralienFormatTableau['idProposition'], $voteAustralienFormatTableau['loginVotant'], $voteAustralienFormatTableau['voteMajoritaire']);
+        return new VoteAustralien($voteAustralienFormatTableau['idProposition'], $voteAustralienFormatTableau['loginVotant'], $voteAustralienFormatTableau['vote']);
     }
 
     public function recupererParVotant(int $idQuestion, String $login) : array {
@@ -91,4 +91,16 @@ class VoteAustralienRepository extends AbstractRepository {
         $gagnant = reset($valeursVote);
         return $gagnant;
     }
+
+    public function aVotePourQuestion(int $idQuestion, string $loginVotant) : bool {
+        $aVote = false;
+        $propositions = new PropositionRepository()->recupererParIdQuestion($idQuestion);
+        foreach($propositions as $proposition) {
+            if($this->aVote($proposition->getId(), $loginVotant)) {
+                $aVote = true;
+            }
+        }
+        return $aVote;
+    }
+
 }

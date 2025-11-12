@@ -15,6 +15,15 @@ class ControleurGenerique
         }
     }
 
+    public static function verifierDeconnexion() : void
+    {
+        if(ConnexionUtilisateur::estConnecte()) {
+            MessageFlash::ajouter("success", "Vous êtes déjà connecté");
+            self::rediriger("utilisateur", "afficherDetail",
+                ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
+        }
+    }
+
     protected static function afficherVue(string $cheminVue, array $parametres = []) : void {
         $messagesFlash = MessageFlash::lireTousMessages();
         extract($parametres); // Crée des variables à partir du tableau $parametres

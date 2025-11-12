@@ -3,10 +3,13 @@
 /** @var \App\Vote\Modele\DataObject\Section $sections */
 
 use App\Vote\Modele\Repository\QuestionRepository;
+use \App\Vote\Modele\Repository\VoteAustralienRepository;
+use \App\Vote\Lib\ConnexionUtilisateur;
 
 $titreHTML = htmlspecialchars($question->getTitre());
 $commentaireQuestionHTML = htmlspecialchars($question->getCommentaire());
-$clePrimaireURL = rawurlencode($question->getId());
+$idQuestion = $question->getId();
+$clePrimaireURL = rawurlencode($idQuestion);
 ?>
 
 <div class="box">
@@ -52,13 +55,19 @@ echo "<div class='buttons'><a class='button is-primary mt-4'
 href='controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion=$clePrimaireURL'>
 Voir la liste des propositions</a>";
 // Bouton pour créer une nouvelle proposition
-echo "<a class='button is-primary mt-4' 
-href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireCreation&idQuestion=$clePrimaireURL'>
-Créer une Proposition</a>";
-if (new QuestionRepository()->recupererParClePrimaire([$clePrimaireURL])->getTypeScrutin() == "vote_australien") {
+if(ConnexionUtilisateur::estParticipant($idQuestion)) {
     echo "<a class='button is-primary mt-4' 
-    href='controleurFrontal.php?controleur=voteAustralien&action=afficherFormulaireCreation&idQuestion=$clePrimaireURL'>
-    Voter</a>";
+    href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireCreation&idQuestion=$clePrimaireURL'>
+    Créer une Proposition</a>";
+}
+if (new QuestionRepository()->recupererParClePrimaire([$clePrimaireURL])->getTypeScrutin() == "vote_australien") {
+    if(ConnexionUtilisateur::estConnecte()
+        && !new VoteAustralienRepository()->aVotePourQuestion($idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte())
+        && ConnexionUtilisateur::estParticipant($idQuestion)) {
+        echo "<a class='button is-primary mt-4' 
+        href='controleurFrontal.php?controleur=voteAustralien&action=afficherFormulaireCreation&idQuestion=$clePrimaireURL'>
+        Voter</a>";
+    }
     echo "<a class='button is-primary mt-4' 
     href='controleurFrontal.php?controleur=voteAustralien&action=afficherResultat&idQuestion=$clePrimaireURL'>
     Voir le résultat</a></div>";
