@@ -1,6 +1,8 @@
 <?php
 /** @var string $titre */
 use App\Vote\Modele\DataObject\Proposition;
+use \App\Vote\Lib\ConnexionUtilisateur;
+use App\Vote\Modele\Repository\UtilisateurRepository;
 
 echo "<h1 class='title'>{$titre}</h1>";
 
@@ -15,6 +17,7 @@ foreach ($propositions as $p) {
     echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherDetail&id={$clePrimaireURL}'>Voir Détails</a>";
     echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=proposition&action=supprimer&id={$clePrimaireURL}'>Supprimer</a>";
     echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireMiseAJour&id={$clePrimaireURL}'>Modifier</a>";
+    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=voteMajoritaire&action=afficherFormulaireCreation&id={$clePrimaireURL}'>Voter</a>";
     echo "</div>";
     echo "</div>";
 }

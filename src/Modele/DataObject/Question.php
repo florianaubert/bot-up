@@ -2,27 +2,44 @@
 
 namespace App\Vote\Modele\DataObject;
 
+use DateTime;
+
 class Question extends AbstractDataObject
 {
     private string $titre;
-    private string $plan;
     private ?int $id;
 
     private string $commentaire;
 
-    // un getter
+    private DateTime $datePropositionDebut;
+    private DateTime $datePropositionFin;
+    private DateTime $dateVoteDebut;
+    private DateTime $dateVoteFin;
+    private String $typeScrutin;
+    private bool $afficherClassement;
+
+    private String $loginOrganisateur;
+
+    public function __construct(?int $id, string $titre, string $commentaire,
+        DateTime $datePropositionDebut, DateTime $datePropositionFin, DateTime $dateVoteDebut,  DateTime $dateVoteFin, String $typeScrutin, bool $afficherClassement, String $loginOrganisateur)
+    {
+        $this->titre = $titre;
+        $this->id = $id;
+        $this->commentaire = $commentaire;
+        $this->datePropositionDebut = $datePropositionDebut;
+        $this->datePropositionFin = $datePropositionFin;
+        $this->dateVoteDebut = $dateVoteDebut;
+        $this->dateVoteFin = $dateVoteFin;
+        $this->typeScrutin = $typeScrutin;
+        $this->afficherClassement = $afficherClassement;
+        $this->loginOrganisateur = $loginOrganisateur;
+    }
+
     public function getTitre(): string {
         return $this->titre;
     }
-    // un setter
     public function setTitre(string $titre) {
         $this->titre = $titre;
-    }
-    public function getPlan() : string {
-        return $this->plan;
-    }
-    public function setPlan(string $plan){
-        $this->plan=$plan;
     }
     public function getId() : ?int {
         return $this->id;
@@ -41,11 +58,74 @@ class Question extends AbstractDataObject
         $this->commentaire = $commentaire;
     }
 
-    public function __construct(?int $id, string $titre, string $plan, string $commentaire) {
-        $this->plan = $plan;
-        $this->titre = $titre;
-        $this->id = $id;
-        $this->commentaire = $commentaire;
+    public function getDateVoteFin(): DateTime
+    {
+        return $this->dateVoteFin;
+    }
+
+    public function setDateVoteFin(DateTime $dateVoteFin): void
+    {
+        $this->dateVoteFin = $dateVoteFin;
+    }
+
+    public function getDateVoteDebut(): DateTime
+    {
+        return $this->dateVoteDebut;
+    }
+
+    public function setDateVoteDebut(DateTime $dateVoteDebut): void
+    {
+        $this->dateVoteDebut = $dateVoteDebut;
+    }
+
+    public function getDatePropositionFin(): DateTime
+    {
+        return $this->datePropositionFin;
+    }
+
+    public function setDatePropositionFin(DateTime $datePropositionFin): void
+    {
+        $this->datePropositionFin = $datePropositionFin;
+    }
+
+    public function getDatePropositionDebut(): DateTime
+    {
+        return $this->datePropositionDebut;
+    }
+
+    public function setDatePropositionDebut(DateTime $datePropositionDebut): void
+    {
+        $this->datePropositionDebut = $datePropositionDebut;
+    }
+
+    public function getTypeScrutin(): string
+    {
+        return $this->typeScrutin;
+    }
+
+    public function setTypeScrutin(string $typeScrutin): void
+    {
+        $this->typeScrutin = $typeScrutin;
+    }
+
+    public function getAfficherClassement(): bool
+    {
+        return $this->afficherClassement;
+    }
+
+    public function setAfficherClassement(bool $afficherClassement): void
+    {
+        $this->afficherClassement = $afficherClassement;
+    }
+
+    public function getLoginOrganisateur(): string
+    {
+        return $this->loginOrganisateur;
+    }
+
+    public function setLoginOrganisateur(string $loginOrganisateur): void
+    {
+        $this->loginOrganisateur = $loginOrganisateur;
     }
 
 }
