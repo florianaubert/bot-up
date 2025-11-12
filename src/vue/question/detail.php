@@ -60,9 +60,9 @@ if(ConnexionUtilisateur::estParticipant($idQuestion)) {
     href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireCreation&idQuestion=$clePrimaireURL'>
     Créer une Proposition</a>";
 }
-if (new QuestionRepository()->recupererParClePrimaire([$clePrimaireURL])->getTypeScrutin() == "vote_australien") {
+if ((new QuestionRepository())->recupererParClePrimaire([$clePrimaireURL])->getTypeScrutin() == "vote_australien") {
     if(ConnexionUtilisateur::estConnecte()
-        && !new VoteAustralienRepository()->aVotePourQuestion($idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte())
+        && !(new VoteAustralienRepository())->aVotePourQuestion($idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte())
         && ConnexionUtilisateur::estParticipant($idQuestion)) {
         echo "<a class='button is-primary mt-4' 
         href='controleurFrontal.php?controleur=voteAustralien&action=afficherFormulaireCreation&idQuestion=$clePrimaireURL'>
