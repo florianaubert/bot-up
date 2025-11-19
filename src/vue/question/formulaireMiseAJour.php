@@ -85,7 +85,7 @@ use App\Vote\Modele\Repository\MentionRepository;
             <div class="field">
                 <label class="label">Mentions utilisées</label>
                 <div>
-                    <?php foreach (new MentionRepository()->recupererMentionParQuestionEnOrdre($question->getId()) as $mention): ?>
+                    <?php foreach ((new MentionRepository())->recupererMentionParQuestionEnOrdre($question->getId()) as $mention): ?>
                         <input class="input mb-2" type="text" value="<?= htmlspecialchars($mention) ?>" readonly>
                     <?php endforeach; ?>
                 </div>

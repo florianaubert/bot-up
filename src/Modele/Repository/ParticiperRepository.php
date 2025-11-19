@@ -37,7 +37,7 @@ class ParticiperRepository extends AbstractRepository
     }
 
     public function estParticipantQuestion(string $loginParticipant, int $idQuestion) : bool {
-        $nomDeTable = new ParticiperRepository()->getNomTable();
+        $nomDeTable = (new ParticiperRepository())->getNomTable();
         $sql = "SELECT * FROM $nomDeTable WHERE loginParticipant = :loginParticipantTag AND idQuestion = :idQuestionTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = [

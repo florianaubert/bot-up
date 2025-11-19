@@ -19,7 +19,7 @@ class ControleurVoteAustralien extends ControleurGenerique {
             self::rediriger("question", "afficherListe");
         }
         $idQuestion = $_REQUEST['idQuestion'];
-        $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
+        $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
         if($question == null) {
             MessageFlash::ajouter("warning", "Question inexistante");
             self::rediriger("question", "afficherListe");
@@ -32,11 +32,11 @@ class ControleurVoteAustralien extends ControleurGenerique {
             MessageFlash::ajouter("warning", "Vous ne pouvez pas participer au vote");
             self::rediriger("question", "afficherListe");
         }
-        if(new VoteAustralienRepository()->aVotePourQuestion($idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+        if((new VoteAustralienRepository())->aVotePourQuestion($idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("warning", "Vous avez déjà voté");
             self::rediriger("question", "afficherListe");
         }
-        $propositions = new PropositionRepository()->recupererParIdQuestion($idQuestion);
+        $propositions = (new PropositionRepository())->recupererParIdQuestion($idQuestion);
         self::afficherVue('vueGenerale.php', [
             'titre' => "Formulaire de vote",
             'propositions' => $propositions,
@@ -52,7 +52,7 @@ class ControleurVoteAustralien extends ControleurGenerique {
             self::rediriger("question", "afficherListe");
         }
         $idQuestion = $_REQUEST['idQuestion'];
-        $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
+        $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
         if($question == null) {
             MessageFlash::ajouter("warning", "Question inexistante");
             self::rediriger("question", "afficherListe");
@@ -65,7 +65,7 @@ class ControleurVoteAustralien extends ControleurGenerique {
             MessageFlash::ajouter("warning", "Vous ne pouvez pas participer au vote");
             self::rediriger("question", "afficherListe");
         }
-        if(new VoteAustralienRepository()->aVotePourQuestion($idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+        if((new VoteAustralienRepository())->aVotePourQuestion($idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("warning", "Vous avez déjà voté");
             self::rediriger("question", "afficherListe");
         }
@@ -80,7 +80,7 @@ class ControleurVoteAustralien extends ControleurGenerique {
         }
         foreach ($_REQUEST['classement'] as $idProposition => $classement) {
             $vote = new VoteAustralien($idProposition, ConnexionUtilisateur::getLoginUtilisateurConnecte(), $classement);
-            $retour = new VoteAustralienRepository()->ajouter($vote);
+            $retour = (new VoteAustralienRepository())->ajouter($vote);
             if (!$retour) {
                 MessageFlash::ajouter("warning", "Vote non enregistré");
                 self::rediriger("question", "afficherDetail");
@@ -96,12 +96,12 @@ class ControleurVoteAustralien extends ControleurGenerique {
             self::rediriger("question", "afficherListe");
         }
         $idQuestion = $_REQUEST['idQuestion'];
-        if(new QuestionRepository()->recupererParClePrimaire([$idQuestion]) == null) {
+        if((new QuestionRepository())->recupererParClePrimaire([$idQuestion]) == null) {
             MessageFlash::ajouter("warning", "Question inexistante");
             self::rediriger("question", "afficherListe");
         }
-        $votes = new VoteAustralienRepository()->recupererParQuestion($_REQUEST['idQuestion']);
-        $gagnant = new VoteAustralienRepository()->voteAustralien($votes);
+        $votes = (new VoteAustralienRepository())->recupererParQuestion($_REQUEST['idQuestion']);
+        $gagnant = (new VoteAustralienRepository())->voteAustralien($votes);
         self::afficherVue('vueGenerale.php', ['titre' => 'Formulaire de vote', 'cheminCorpsVue' => 'voteAustralien/resultat.php',
             "gagnant" => $gagnant]);
     }
