@@ -32,7 +32,7 @@ class ControleurUtilisateur extends ControleurGenerique
             'nonce' => MotDePasse::genererChaineAleatoire(),
             'estAdmin' => isset($tableauDonneesFormulaire['estAdmin']) ? 1 :0
         ];
-        return new UtilisateurRepository()->construireDepuisTableauSQL($infos);
+        return (new UtilisateurRepository())->construireDepuisTableauSQL($infos);
     }
 
     public static function afficherDetail() : void {
@@ -44,7 +44,7 @@ class ControleurUtilisateur extends ControleurGenerique
         }
         $login = $_REQUEST['login'];
         /** @var Utilisateur $utilisateur */
-        $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$login]);
+        $utilisateur = (new UtilisateurRepository())->recupererParClePrimaire([$login]);
         if ($utilisateur == null) {
             MessageFlash::ajouter("warning", "Le login ne correspond à aucun utilisateur.");
             self::rediriger("utilisateur", "afficherDetail",
@@ -56,7 +56,7 @@ class ControleurUtilisateur extends ControleurGenerique
             self::rediriger("utilisateur", "afficherDetail",
                 ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
         }
-        if(ConnexionUtilisateur::estAdministrateur() && new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+        if(ConnexionUtilisateur::estAdministrateur() && (new UtilisateurRepository())->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("question", "afficherListe");
         }
@@ -85,7 +85,7 @@ class ControleurUtilisateur extends ControleurGenerique
         }
         $login = $_REQUEST['login'];
         /** @var Utilisateur $utilisateur */
-        $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$login]);
+        $utilisateur = (new UtilisateurRepository())->recupererParClePrimaire([$login]);
         if($utilisateur != null) {
             MessageFlash::ajouter("warning", "Ce login est déjà utilisé.");
             self::rediriger("utilisateur", "afficherFormulaireCreation");
@@ -103,7 +103,7 @@ class ControleurUtilisateur extends ControleurGenerique
         }
         /** @var Utilisateur $utilisateur */
         $utilisateur = self::construireDepuisFormulaire($_REQUEST);
-        $retour = new UtilisateurRepository()->ajouter($utilisateur);
+        $retour = (new UtilisateurRepository())->ajouter($utilisateur);
         if ($retour) {
             VerificationEmail::envoiEmailValidation($utilisateur);
             MessageFlash::ajouter("success", "Utilisateur créé");
@@ -127,18 +127,18 @@ class ControleurUtilisateur extends ControleurGenerique
             self:self::rediriger("utilisateur", "afficherDetail",
                 ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
         }
-        if(ConnexionUtilisateur::estAdministrateur() && new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+        if(ConnexionUtilisateur::estAdministrateur() && (new UtilisateurRepository())->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("utilisateur", "afficherDetail");
         }
         /** @var Utilisateur $utilisateur */
-        $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$login]);
+        $utilisateur = (new UtilisateurRepository())->recupererParClePrimaire([$login]);
         if($utilisateur == null) {
             MessageFlash::ajouter("warning", "Utilisateur inexistant.");
             self::rediriger("utilisateur", "afficherDetail",
                 ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
         }
-        new UtilisateurRepository()->supprimerParLogin([$login]);
+        (new UtilisateurRepository())->supprimerParLogin([$login]);
         if(ConnexionUtilisateur::estUtilisateur($login)){
             ConnexionUtilisateur::deconnecter();
         }
@@ -155,7 +155,7 @@ class ControleurUtilisateur extends ControleurGenerique
         }
         $login = $_REQUEST['login'];
         /** @var Utilisateur $utilisateur */
-        $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$login]);
+        $utilisateur = (new UtilisateurRepository())->recupererParClePrimaire([$login]);
         if($utilisateur == null) {
             MessageFlash::ajouter("warning", "Utilisateur inexistant.");
             self::rediriger("utilisateur", "afficherDetail",
@@ -166,7 +166,7 @@ class ControleurUtilisateur extends ControleurGenerique
             self:self::rediriger("utilisateur", "afficherDetail",
                 ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
         }
-        if(ConnexionUtilisateur::estAdministrateur() && new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+        if(ConnexionUtilisateur::estAdministrateur() && (new UtilisateurRepository())->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("question", "afficherListe");
         }
@@ -185,7 +185,7 @@ class ControleurUtilisateur extends ControleurGenerique
         }
         $login = $_REQUEST['login'];
         /** @var Utilisateur $utilisateur */
-        $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$login]);
+        $utilisateur = (new UtilisateurRepository())->recupererParClePrimaire([$login]);
         if($utilisateur == null) {
             MessageFlash::ajouter("warning", "Utilisateur inexistant.");
             self::rediriger("utilisateur", "afficherDetail",
@@ -196,7 +196,7 @@ class ControleurUtilisateur extends ControleurGenerique
             self::rediriger("utilisateur", "afficherFormulaireMiseAJour",
                 ['login'=>ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
         }
-        if(ConnexionUtilisateur::estAdministrateur() && new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+        if(ConnexionUtilisateur::estAdministrateur() && (new UtilisateurRepository())->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("question", "afficherListe");
         }
@@ -229,7 +229,7 @@ class ControleurUtilisateur extends ControleurGenerique
         $utilisateur->setNom($_REQUEST['nom']);
         $utilisateur->setPrenom($_REQUEST['prenom']);
         $utilisateur->setMdpHache(MotDePasse::hacher($_REQUEST['mdp']));
-        new UtilisateurRepository()->mettreAjour($utilisateur);
+        (new UtilisateurRepository())->mettreAjour($utilisateur);
         MessageFlash::ajouter("success", "Utilisateur modifié");
         self::rediriger("utilisateur", "afficherDetail", ['login'=>$_REQUEST["login"]]);
     }
@@ -253,7 +253,7 @@ class ControleurUtilisateur extends ControleurGenerique
         }
         $login = $_REQUEST['login'];
         /** @var Utilisateur $utilisateur */
-        $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$login]);
+        $utilisateur = (new UtilisateurRepository())->recupererParClePrimaire([$login]);
         if($utilisateur == null) {
             MessageFlash::ajouter("warning", "Utilisateur inexistant.");
             self::rediriger("utilisateur", "afficherFormulaireConnexion");
@@ -306,7 +306,7 @@ class ControleurUtilisateur extends ControleurGenerique
             self::rediriger("question", "afficherListe");
         }
         $idProposition = $_REQUEST['idProposition'];
-        $proposition = new PropositionRepository()->recupererParClePrimaire([$idProposition]);
+        $proposition = (new PropositionRepository())->recupererParClePrimaire([$idProposition]);
         if($proposition == null) {
             MessageFlash::ajouter("warning", "La proposition n'existe pas.");
             self::rediriger("question", "afficherListe");
@@ -316,7 +316,7 @@ class ControleurUtilisateur extends ControleurGenerique
             MessageFlash::ajouter("warning", "Vous n'êtes pas auteur de cette proposition");
             self::rediriger("question", "afficherListe");
         }
-        if(ConnexionUtilisateur::estAdministrateur() && new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+        if(ConnexionUtilisateur::estAdministrateur() && (new UtilisateurRepository())->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("question", "afficherListe");
         }
@@ -333,7 +333,7 @@ class ControleurUtilisateur extends ControleurGenerique
             self::rediriger("question", "afficherListe");
         }
         $idProposition = $_REQUEST['idProposition'];
-        $proposition = new PropositionRepository()->recupererParClePrimaire([$idProposition]);
+        $proposition = (new PropositionRepository())->recupererParClePrimaire([$idProposition]);
         if($proposition == null) {
             MessageFlash::ajouter("warning", "La proposition n'existe pas.");
             self::rediriger("question", "afficherListe");
@@ -343,7 +343,7 @@ class ControleurUtilisateur extends ControleurGenerique
             MessageFlash::ajouter("warning", "Vous n'êtes pas auteur de cette proposition");
             self::rediriger("question", "afficherListe");
         }
-        if(ConnexionUtilisateur::estAdministrateur() && new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+        if(ConnexionUtilisateur::estAdministrateur() && (new UtilisateurRepository())->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("question", "afficherListe");
         }
@@ -352,20 +352,20 @@ class ControleurUtilisateur extends ControleurGenerique
             self::rediriger("proposition", "afficherFormulaireInscriptionCoAuteur", ['idProposition' => $idProposition]);
         }
         $loginCoAuteur = $_REQUEST['loginCoAuteur'];
-        if($proposition->getLoginAuteur() == $loginCoAuteur || new CoAuteurRepository()->estCoAuteurProposition($loginCoAuteur,$idProposition)) {
+        if($proposition->getLoginAuteur() == $loginCoAuteur || (new CoAuteurRepository())->estCoAuteurProposition($loginCoAuteur,$idProposition)) {
             MessageFlash::ajouter("warning", "Cet utilisateur est déjà auteur pour cette proposition.");
             self::rediriger("question", "afficherListe");
         }
-        if(!new ParticiperRepository()->estParticipantQuestion($loginCoAuteur,$proposition->getIdQuestion())) {
+        if(!(new ParticiperRepository())->estParticipantQuestion($loginCoAuteur,$proposition->getIdQuestion())) {
             MessageFlash::ajouter("warning", "Vous ne pouvez pas inscrire cet utilisateur.");
             self::rediriger("question", "afficherListe");
         }
-        if(!VerificationEmail::aValideEmail(new UtilisateurRepository()->recupererParClePrimaire([$loginCoAuteur]))) {
+        if(!VerificationEmail::aValideEmail((new UtilisateurRepository())->recupererParClePrimaire([$loginCoAuteur]))) {
             MessageFlash::ajouter("warning", "Cet utilisateur doit d'abord valider son email.");
             self::rediriger("question", "afficherListe");
         }
         $coAuteur = new CoAuteur($loginCoAuteur, $idProposition );
-        $retour = new CoAuteurRepository()->ajouter($coAuteur);
+        $retour = (new CoAuteurRepository())->ajouter($coAuteur);
         if ($retour) {
             MessageFlash::ajouter("success", "Co-Auteur inscrit");
             self::rediriger("question", "afficherListe");
@@ -382,7 +382,7 @@ class ControleurUtilisateur extends ControleurGenerique
             self::rediriger("question", "afficherListe");
         }
         $idQuestion = $_REQUEST['idQuestion'];
-        $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
+        $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
         if($question == null) {
             MessageFlash::ajouter("warning", "La question n'existe pas.");
             self::rediriger("question", "afficherListe");
@@ -391,7 +391,7 @@ class ControleurUtilisateur extends ControleurGenerique
             MessageFlash::ajouter("warning", "Vous n'êtes pas l'organisateur de cette question");
             self::rediriger("question", "afficherListe");
         }
-        if(ConnexionUtilisateur::estAdministrateur() && new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+        if(ConnexionUtilisateur::estAdministrateur() && (new UtilisateurRepository())->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("question", "afficherListe");
         }
@@ -408,7 +408,7 @@ class ControleurUtilisateur extends ControleurGenerique
             self::rediriger("question", "afficherListe");
         }
         $idQuestion = $_REQUEST['idQuestion'];
-        $question = new QuestionRepository()->recupererParClePrimaire([$idQuestion]);
+        $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
         if($question == null) {
             MessageFlash::ajouter("warning", "La question n'existe pas.");
             self::rediriger("question", "afficherListe");
@@ -417,7 +417,7 @@ class ControleurUtilisateur extends ControleurGenerique
             MessageFlash::ajouter("warning", "Vous n'êtes pas l'organisateur de cette question");
             self::rediriger("question", "afficherListe");
         }
-        if(ConnexionUtilisateur::estAdministrateur() && new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
+        if(ConnexionUtilisateur::estAdministrateur() && (new UtilisateurRepository())->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("question", "afficherListe");
         }
@@ -426,7 +426,7 @@ class ControleurUtilisateur extends ControleurGenerique
             self::rediriger("question", "afficherListe");
         }
         $loginParticipant = $_REQUEST['loginParticipant'];
-        $utilisateur = new UtilisateurRepository()->recupererParClePrimaire([$loginParticipant]);
+        $utilisateur = (new UtilisateurRepository())->recupererParClePrimaire([$loginParticipant]);
         if($utilisateur == null) {
             MessageFlash::ajouter("warning", "Ce login ne correspond à aucun utilisateur.");
             self::rediriger("question", "afficherListe");
@@ -435,7 +435,7 @@ class ControleurUtilisateur extends ControleurGenerique
             MessageFlash::ajouter("warning", "Cet utilisateur est déjà organisateur pour cette question.");
             self::rediriger("question", "afficherListe");
         }
-        if(new ParticiperRepository()->estParticipantQuestion($loginParticipant, $idQuestion)) {
+        if((new ParticiperRepository())->estParticipantQuestion($loginParticipant, $idQuestion)) {
             MessageFlash::ajouter("warning", "Cet utilisateur est déjà participant pour cette question.");
             self::rediriger("question", "afficherListe");
         }
@@ -444,9 +444,9 @@ class ControleurUtilisateur extends ControleurGenerique
             self::rediriger("question", "afficherListe");
         }
         $participant = new Participer($loginParticipant, $idQuestion);
-        $retour = new ParticiperRepository()->ajouter($participant);
+        $retour = (new ParticiperRepository())->ajouter($participant);
         if ($retour) {
-            VerificationEmail::envoiEmailQuestionMailjet(new UtilisateurRepository()->recupererParClePrimaire([$loginParticipant]), $question);
+            VerificationEmail::envoiEmailQuestionMailjet((new UtilisateurRepository())->recupererParClePrimaire([$loginParticipant]), $question);
             MessageFlash::ajouter("success", "Participant inscrit");
             self::rediriger("question", "afficherListe");
         } else {

@@ -38,23 +38,23 @@ class ConnexionUtilisateur
     }
 
     public static function estAdministrateur() : bool {
-        return self::estConnecte() && new UtilisateurRepository()->recupererParClePrimaire([self::getLoginUtilisateurConnecte()])->getEstAdmin();
+        return self::estConnecte() && (new UtilisateurRepository())->recupererParClePrimaire([self::getLoginUtilisateurConnecte()])->getEstAdmin();
     }
 
     public static function estOrganisateur(int $idQuestion) : bool {
-        return self::estConnecte() && self::getLoginUtilisateurConnecte() == new QuestionRepository()->recupererParClePrimaire([$idQuestion])->getLoginOrganisateur();
+        return self::estConnecte() && self::getLoginUtilisateurConnecte() == (new QuestionRepository())->recupererParClePrimaire([$idQuestion])->getLoginOrganisateur();
     }
 
     public static function estAuteur(int $idProposition) : bool {
-        return self::estConnecte() && self::getLoginUtilisateurConnecte() == new PropositionRepository()->recupererParClePrimaire([$idProposition])->getLoginAuteur();
+        return self::estConnecte() && self::getLoginUtilisateurConnecte() == (new PropositionRepository())->recupererParClePrimaire([$idProposition])->getLoginAuteur();
     }
 
     public static function estCoAuteur(int $idProposition) : bool {
-        return self::estConnecte() && new CoAuteurRepository()->estCoAuteurProposition(self::getLoginUtilisateurConnecte(),$idProposition);
+        return self::estConnecte() && (new CoAuteurRepository())->estCoAuteurProposition(self::getLoginUtilisateurConnecte(),$idProposition);
     }
 
     public static function estParticipant(int $idQuestion) : bool {
-        return self::estConnecte() && new ParticiperRepository()->estParticipantQuestion(self::getLoginUtilisateurConnecte(),$idQuestion);
+        return self::estConnecte() && (new ParticiperRepository())->estParticipantQuestion(self::getLoginUtilisateurConnecte(),$idQuestion);
     }
 
 }

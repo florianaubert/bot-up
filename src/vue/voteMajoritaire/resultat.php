@@ -19,11 +19,11 @@ use App\Vote\Modele\Repository\VoteMajoritaireRepository;
         for ($i = 0; $i < $nbProps; $i++) {
             $nom1 = $propositionsNoms[$i];
             $votes1 = $propositions[$nom1];
-            $mediane1 = new VoteMajoritaireRepository()->medianeProposition($votes1, $mentions);
+            $mediane1 = (new VoteMajoritaireRepository())->medianeProposition($votes1, $mentions);
             if ($i > 0) {
                 $nomPrec = $propositionsNoms[$i - 1];
                 $votesPrec = $propositions[$nomPrec];
-                $resultatComparaison = new VoteMajoritaireRepository()->compareMediane($votes1, $votesPrec, $mentions);
+                $resultatComparaison = (new VoteMajoritaireRepository())->compareMediane($votes1, $votesPrec, $mentions);
                 if ($resultatComparaison === 0) {
                     $rangAffiche = $rang - 1;
                 } else {

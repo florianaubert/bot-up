@@ -43,7 +43,7 @@ class PropositionRepository extends AbstractRepository {
      */
     public function recupererParIdQuestion(int $idQuestion): array
     {
-        $nomDeTable = new PropositionRepository()->getNomTable();
+        $nomDeTable = (new PropositionRepository())->getNomTable();
         $sql = "SELECT * FROM $nomDeTable WHERE idQuestion = :idQuestionTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = [
@@ -52,14 +52,14 @@ class PropositionRepository extends AbstractRepository {
         $pdoStatement->execute($values);
         $propositions = [];
         foreach ($pdoStatement as $proposition) {
-            $propositions[] = new PropositionRepository()->construireDepuisTableauSQL($proposition);
+            $propositions[] = (new PropositionRepository())->construireDepuisTableauSQL($proposition);
         }
         return $propositions;
     }
 
     public function recupererParClePrimaireEtIdQuestion(int $clePrimaire, int $idQuestion): array
     {
-        $nomDeTable = new PropositionRepository()->getNomTable();
+        $nomDeTable = (new PropositionRepository())->getNomTable();
         $nomsClesPrimaires = $this->getNomClePrimaire();
         $valeurWHERE = [];
         for($j = 0; $j < count($nomsClesPrimaires); $j++) {
@@ -75,13 +75,13 @@ class PropositionRepository extends AbstractRepository {
         $pdoStatement->execute($values);
         $propositions = [];
         foreach ($pdoStatement as $proposition) {
-            $propositions[] = new PropositionRepository()->construireDepuisTableauSQL($proposition);
+            $propositions[] = (new PropositionRepository())->construireDepuisTableauSQL($proposition);
         }
         return $propositions;
     }
 
     public function recupererIdQuestion(int $idProposition): int {
-        $nomDeTable = new PropositionRepository()->getNomTable();
+        $nomDeTable = (new PropositionRepository())->getNomTable();
         $sql = "SELECT idQuestion FROM $nomDeTable WHERE idProposition = :idPropositionTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = [

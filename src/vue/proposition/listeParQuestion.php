@@ -21,7 +21,7 @@ foreach ($propositions as $proposition) {
     echo "<div class='buttons'>";
     echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherDetail&idProposition={$idPropositionURL}'>Voir Détails</a>";
     if((!ConnexionUtilisateur::estAdministrateur() && (ConnexionUtilisateur::estAuteur($idProposition) || ConnexionUtilisateur::estCoAuteur($idProposition))) ||
-        (ConnexionUtilisateur::estAdministrateur() && new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) != null)) {
+        (ConnexionUtilisateur::estAdministrateur() && (new UtilisateurRepository())->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) != null)) {
         echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=proposition&action=supprimer&idProposition={$idPropositionURL}'>Supprimer</a>";
         echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireMiseAJour&idProposition={$idPropositionURL}'>Modifier</a>";
         echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireInscriptionCoAuteur&idProposition={$idPropositionURL}'>Inscrire Co-Auteur</a>";
@@ -29,8 +29,8 @@ foreach ($propositions as $proposition) {
     if(ConnexionUtilisateur::estConnecte() /*&& !ConnexionUtilisateur::estAuteur($idProposition)
         && !ConnexionUtilisateur::estCoAuteur($idProposition)*/
         && ConnexionUtilisateur::estParticipant($idQuestion)
-        && !new VoteMajoritaireRepository()->aVote($idProposition, ConnexionUtilisateur::getLoginUtilisateurConnecte())
-        && new QuestionRepository()->recupererParClePrimaire([$idQuestion])->getTypeScrutin() == 'jugement_majoritaire') {
+        && !(new VoteMajoritaireRepository())->aVote($idProposition, ConnexionUtilisateur::getLoginUtilisateurConnecte())
+        && (new QuestionRepository())->recupererParClePrimaire([$idQuestion])->getTypeScrutin() == 'jugement_majoritaire') {
         echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=voteMajoritaire&action=afficherFormulaireCreation&id={$idPropositionURL}'>Voter</a>";
     }
     echo "</div>";

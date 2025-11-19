@@ -16,7 +16,7 @@ foreach ($questions as $question) {
     echo "<div class='buttons'>";
     echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=question&action=afficherDetail&id={$clePrimaireURL}'>Voir Détails</a>";
     if((!ConnexionUtilisateur::estAdministrateur() && ConnexionUtilisateur::estOrganisateur($question->getId())) ||
-        (ConnexionUtilisateur::estAdministrateur() && new UtilisateurRepository()->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) != null)) {
+        (ConnexionUtilisateur::estAdministrateur() && (new UtilisateurRepository())->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) != null)) {
         echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=question&action=supprimer&id={$clePrimaireURL}'>Supprimer</a>";
         echo "<a class='button is-warning is-light' href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&id={$clePrimaireURL}'>Modifier</a>";
         echo "<a class='button is-warning is-light' href='controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireInscriptionParticipant&idQuestion={$clePrimaireURL}'>Inscrire Participant</a>";

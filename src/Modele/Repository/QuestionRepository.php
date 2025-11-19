@@ -81,7 +81,7 @@ class QuestionRepository extends AbstractRepository
 
     public function recupererParLoginOrganisateur(string $loginOrganisateur): array
     {
-        $nomDeTable = new QuestionRepository()->getNomTable();
+        $nomDeTable = (new QuestionRepository())->getNomTable();
         $sql = "SELECT * FROM $nomDeTable WHERE loginOrganisateur = :loginOrganisateurTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = [
@@ -90,7 +90,7 @@ class QuestionRepository extends AbstractRepository
         $pdoStatement->execute($values);
         $questions = [];
         foreach ($pdoStatement as $proposition) {
-            $questions[] = new QuestionRepository()->construireDepuisTableauSQL($proposition);
+            $questions[] = (new QuestionRepository())->construireDepuisTableauSQL($proposition);
         }
         return $questions;
     }

@@ -37,7 +37,7 @@ class CoAuteurRepository extends AbstractRepository
     }
 
     public function estCoAuteurProposition(string $loginCoAuteur, int $idProposition) : bool {
-        $nomDeTable = new CoAuteurRepository()->getNomTable();
+        $nomDeTable = (new CoAuteurRepository())->getNomTable();
         $sql = "SELECT * FROM $nomDeTable WHERE loginCoAuteur = :loginCoAuteurTag AND idProposition = :idPropositionTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = [
