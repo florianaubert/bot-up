@@ -17,11 +17,11 @@ use App\Vote\Modele\DataObject\Proposition;
         $classements = range(1, $nbPropositions);
         foreach ($propositions as $proposition): ?>
             <div class="field mb-2">
-                <label class="label" for="classement_<?= $proposition->getId() ?>">
-                    Proposition <?= htmlspecialchars($proposition->getId()) ?>
+                <label class="label" for="classement_<?= $proposition->getIdProposition() ?>">
+                    Proposition <?= htmlspecialchars($proposition->getIdProposition()) ?>
                 </label>
                 <div class="control">
-                    <select name="classement[<?= $proposition->getId() ?>]" id="classement_<?= $proposition->getId() ?>" required>
+                    <select name="classement[<?= $proposition->getIdProposition() ?>]" id="classement_<?= $proposition->getIdProposition() ?>" required>
                         <option value="">Choisir classement...</option>
                         <?php foreach ($classements as $num): ?>
                             <option value="<?= $num ?>"><?= $num ?></option>

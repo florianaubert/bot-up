@@ -61,7 +61,7 @@ class ControleurUtilisateur extends ControleurGenerique
             self::rediriger("question", "afficherListe");
         }
         ControleurGenerique::afficherVue('vueGenerale.php',
-            ["titre" => "Détails de l'utilisateur $login",
+            ["titre" => "Détails d'un utilisateur",
                 "cheminCorpsVue" => "utilisateur/detail.php",
                 'utilisateur' => $utilisateur]);
     }
@@ -171,7 +171,7 @@ class ControleurUtilisateur extends ControleurGenerique
             self::rediriger("question", "afficherListe");
         }
         ControleurGenerique::afficherVue('vueGenerale.php',
-            ["titre" => "Formulaire de mise à jour de l'utilisateur $login",
+            ["titre" => "Formulaire de mise à jour d'un utilisateur",
                 'cheminCorpsVue' => 'utilisateur/formulaireMiseAJour.php',
                 'utilisateur' => $utilisateur]);
     }

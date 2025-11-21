@@ -1,19 +1,25 @@
 <?php
-/** @var \App\Vote\Modele\DataObject\Question $question */
-/** @var \App\Vote\Modele\DataObject\Section $sections */
 
+use App\Vote\Modele\DataObject\Question;
+use App\Vote\Modele\DataObject\Section;
 use App\Vote\Modele\Repository\QuestionRepository;
 use \App\Vote\Modele\Repository\VoteAustralienRepository;
 use \App\Vote\Lib\ConnexionUtilisateur;
 
+/** @var Question $question */
+/** @var Section[] $sections */
+/** @var boolean $estParticipant */
+/** @var boolean $estVoteAustralien */
+/** @var boolean $aVoteAustralien */
+
 $titreHTML = htmlspecialchars($question->getTitre());
 $commentaireQuestionHTML = htmlspecialchars($question->getCommentaire());
-$idQuestion = $question->getId();
-$clePrimaireURL = rawurlencode($idQuestion);
+$idQuestion = $question->getIdQuestion();
+$idQuestionURL = rawurlencode($idQuestion);
 ?>
 
 <div class="box">
-    <p class="title is-5"><?php echo $titreHTML; ?> ?</p><br>
+    <p class="title is-5"><?= $titreHTML ?> ?</p><br>
     <?php
     foreach ($sections as $index => $section) {
         $titreHTML =  htmlspecialchars($section->getTitreSection());
@@ -52,28 +58,28 @@ $clePrimaireURL = rawurlencode($idQuestion);
 
 <?php
 echo "<div class='buttons'><a class='button is-primary mt-4' 
-href='controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion=$clePrimaireURL'>
+href='controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion=$idQuestionURL'>
 Voir la liste des propositions</a>";
 // Bouton pour créer une nouvelle proposition
-if(ConnexionUtilisateur::estParticipant($idQuestion)) {
+if($estParticipant) {
     echo "<a class='button is-primary mt-4' 
-    href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireCreation&idQuestion=$clePrimaireURL'>
+    href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireCreation&idQuestion=$idQuestionURL'>
     Créer une Proposition</a>";
 }
-if ((new QuestionRepository())->recupererParClePrimaire([$clePrimaireURL])->getTypeScrutin() == "vote_australien") {
+if ($estVoteAustralien) {
     if(ConnexionUtilisateur::estConnecte()
-        && !(new VoteAustralienRepository())->aVotePourQuestion($idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte())
-        && ConnexionUtilisateur::estParticipant($idQuestion)) {
+        && !$aVoteAustralien
+        && $estParticipant) {
         echo "<a class='button is-primary mt-4' 
-        href='controleurFrontal.php?controleur=voteAustralien&action=afficherFormulaireCreation&idQuestion=$clePrimaireURL'>
+        href='controleurFrontal.php?controleur=voteAustralien&action=afficherFormulaireCreation&idQuestion=$idQuestionURL'>
         Voter</a>";
     }
     echo "<a class='button is-primary mt-4' 
-    href='controleurFrontal.php?controleur=voteAustralien&action=afficherResultat&idQuestion=$clePrimaireURL'>
+    href='controleurFrontal.php?controleur=voteAustralien&action=afficherResultat&idQuestion=$idQuestionURL'>
     Voir le résultat</a></div>";
 } else {
     echo "<a class='button is-primary mt-4' 
-    href='controleurFrontal.php?controleur=voteMajoritaire&action=afficherResultat&idQuestion=$clePrimaireURL'>
+    href='controleurFrontal.php?controleur=voteMajoritaire&action=afficherResultat&idQuestion=$idQuestionURL'>
     Voir le résultat</a></div>";
 }
 ?>

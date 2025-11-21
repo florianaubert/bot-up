@@ -8,13 +8,13 @@ use App\Vote\Modele\DataObject\Reponse;
 class ReponseRepository extends AbstractRepository
 {
 
-    public function recupererParIdProposition(mixed $id)
+    public function recupererParIdProposition(mixed $idProposition)
     {
         $nomDeTable = self::getNomTable();
         $sql = "SELECT * FROM $nomDeTable WHERE idProposition = :idPropositionTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = [
-            'idPropositionTag' => $id,
+            'idPropositionTag' => $idProposition,
         ];
         $pdoStatement->execute($values);
         $reponses = [];

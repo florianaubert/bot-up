@@ -1,5 +1,8 @@
 <?php
 use App\Vote\Configuration\ConfigurationSite;
+use App\Vote\Modele\DataObject\Section;
+
+/** @var Section[] $listeSections*/
 ?>
 <form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
     <input type='hidden' name ='controleur' value="proposition">
@@ -11,10 +14,10 @@ use App\Vote\Configuration\ConfigurationSite;
         <?php /**var array $listeSections */ ?>
         <?php foreach ($listeSections as $section): ?>
         <div class="field">
-            <label class="label" for="reponse_<?= $section->getId()?>"> <?php echo htmlspecialchars($section->getTitreSection()); ?> </label>
+            <label class="label" for="reponse_<?= $section->getIdSection()?>"> <?php echo htmlspecialchars($section->getTitreSection()); ?> </label>
             <div class="control">
-                <textarea class="textarea" id="reponse_<?= $section->getId()?>" name="reponse[]" placeholder="<?= $section->getCommentaireSection() ?>" rows="3" required></textarea>
-                <input type="hidden" name="idSection[]" value="<?= $section->getId() ?>">
+                <textarea class="textarea" id="reponse_<?= $section->getIdSection()?>" name="reponse[]" placeholder="<?= $section->getCommentaireSection() ?>" rows="3" required></textarea>
+                <input type="hidden" name="idSection[]" value="<?= $section->getIdSection() ?>">
             </div>
         </div>
         <?php endforeach; ?>

@@ -4,27 +4,27 @@ namespace App\Vote\Modele\DataObject;
 
 class Proposition extends AbstractDataObject {
 
-    private ?int $id;
+    private ?int $idProposition;
 
     private int $idQuestion;
 
     private string $loginAuteur;
 
-    public function __construct(?int $id, int $idQuestion, string $loginAuteur)
+    public function __construct(?int $idProposition, int $idQuestion, string $loginAuteur)
     {
-        $this->id = $id;
+        $this->idProposition = $idProposition;
         $this->idQuestion = $idQuestion;
         $this->loginAuteur = $loginAuteur;
     }
 
-    public function getId(): ?int
+    public function getIdProposition(): ?int
     {
-        return $this->id;
+        return $this->idProposition;
     }
 
-    public function setId(?int $id): void
+    public function setIdProposition(?int $idProposition): void
     {
-        $this->id = $id;
+        $this->idProposition = $idProposition;
     }
 
     public function getIdQuestion(): int

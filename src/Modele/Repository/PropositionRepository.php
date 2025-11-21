@@ -31,7 +31,7 @@ class PropositionRepository extends AbstractRepository {
     {
         /** @var Proposition $objet */
         return [
-            "idPropositionTag" => $objet->getId(),
+            "idPropositionTag" => $objet->getIdProposition(),
             "idQuestionTag" => $objet->getIdQuestion(),
             "loginAuteurTag" => $objet->getLoginAuteur()
         ];
