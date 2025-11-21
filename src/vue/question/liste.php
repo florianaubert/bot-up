@@ -21,7 +21,7 @@ use App\Vote\Lib\ConnexionUtilisateur;
     echo "<div class='buttons'>";
     echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}'>Voir Détails</a>";
     if((!$estAdmin && $estOrga[$i]) ||
-        ($estAdmin && $aLoginInconnu)) {
+        ($estAdmin && !$aLoginInconnu)) {
         echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=question&action=supprimer&idQuestion={$idQuestionURL}'>Supprimer</a>";
         echo "<a class='button is-warning is-light' href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&idQuestion={$idQuestionURL}'>Modifier</a>";
         echo "<a class='button is-warning is-light' href='controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireInscriptionParticipant&idQuestion={$idQuestionURL}'>Inscrire Participant</a>";
