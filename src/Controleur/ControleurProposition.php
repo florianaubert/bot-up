@@ -11,6 +11,7 @@ use App\Vote\Modele\Repository\ReponseRepository;
 use App\Vote\Modele\Repository\SectionRepository;
 use App\Vote\Modele\Repository\UtilisateurRepository;
 use App\Vote\Modele\DataObject\AbstractDataObject;
+use App\Vote\Modele\Repository\VoteMajoritaireRepository;
 
 class ControleurProposition extends ControleurGenerique {
 
@@ -21,12 +22,27 @@ class ControleurProposition extends ControleurGenerique {
         self::questionExiste($question);
         $propositions = (new PropositionRepository())->recupererParIdQuestion($idQuestion);
         $titreQuestion = $question->getTitre();
+        $utilisateurConnecte = (new UtilisateurRepository())->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]);
+        $estTypeJugementMajoritaire = (new QuestionRepository())->recupererParClePrimaire([$idQuestion])->getTypeScrutin() == 'jugement_majoritaire';
+        $estParticipant = ConnexionUtilisateur::estParticipant($idQuestion);
+        $peutVoterParProposition = [];
+        foreach ($propositions as $proposition) {
+            $idProposition = $proposition->getIdProposition();
+            $peutVoterParProposition[$idProposition] =
+                ConnexionUtilisateur::estConnecte()
+                && $estParticipant
+                && !(new VoteMajoritaireRepository())->aVote($idProposition, ConnexionUtilisateur::getLoginUtilisateurConnecte())
+                && $estTypeJugementMajoritaire;
+        }
+
         self::afficherVue('vueGenerale.php', [
             'titre' => "Liste par question",
             'sousTitre' => "Liste des propositions pour la question : $titreQuestion ?",
             'propositions' => $propositions,
-            'cheminCorpsVue' => 'proposition/listeParQuestion.php',
             'idQuestion' => $idQuestion,
+            'utilisateurConnecte' => $utilisateurConnecte,
+            'peutVoterParProposition' => $peutVoterParProposition,
+            'cheminCorpsVue' => 'proposition/listeParQuestion.php',
         ]);
 
     }
@@ -166,11 +182,11 @@ class ControleurProposition extends ControleurGenerique {
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("question", "afficherListe");
         }
-        $listeReponses = (new ReponseRepository())->recupererParIdProposition($proposition->getIdQuestion());
+        $reponses = (new ReponseRepository())->recupererParIdProposition($proposition->getIdQuestion());
         self::afficherVue('vueGenerale.php', [
             'titre' => 'Formulaire de modification d\'une proposition',
             'proposition' => $proposition,
-            'listeReponses' => $listeReponses,
+            'listeReponses' => $reponses,
             'cheminCorpsVue' => 'proposition/formulaireMiseAJour.php'
         ]);
     }

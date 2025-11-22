@@ -4,7 +4,7 @@ use App\Vote\Modele\DataObject\Proposition;
 use App\Vote\Modele\DataObject\Reponse;
 
 /** @var Proposition $proposition */
-/** @var Reponse[] $listeReponses */
+/** @var Reponse[] $reponses */
 ?>
 <form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
     <input type="hidden" name="controleur" value="proposition">
@@ -15,7 +15,7 @@ use App\Vote\Modele\DataObject\Reponse;
     <fieldset class="box">
         <legend class="title is-4">Modification de la proposition <?= htmlspecialchars($proposition->getIdProposition()); ?></legend>
         <?php
-        foreach ($listeReponses as $reponse): ?>
+        foreach ($reponses as $reponse): ?>
         <div class="field">
             <label class="label" for="reponse_<?php echo $reponse->getIdSection(); ?>">
                 Section ID: <?php echo htmlspecialchars($reponse->getIdSection()); ?>

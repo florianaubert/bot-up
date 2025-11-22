@@ -1,7 +1,9 @@
 <?php
 /** @var Question $question */
 /** @var Section[] $sections */
+/** @var Mention[] $mentions */
 
+use App\Vote\Modele\DataObject\Mention;
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\DataObject\Section;
 use App\Vote\Configuration\ConfigurationSite;
@@ -85,7 +87,7 @@ use App\Vote\Modele\Repository\MentionRepository;
             <div class="field">
                 <label class="label">Mentions utilisées</label>
                 <div>
-                    <?php foreach ((new MentionRepository())->recupererMentionParQuestionEnOrdre($question->getIdQuestion()) as $mention): ?>
+                    <?php foreach ($mentions as $mention): ?>
                         <input class="input mb-2" type="text" value="<?= htmlspecialchars($mention) ?>" readonly>
                     <?php endforeach; ?>
                 </div>

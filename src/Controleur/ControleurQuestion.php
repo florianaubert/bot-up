@@ -184,10 +184,12 @@ class ControleurQuestion extends ControleurGenerique {
         self::verifierLogin();
         $question =  (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
         $sections = (new SectionRepository())->recupererParQuestion($idQuestion);
+        $mentions = (new MentionRepository())->recupererMentionParQuestionEnOrdre($idQuestion);
         self::afficherVue('vueGenerale.php',[
             'titre' => 'Formulaire de modification',
             'question' => $question,
             'sections' => $sections,
+            'mentions' => $mentions,
             'cheminCorpsVue' => 'question/formulaireMiseAJour.php'
         ]);
     }
