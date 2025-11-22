@@ -44,7 +44,7 @@ class SectionRepository extends AbstractRepository
     {
         /** @var Section $objet */
         return [
-            "idSectionTag" => $objet->getId(),
+            "idSectionTag" => $objet->getIdSection(),
             "idQuestionTag" => $objet->getIdQuestion(),
             "titreSectionTag" => $objet->getTitreSection(),
             "commentaireSectionTag" => $objet->getCommentaireSection(),

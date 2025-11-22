@@ -96,7 +96,7 @@ class VerificationEmail
             $mail->Subject = "Vous participez à une nouvelle question";
 
             $URLAbsolue = ConfigurationSite::getURLAbsolue();
-            $lienQuestion = $URLAbsolue . "?action=afficherDetail&id=" . rawurlencode($question->getId());
+            $lienQuestion = $URLAbsolue . "?action=afficherDetail&id=" . rawurlencode($question->getIdQuestion());
             $corpsEmailHTML = "<h1>Bonjour {$utilisateur->getPrenom()},</h1>";
             $corpsEmailHTML .= "<p>Vous avez été ajouté comme participant pour la question suivante :</p>";
             $corpsEmailHTML .= "<blockquote>{$question->getTitre()}</blockquote>";

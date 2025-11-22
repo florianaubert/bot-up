@@ -1,19 +1,20 @@
 <?php
-/** @var string $titre */
+/** @var string $sousTitre */
 /** @var string $idQuestion */
+/** @var Proposition[] $propositions */
+/** @var Utilisateur $utilisateurConnecte */
+/** @var boolean[] $peutVoterParProposition */
+
 
 use App\Vote\Lib\ConnexionUtilisateur;
 use App\Vote\Modele\DataObject\Proposition;
-use App\Vote\Modele\Repository\UtilisateurRepository;
-use \App\Vote\Modele\Repository\VoteMajoritaireRepository;
-use \App\Vote\Modele\Repository\QuestionRepository;
+use App\Vote\Modele\DataObject\Utilisateur;
 
-echo "<h1 class='title'>{$titre}</h1>";
+echo "<h1 class='title'>{$sousTitre}</h1>";
 $compteur = 1;
 
-/** @var Proposition[] $propositions */
 foreach ($propositions as $proposition) {
-    $idProposition = $proposition->getId();
+    $idProposition = $proposition->getIdProposition();
     $idPropositionURL = rawurlencode($idProposition);
 
     echo "<div class='box'>";
@@ -21,17 +22,14 @@ foreach ($propositions as $proposition) {
     echo "<div class='buttons'>";
     echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherDetail&idProposition={$idPropositionURL}'>Voir Détails</a>";
     if((!ConnexionUtilisateur::estAdministrateur() && (ConnexionUtilisateur::estAuteur($idProposition) || ConnexionUtilisateur::estCoAuteur($idProposition))) ||
-        (ConnexionUtilisateur::estAdministrateur() && (new UtilisateurRepository())->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) != null)) {
+        (ConnexionUtilisateur::estAdministrateur() && $utilisateurConnecte != null)) {
         echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=proposition&action=supprimer&idProposition={$idPropositionURL}'>Supprimer</a>";
         echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireMiseAJour&idProposition={$idPropositionURL}'>Modifier</a>";
         echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireInscriptionCoAuteur&idProposition={$idPropositionURL}'>Inscrire Co-Auteur</a>";
     }
-    if(ConnexionUtilisateur::estConnecte() /*&& !ConnexionUtilisateur::estAuteur($idProposition)
-        && !ConnexionUtilisateur::estCoAuteur($idProposition)*/
-        && ConnexionUtilisateur::estParticipant($idQuestion)
-        && !(new VoteMajoritaireRepository())->aVote($idProposition, ConnexionUtilisateur::getLoginUtilisateurConnecte())
-        && (new QuestionRepository())->recupererParClePrimaire([$idQuestion])->getTypeScrutin() == 'jugement_majoritaire') {
-        echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=voteMajoritaire&action=afficherFormulaireCreation&id={$idPropositionURL}'>Voter</a>";
+    if(ConnexionUtilisateur::estConnecte()
+        && $peutVoterParProposition[$idProposition]) {
+        echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=voteMajoritaire&action=afficherFormulaireCreation&idProposition={$idPropositionURL}'>Voter</a>";
     }
     echo "</div>";
     echo "</div>";

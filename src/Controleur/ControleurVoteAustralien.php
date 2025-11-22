@@ -102,7 +102,7 @@ class ControleurVoteAustralien extends ControleurGenerique {
         }
         $votes = (new VoteAustralienRepository())->recupererParQuestion($_REQUEST['idQuestion']);
         $gagnant = (new VoteAustralienRepository())->voteAustralien($votes);
-        self::afficherVue('vueGenerale.php', ['titre' => 'Formulaire de vote', 'cheminCorpsVue' => 'voteAustralien/resultat.php',
+        self::afficherVue('vueGenerale.php', ['titre' => 'Résultats', 'cheminCorpsVue' => 'voteAustralien/resultat.php',
             "gagnant" => $gagnant]);
     }
 

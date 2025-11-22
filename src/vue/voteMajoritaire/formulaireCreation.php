@@ -1,7 +1,9 @@
 <?php
 use App\Vote\Configuration\ConfigurationSite;
+use App\Vote\Modele\DataObject\Mention;
+
 /**@var int $idProposition*/
-/**@var array $mentions*/
+/**@var Mention[] $mentions*/
 /**@var int $idQuestion*/
 ?>
 <form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
