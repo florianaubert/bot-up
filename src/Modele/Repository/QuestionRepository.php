@@ -26,16 +26,6 @@ class QuestionRepository extends AbstractRepository
         );
     }
 
-
-    /*public static function mettreAJour(Question $question) : void {
-        $sql = "UPDATE question SET commentaire = :com WHERE loginBaseDeDonnees = :id;";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array(
-            'com' =>
-        );
-        $pdoStatement->execute($values);
-    }*/
-
     protected function getNomTable(): string
     {
         return 'question';
@@ -66,7 +56,7 @@ class QuestionRepository extends AbstractRepository
     {
         /** @var Question $objet */
         return [
-            "idQuestionTag" => $objet->getId(),
+            "idQuestionTag" => $objet->getIdQuestion(),
             "titreTag" => $objet->getTitre(),
             "commentaireTag" => $objet->getCommentaire(),
             "datePropositionDebutTag" => $objet->getDatePropositionDebut()->format('Y-m-d'),

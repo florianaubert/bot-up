@@ -3,6 +3,7 @@
 namespace App\Vote\Modele\Repository;
 
 use App\Vote\Modele\DataObject\AbstractDataObject;
+use App\Vote\Modele\DataObject\Proposition;
 use App\Vote\Modele\DataObject\VoteAustralien;
 
 class VoteAustralienRepository extends VoteRepository {
@@ -94,9 +95,10 @@ class VoteAustralienRepository extends VoteRepository {
 
     public function aVotePourQuestion(int $idQuestion, string $loginVotant) : bool {
         $aVote = false;
+        /** @var Proposition[] $propositions */
         $propositions = (new PropositionRepository())->recupererParIdQuestion($idQuestion);
         foreach($propositions as $proposition) {
-            if($this->aVote($proposition->getId(), $loginVotant)) {
+            if($this->aVote($proposition->getIdProposition(), $loginVotant)) {
                 $aVote = true;
             }
         }

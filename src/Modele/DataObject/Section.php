@@ -4,7 +4,7 @@ namespace App\Vote\Modele\DataObject;
 
 class Section extends AbstractDataObject
 {
-    private ?int $id;
+    private ?int $idSection;
 
     private int $idQuestion;
 
@@ -12,9 +12,9 @@ class Section extends AbstractDataObject
 
     private string $commentaireSection;
 
-    public function __construct(?int $id, int $idQuestion, string $titreSection, string $commentaireSection)
+    public function __construct(?int $idSection, int $idQuestion, string $titreSection, string $commentaireSection)
     {
-        $this->id = $id;
+        $this->idSection = $idSection;
         $this->idQuestion = $idQuestion;
         $this->titreSection = $titreSection;
         $this->commentaireSection = $commentaireSection;
@@ -40,14 +40,14 @@ class Section extends AbstractDataObject
         $this->idQuestion = $idQuestion;
     }
 
-    public function getId(): ?int
+    public function getIdSection(): ?int
     {
-        return $this->id;
+        return $this->idSection;
     }
 
-    public function setId(?int $id): void
+    public function setIdSection(?int $idSection): void
     {
-        $this->id = $id;
+        $this->idSection = $idSection;
     }
 
     public function getCommentaireSection(): string

@@ -1,7 +1,9 @@
 <?php
 /** @var Question $question */
 /** @var Section[] $sections */
+/** @var Mention[] $mentions */
 
+use App\Vote\Modele\DataObject\Mention;
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\DataObject\Section;
 use App\Vote\Configuration\ConfigurationSite;
@@ -11,7 +13,7 @@ use App\Vote\Modele\Repository\MentionRepository;
 <form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
     <input type="hidden" name="controleur" value="question">
     <input type="hidden" name="action" value="mettreAJour">
-    <input type="hidden" name="id" value="<?= htmlspecialchars($question->getId()) ?>">
+    <input type="hidden" name="id" value="<?= htmlspecialchars($question->getIdQuestion()) ?>">
 
 
     <fieldset class="box">
@@ -28,7 +30,7 @@ use App\Vote\Modele\Repository\MentionRepository;
         <div class="field">
             <?php
             foreach ($sections as $index => $section) {
-                echo '<input type="hidden" name="sectionId[]" value="' . htmlspecialchars($section->getId()) . '">';
+                echo '<input type="hidden" name="sectionId[]" value="' . htmlspecialchars($section->getIdSection()) . '">';
                 $titreHTML =  htmlspecialchars($section->getTitreSection());
                 echo '<p class="subtitle is-6">Section '.($index+1).'</p>';
                 echo "<input class='input' type='text' value=".htmlspecialchars($titreHTML)." name='titreSection[]'
@@ -85,7 +87,7 @@ use App\Vote\Modele\Repository\MentionRepository;
             <div class="field">
                 <label class="label">Mentions utilisées</label>
                 <div>
-                    <?php foreach ((new MentionRepository())->recupererMentionParQuestionEnOrdre($question->getId()) as $mention): ?>
+                    <?php foreach ($mentions as $mention): ?>
                         <input class="input mb-2" type="text" value="<?= htmlspecialchars($mention) ?>" readonly>
                     <?php endforeach; ?>
                 </div>
