@@ -39,8 +39,24 @@ class ControleurVoteMajoritaire extends ControleurGenerique {
             self::rediriger("question", "afficherListe");
         }
         $mentions = (new MentionRepository())->recupererMentionParQuestionEnOrdre($idQuestion);
-        self::afficherVue('vueGenerale.php', ['titre' => 'Formulaire de vote', 'cheminCorpsVue' => 'voteMajoritaire/formulaireCreation.php',
-            "idProposition" => $idProposition, "mentions" => $mentions, "idQuestion" => $idQuestion]);
+
+        $idQuestionURL = rawurlencode($idQuestion);
+        $idQuestionHTML = htmlspecialchars($idQuestion);
+        $breadcrumbs = [
+            ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => "Détail Question $idQuestionHTML", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Liste Proposition", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion={$idQuestionURL}"],
+            ['title' => "Formulaire Vote Question $idQuestionHTML", 'url' => "null"],
+        ];
+
+        self::afficherVue('vueGenerale.php',
+            ['titre' => 'Formulaire de vote',
+            'cheminCorpsVue' => 'voteMajoritaire/formulaireCreation.php',
+            "idProposition" => $idProposition,
+            "mentions" => $mentions,
+            "idQuestion" => $idQuestion,
+            'breadcrumbs' => $breadcrumbs,
+        ]);
     }
 
     public static function creerDepuisFormulaire() : void {
@@ -110,8 +126,22 @@ class ControleurVoteMajoritaire extends ControleurGenerique {
         $mentions = (new MentionRepository())->recupererMentionParQuestionEnOrdre($idQuestion);
         $votes = (new VoteMajoritaireRepository())->recupererParQuestion($idQuestion);
         $classement = (new VoteMajoritaireRepository())->classement($votes, $idQuestion);
-        self::afficherVue('vueGenerale.php', ['titre' => 'Résultats', 'cheminCorpsVue' => 'voteMajoritaire/resultat.php',
-            "afficherClassement" => $afficherClassement, "classement" => $classement, "mentions" => $mentions]);
+
+        $idQuestionURL = rawurlencode($idQuestion);
+        $idQuestionHTML = htmlspecialchars($idQuestion);
+        $breadcrumbs = [
+            ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => "Détail Question $idQuestionHTML", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Résultat Question $idQuestionHTML", 'url' => "null"],
+        ];
+
+        self::afficherVue('vueGenerale.php',
+            ['titre' => 'Résultats', 'cheminCorpsVue' => 'voteMajoritaire/resultat.php',
+            "afficherClassement" => $afficherClassement,
+            "classement" => $classement,
+            "mentions" => $mentions,
+            'breadcrumbs' => $breadcrumbs,
+        ]);
     }
 
 }

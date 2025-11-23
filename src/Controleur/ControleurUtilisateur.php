@@ -320,10 +320,23 @@ class ControleurUtilisateur extends ControleurGenerique
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("question", "afficherListe");
         }
+
+        $idQuestion = $proposition->getIdQuestion();
+        $idQuestionURL = rawurlencode($idQuestion);
+        $idQuestionHTML = htmlspecialchars($idQuestion);
+        $breadcrumbs = [
+            ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => "Détail Question $idQuestionHTML", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Liste Proposition", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion={$idQuestionURL}"],
+            ['title' => "Formulaire Inscription CoAuteur", 'url' => "null"],
+        ];
+
         ControleurGenerique::afficherVue('vueGenerale.php',
             ["titre" => "Formulaire d'inscription d'un Co-Auteur",
                 'cheminCorpsVue' => 'utilisateur/formulaireInscriptionCoAuteur.php',
-                'idProposition' => $idProposition]);
+                'idProposition' => $idProposition,
+                'breadcrumbs' => $breadcrumbs,
+            ]);
     }
 
     public static function inscrireCoAuteur() : void {
@@ -395,9 +408,15 @@ class ControleurUtilisateur extends ControleurGenerique
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("question", "afficherListe");
         }
+        $idQuestionHTML = htmlspecialchars($idQuestion);
+        $breadcrumbs = [
+            ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => "Formulaire Inscription Question $idQuestionHTML", 'url' => "null"]
+        ];
         ControleurGenerique::afficherVue('vueGenerale.php',
             ["titre" => "Formulaire d'inscription d'un Co-Auteur",
                 'cheminCorpsVue' => 'utilisateur/formulaireInscriptionParticipant.php',
+                'breadcrumbs' => $breadcrumbs,
                 'idQuestion' => $idQuestion]);
     }
 

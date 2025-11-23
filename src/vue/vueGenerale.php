@@ -10,10 +10,12 @@ if(!ConnexionUtilisateur::estConnecte()) {
     $lien3 = "controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireConnexion";
     $img3 = "../ressources/img/enter.png";
     $alt3 = "icône connexion";
+    $loginHTML = "";
 }
 else {
     $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
     $loginURL = urlencode($loginUtilisateur);
+    $loginHTML = htmlspecialchars($loginUtilisateur);
     $lien1 = "controleurFrontal.php?controleur=question&action=afficherListeUtilisateur";
     $nom1 = "Gestion des Questions";
     $lien2 = "controleurFrontal.php?controleur=utilisateur&action=afficherDetail&login=$loginURL";
@@ -44,8 +46,26 @@ else {
             <div class="navbar-start">
                 <a class="navbar-item" href="controleurFrontal.php?controleur=question&action=afficherListe">Liste des Questions</a>
                 <a class="navbar-item" href=<?= $lien1 ?>><?= $nom1 ?></a>
+
+                <?php if (isset($breadcrumbs) && is_array($breadcrumbs)): ?>
+                    <nav class="breadcrumb" aria-label="breadcrumbs">
+                        <ul>
+                            <?php foreach ($breadcrumbs as $index => $crumb): ?>
+                                <?php if (!empty($crumb['url']) && $index < count($breadcrumbs) - 1): ?>
+                                    <li><a class="navbar-item" href="<?= htmlspecialchars($crumb['url']) ?>"><?= htmlspecialchars($crumb['title']) ?></a></li>
+                                <?php else: ?>
+                                    <li class="is-active"><a class="navbar-item" href="#" aria-current="page"><?= htmlspecialchars($crumb['title']) ?></a></li>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        </ul>
+                    </nav>
+                <?php endif; ?>
+
             </div>
             <div class="navbar-end">
+                <p class="navbar-item">
+                    <?=$loginHTML?>
+                </p>
                 <a class="navbar-item" href =<?= $lien2 ?>>
                     <img src=<?= $img2 ?> alt=<?= $alt2 ?> width="18"/>
                 </a>
