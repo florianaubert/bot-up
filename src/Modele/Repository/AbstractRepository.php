@@ -29,8 +29,8 @@ abstract class AbstractRepository
         // Gestion de l'auto-increment uniquement pour clé primaire simple
         if ($retour) {
             $id = ConnexionBaseDeDonnees::getPdo()->lastInsertId();
-            if (method_exists($objet, 'setIdQuestion')) {
-                $objet->setIdQuestion($id);
+            if (method_exists($objet, 'setAttributAutoIncrement')) {
+                $objet->setAttributAutoIncrement($id);
             }
         }
         return $retour;

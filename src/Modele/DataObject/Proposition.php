@@ -27,6 +27,10 @@ class Proposition extends AbstractDataObject {
         $this->idProposition = $idProposition;
     }
 
+    public function setAttributAutoIncrement(?int $idProposition): void {
+        $this->setIdProposition($idProposition);
+    }
+
     public function getIdQuestion(): int
     {
         return $this->idQuestion;

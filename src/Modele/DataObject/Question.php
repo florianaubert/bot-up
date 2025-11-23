@@ -48,6 +48,10 @@ class Question extends AbstractDataObject
         $this->idQuestion=$idQuestion;
     }
 
+    public function setAttributAutoIncrement(?int $idQuestion): void {
+        $this->setIdQuestion($idQuestion);
+    }
+
     public function getCommentaire(): string
     {
         return $this->commentaire;

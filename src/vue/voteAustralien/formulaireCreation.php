@@ -23,6 +23,7 @@ use App\Vote\Modele\DataObject\Proposition;
                 <div class="control">
                     <select name="classement[<?= $proposition->getIdProposition() ?>]" id="classement_<?= $proposition->getIdProposition() ?>" required>
                         <option value="">Choisir classement...</option>
+                        <option value="0">Blanc</option>
                         <?php foreach ($classements as $num): ?>
                             <option value="<?= $num ?>"><?= $num ?></option>
                         <?php endforeach; ?>
@@ -39,18 +40,81 @@ use App\Vote\Modele\DataObject\Proposition;
 </form>
 
 <script>
-    document.querySelectorAll('select[id^="classement_"]').forEach(function(select) {
-        select.addEventListener('change', function() {
-            var choisis = Array.from(document.querySelectorAll('select[id^="classement_"]')).map(s => s.value).filter(val => val !== "");
-            document.querySelectorAll('select[id^="classement_"]').forEach(function(s2) {
-                Array.from(s2.options).forEach(function(opt) {
+    const selects = document.querySelectorAll('select[id^="classement_"]');
+    const n = <?= count($propositions) ?>;
+
+    function calculerContraintes() {
+        const valeurs = Array.from(selects).map(s => s.value);
+
+        const blancs = valeurs.filter(v => v === "0").length;
+        const choisis = valeurs
+            .filter(v => v !== "" && v !== "0")
+            .map(v => parseInt(v));
+
+        const max = n - blancs;
+
+        return { blancs, choisis, max };
+    }
+
+    function appliquerContraintes() {
+        const { blancs, choisis, max } = calculerContraintes();
+        const plusGrandChoisi = choisis.length > 0 ? Math.max(...choisis) : null;
+
+        const blancAutorise = !(plusGrandChoisi === max);
+        // 🚨 NOUVEAU : si max est utilisé, aucun "blanc" ne doit être autorisé
+
+        selects.forEach(select => {
+            const valeurActuelle = select.value;
+
+            Array.from(select.options).forEach(opt => {
+                const val = opt.value;
+
+                // Option "Choisir classement..."
+                if (val === "") {
                     opt.disabled = false;
-                    // On ne masque pas la valeur sélectionnée sur ce select
-                    if (choisis.includes(opt.value) && s2.value !== opt.value && opt.value !== "") {
+                    return;
+                }
+
+                // Gestion du BLANC
+                if (val === "0") {
+
+                    // 🚨 NOUVEAU : désactive blanc si max est utilisé
+                    if (!blancAutorise && valeurActuelle !== "0") {
                         opt.disabled = true;
+                        return;
                     }
-                });
+
+                    opt.disabled = false;
+                    return;
+                }
+
+                const rang = parseInt(val);
+
+                // Règle 1 : interdire rangs > max
+                if (rang > max && val !== valeurActuelle) {
+                    opt.disabled = true;
+                    return;
+                }
+
+                // Règle 2 : interdire doublons
+                if (choisis.includes(rang) && val !== valeurActuelle) {
+                    opt.disabled = true;
+                    return;
+                }
+
+                opt.disabled = false;
             });
         });
+    }
+
+    // Mise à jour quand on change une valeur
+    selects.forEach(select => select.addEventListener('change', appliquerContraintes));
+
+    // Mise à jour avant ouverture du menu
+    selects.forEach(select => {
+        select.addEventListener('mousedown', appliquerContraintes);
+        select.addEventListener('focus', appliquerContraintes);
     });
+
+    appliquerContraintes();
 </script>

@@ -50,6 +50,10 @@ class Section extends AbstractDataObject
         $this->idSection = $idSection;
     }
 
+    public function setAttributAutoIncrement(?int $idSection): void {
+        $this->setIdSection($idSection);
+    }
+
     public function getCommentaireSection(): string
     {
         return $this->commentaireSection;
