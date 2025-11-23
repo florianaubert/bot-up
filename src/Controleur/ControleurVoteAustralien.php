@@ -37,11 +37,21 @@ class ControleurVoteAustralien extends ControleurGenerique {
             self::rediriger("question", "afficherListe");
         }
         $propositions = (new PropositionRepository())->recupererParIdQuestion($idQuestion);
+
+        $idQuestionURL = rawurlencode($idQuestion);
+        $idQuestionHTML = htmlspecialchars($idQuestion);
+        $breadcrumbs = [
+            ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => "Détail Question $idQuestionHTML", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Formulaire Vote Question $idQuestionHTML", 'url' => "null"],
+        ];
+
         self::afficherVue('vueGenerale.php', [
             'titre' => "Formulaire de vote",
             'propositions' => $propositions,
             'cheminCorpsVue' => 'voteAustralien/formulaireCreation.php',
             'idQuestion' => $idQuestion,
+            'breadcrumbs' => $breadcrumbs,
         ]);
     }
 
@@ -106,8 +116,21 @@ class ControleurVoteAustralien extends ControleurGenerique {
         }
         $votes = (new VoteAustralienRepository())->recupererParQuestion($_REQUEST['idQuestion']);
         $gagnant = (new VoteAustralienRepository())->voteAustralien($votes);
-        self::afficherVue('vueGenerale.php', ['titre' => 'Résultats', 'cheminCorpsVue' => 'voteAustralien/resultat.php',
-            "gagnant" => $gagnant]);
+
+        $idQuestionURL = rawurlencode($idQuestion);
+        $idQuestionHTML = htmlspecialchars($idQuestion);
+        $breadcrumbs = [
+            ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => "Détail Question $idQuestionHTML", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Résultat Question $idQuestionHTML", 'url' => "null"],
+        ];
+
+        self::afficherVue('vueGenerale.php',
+            ['titre' => 'Résultats',
+            'cheminCorpsVue' => 'voteAustralien/resultat.php',
+            "gagnant" => $gagnant,
+            'breadcrumbs' => $breadcrumbs,
+        ]);
     }
 
 }

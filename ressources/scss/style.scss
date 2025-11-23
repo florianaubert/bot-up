@@ -130,3 +130,42 @@ main {
   background: #E0DFD5 !important;
   color: #313638 !important;
 }
+
+.breadcrumb {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  background: transparent;
+  margin: 0;
+  padding: 0 20px;
+}
+
+.breadcrumb ul {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumb li {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin: 0 20px 0 0;
+  padding: 0;
+  line-height: 1;
+}
+
+.breadcrumb a,
+.breadcrumb li.is-active a {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  color: #222 !important;
+  font-size: 1.1em;
+  padding: 0 8px;
+  text-decoration: none;
+}
+

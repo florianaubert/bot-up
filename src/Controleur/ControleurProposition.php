@@ -35,6 +35,14 @@ class ControleurProposition extends ControleurGenerique {
                 && $estTypeJugementMajoritaire;
         }
 
+        $idQuestionURL = rawurlencode($idQuestion);
+        $idQuestionHTML = htmlspecialchars($idQuestion);
+        $breadcrumbs = [
+            ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => "Détail Question $idQuestionHTML", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Liste Proposition", 'url' => "null"],
+        ];
+
         self::afficherVue('vueGenerale.php', [
             'titre' => "Liste par question",
             'sousTitre' => "Liste des propositions pour la question : $titreQuestion ?",
@@ -42,6 +50,7 @@ class ControleurProposition extends ControleurGenerique {
             'idQuestion' => $idQuestion,
             'utilisateurConnecte' => $utilisateurConnecte,
             'peutVoterParProposition' => $peutVoterParProposition,
+            'breadcrumbs' => $breadcrumbs,
             'cheminCorpsVue' => 'proposition/listeParQuestion.php',
         ]);
 
@@ -63,12 +72,26 @@ class ControleurProposition extends ControleurGenerique {
         for($i = 0; $i < sizeof($listeReponses); $i++) {
             $listeTextesReponses[$i] = $listeReponses[$i]->getTexteReponse();
         }
-        $titreQuestion = (new QuestionRepository())->recupererParClePrimaire([$proposition->getIdQuestion()])->getTitre();
+        $Question = (new QuestionRepository())->recupererParClePrimaire([$proposition->getIdQuestion()]);
+        $idQuestion = $Question->getIdQuestion();
+        $titreQuestion = $Question->getTitre();
+
+        $idQuestionURL = rawurlencode($idQuestion);
+        $idQuestionHTML = htmlspecialchars($idQuestion);
+        $idPropositionHTML = htmlspecialchars($idProposition);
+        $breadcrumbs = [
+            ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => "Détail Question $idQuestionHTML", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Liste Proposition", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion={$idQuestionURL}"],
+            ['title' => "Détail Proposition $idPropositionHTML", 'url' => "null"],
+        ];
+
         self::afficherVue('vueGenerale.php', [
             'titre' => "Détail d'une Proposition",
             'cheminCorpsVue' => 'proposition/detail.php',
             'titreQuestion' => $titreQuestion,
             'idProposition' => $idProposition,
+            'breadcrumbs' => $breadcrumbs,
             'listeTextesReponses' => $listeTextesReponses
         ]);
     }
@@ -88,10 +111,21 @@ class ControleurProposition extends ControleurGenerique {
             self::rediriger("question", "afficherListe");
         }
         $listeSections = (new SectionRepository())->recupererParQuestion($idQuestion);
+
+        $idQuestionURL = rawurlencode($idQuestion);
+        $idQuestionHTML = htmlspecialchars($idQuestion);
+        $breadcrumbs = [
+            ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => "Détail Question $idQuestionHTML", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Liste Proposition", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion={$idQuestionURL}"],
+            ['title' => "Formulaire Création Proposition", 'url' => "null"],
+        ];
+
         self::afficherVue('vueGenerale.php',
             ["cheminCorpsVue" => "proposition/formulaireCreation.php",
                 'titre' => 'Formulaire de création d\'une proposition',
                 "idQuestion" => $idQuestion,
+                'breadcrumbs' => $breadcrumbs,
                 "listeSections" => $listeSections
             ]);
     }
@@ -182,11 +216,24 @@ class ControleurProposition extends ControleurGenerique {
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("question", "afficherListe");
         }
-        $reponses = (new ReponseRepository())->recupererParIdProposition($proposition->getIdQuestion());
+        $idQuestion = $proposition->getIdQuestion();
+        $reponses = (new ReponseRepository())->recupererParIdProposition($idProposition);
+
+        $idQuestionURL = rawurlencode($idQuestion);
+        $idQuestionHTML = htmlspecialchars($idQuestion);
+        $idPropositionHTML = htmlspecialchars($idProposition);
+        $breadcrumbs = [
+            ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => "Détail Question $idQuestionHTML", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Liste Proposition", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion={$idQuestionURL}"],
+            ['title' => "Formulaire Modification Proposition $idPropositionHTML", 'url' => "null"],
+        ];
+
         self::afficherVue('vueGenerale.php', [
             'titre' => 'Formulaire de modification d\'une proposition',
             'proposition' => $proposition,
-            'listeReponses' => $reponses,
+            'reponses' => $reponses,
+            'breadcrumbs' => $breadcrumbs,
             'cheminCorpsVue' => 'proposition/formulaireMiseAJour.php'
         ]);
     }

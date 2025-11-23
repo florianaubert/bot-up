@@ -23,15 +23,15 @@ $idQuestionURL = rawurlencode($idQuestion);
     <?php
     foreach ($sections as $index => $section) {
         $titreHTML =  htmlspecialchars($section->getTitreSection());
-        echo '<p class="subtitle is-6">Section '.($index+1).'</p>';
+        echo '<p class="subtitle is-5 has-text-weight-bold">Section '.($index+1).'</p>';
         echo "<p class='content'> {$titreHTML}</p>";
         $commentaireHTML =  htmlspecialchars($section->getCommentaireSection());
-        echo '<p class="subtitle is-6">Commentaire '.($index+1).'</p>';
+        echo '<p class="subtitle is-5 has-text-weight-bold">Commentaire '.($index+1).'</p>';
         echo "<p class='content'> {$commentaireHTML}</p>";
     }
     ?>
 
-    <p class="subtitle is-6">Dates de la phase de Proposition :</p>
+    <p class="subtitle is-5 has-text-weight-bold">Dates de la phase de Proposition :</p>
     <?php
     setlocale(LC_TIME, 'fr_FR.UTF-8');
     $datePropositionDebutHTML = htmlspecialchars($question->getDatePropositionDebut()->format("d-m-Y"));
@@ -39,7 +39,7 @@ $idQuestionURL = rawurlencode($idQuestion);
     echo "<p class='content'> Début {$datePropositionDebutHTML} / Fin {$datePropositionFinHTML}</p>"
     ?>
 
-    <p class="subtitle is-6">Dates de la phase de Vote :</p>
+    <p class="subtitle is-5 has-text-weight-bold">Dates de la phase de Vote :</p>
     <?php
     $dateVoteDebutHTML = htmlspecialchars($question->getDateVoteDebut()->format("d-m-Y"));
     $dateVoteFinHTML = htmlspecialchars($question->getDateVoteFin()->format('d-m-Y'));
@@ -48,7 +48,7 @@ $idQuestionURL = rawurlencode($idQuestion);
 
     <?php
         if (!empty($question->getCommentaire())){
-            echo '<p class="subtitle is-6">Commentaire :</p>';
+            echo '<p class="subtitle is-5 has-text-weight-bold">Commentaire :</p>';
             echo "<p class='content'> {$commentaireQuestionHTML} </p>";
         }
     ?>
