@@ -74,7 +74,11 @@ class ControleurVoteAustralien extends ControleurGenerique {
             self::rediriger("voteAustralien", "afficherFormulaireCreation");
         }
         $classements = $_REQUEST['classement'];
-        if (count($classements) !== count(array_unique($classements)) || in_array('', $classements, true)) {
+        $classementsSansBlancs = array_filter(
+            $classements,
+            fn($v) => $v !== "0" && $v !== 0
+        );
+        if (count($classementsSansBlancs) !== count(array_unique($classementsSansBlancs)) || in_array('', $classementsSansBlancs, true)) {
             MessageFlash::ajouter("warning", "Deux propositions ont le même classement");
             self::rediriger("voteAustralien", "afficherFormulaireCreation");
         }
