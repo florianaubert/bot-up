@@ -67,8 +67,7 @@ if($estParticipant) {
     Créer une Proposition</a>";
 }
 if ($estVoteAustralien) {
-    if(ConnexionUtilisateur::estConnecte()
-        && !$aVoteAustralien
+    if(!$aVoteAustralien
         && $estParticipant) {
         echo "<a class='button is-primary mt-4' 
         href='controleurFrontal.php?controleur=voteAustralien&action=afficherFormulaireCreation&idQuestion=$idQuestionURL'>
