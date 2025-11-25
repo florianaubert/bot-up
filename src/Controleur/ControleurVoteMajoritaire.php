@@ -117,16 +117,16 @@ class ControleurVoteMajoritaire extends ControleurGenerique {
             self::rediriger("question", "afficherListe");
         }
         $idQuestion = $_REQUEST['idQuestion'];
-        if((new QuestionRepository())->recupererParClePrimaire([$idQuestion]) == null) {
+        $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
+        if ($question === null) {
             MessageFlash::ajouter("warning", "Question inexistante");
             self::rediriger("question", "afficherListe");
         }
-        $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
         $afficherClassement = $question->getAfficherClassement();
         $mentions = (new MentionRepository())->recupererMentionParQuestionEnOrdre($idQuestion);
-        $votes = (new VoteMajoritaireRepository())->recupererParQuestion($idQuestion);
-        $classement = (new VoteMajoritaireRepository())->classement($votes, $idQuestion);
-
+        $voteRepo = new VoteMajoritaireRepository();
+        $votes = $voteRepo->recupererParQuestion($idQuestion);
+        $classementDetaille = $voteRepo->tableauResultatClassement($votes, $idQuestion);
         $idQuestionURL = rawurlencode($idQuestion);
         $idQuestionHTML = htmlspecialchars($idQuestion);
         $breadcrumbs = [
@@ -134,11 +134,11 @@ class ControleurVoteMajoritaire extends ControleurGenerique {
             ['title' => "Détail Question $idQuestionHTML", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
             ['title' => "Résultat Question $idQuestionHTML", 'url' => "null"],
         ];
-
-        self::afficherVue('vueGenerale.php',
-            ['titre' => 'Résultats', 'cheminCorpsVue' => 'voteMajoritaire/resultat.php',
+        self::afficherVue('vueGenerale.php', [
+            'titre' => 'Résultats',
+            'cheminCorpsVue' => 'voteMajoritaire/resultat.php',
             "afficherClassement" => $afficherClassement,
-            "classement" => $classement,
+            "classement" => $classementDetaille, // <-- maintenant n×3
             "mentions" => $mentions,
             'breadcrumbs' => $breadcrumbs,
         ]);
