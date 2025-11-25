@@ -75,6 +75,13 @@ class ControleurProposition extends ControleurGenerique {
         $Question = (new QuestionRepository())->recupererParClePrimaire([$proposition->getIdQuestion()]);
         $idQuestion = $Question->getIdQuestion();
         $titreQuestion = $Question->getTitre();
+        $listeSections = ((new SectionRepository())->recupererParQuestion($idQuestion));
+        $listeTextesSections = [];
+        $listeCommentairesSections = [];
+        for($i = 0; $i < sizeof($listeSections); $i++) {
+            $listeTextesSections[$i] = $listeSections[$i]->getTitreSection();
+            $listeCommentairesSections[$i] = $listeSections[$i]->getCommentaireSection();
+        }
 
         $idQuestionURL = rawurlencode($idQuestion);
         $idQuestionHTML = htmlspecialchars($idQuestion);
@@ -92,7 +99,9 @@ class ControleurProposition extends ControleurGenerique {
             'titreQuestion' => $titreQuestion,
             'idProposition' => $idProposition,
             'breadcrumbs' => $breadcrumbs,
-            'listeTextesReponses' => $listeTextesReponses
+            'listeTextesReponses' => $listeTextesReponses,
+            'listeTextesSections' => $listeTextesSections,
+            'listeCommentairesSections' => $listeCommentairesSections
         ]);
     }
 

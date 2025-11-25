@@ -18,7 +18,9 @@ use App\Vote\Modele\DataObject\Mention;
             <label class="label" for="vote">Votre vote : </label>
             <div class="control">
                 <select name="vote" id="vote">
-                    <?php foreach ($mentions as $mention): ?>
+                    <?php
+                    $mentions = array_reverse($mentions);
+                    foreach ($mentions as $mention): ?>
                         <option value="<?=htmlspecialchars($mention)?>"><?=htmlspecialchars($mention)?></option>
                     <?php endforeach?>
                 </select>
