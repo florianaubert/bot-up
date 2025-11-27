@@ -51,6 +51,7 @@ class ControleurVoteAustralien extends ControleurGenerique {
             'propositions' => $propositions,
             'cheminCorpsVue' => 'voteAustralien/formulaireCreation.php',
             'idQuestion' => $idQuestion,
+            'titreQuestion' => $question->getTitre(),
             'breadcrumbs' => $breadcrumbs,
         ]);
     }
@@ -115,7 +116,8 @@ class ControleurVoteAustralien extends ControleurGenerique {
             self::rediriger("question", "afficherListe");
         }
         $votes = (new VoteAustralienRepository())->recupererParQuestion($_REQUEST['idQuestion']);
-        $gagnant = (new VoteAustralienRepository())->voteAustralien($votes);
+        $idPropositionGagnante = (new VoteAustralienRepository())->voteAustralien($votes);
+        $titrePropositionGagnante = (new PropositionRepository())->recupererParClePrimaire([$idPropositionGagnante])->getTitreProposition();
 
         $idQuestionURL = rawurlencode($idQuestion);
         $idQuestionHTML = htmlspecialchars($idQuestion);
@@ -128,7 +130,7 @@ class ControleurVoteAustralien extends ControleurGenerique {
         self::afficherVue('vueGenerale.php',
             ['titre' => 'Résultats',
             'cheminCorpsVue' => 'voteAustralien/resultat.php',
-            "gagnant" => $gagnant,
+            "titrePropositionGagnante" => $titrePropositionGagnante,
             'breadcrumbs' => $breadcrumbs,
         ]);
     }

@@ -9,7 +9,7 @@ class PropositionRepository extends AbstractRepository {
 
     protected function construireDepuisTableauSQL(array $propositionFormatTableau) : Proposition {
         return new Proposition($propositionFormatTableau['idProposition'], $propositionFormatTableau['idQuestion'],
-            $propositionFormatTableau['loginAuteur']);
+            $propositionFormatTableau['loginAuteur'],$propositionFormatTableau['titreProposition']);
     }
 
     protected function getNomTable(): string
@@ -24,7 +24,7 @@ class PropositionRepository extends AbstractRepository {
 
     protected function getNomsColonnes(): array
     {
-        return ["idProposition", "idQuestion", "loginAuteur"];
+        return ["idProposition", "idQuestion", "loginAuteur", "titreProposition"];
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
@@ -33,7 +33,8 @@ class PropositionRepository extends AbstractRepository {
         return [
             "idPropositionTag" => $objet->getIdProposition(),
             "idQuestionTag" => $objet->getIdQuestion(),
-            "loginAuteurTag" => $objet->getLoginAuteur()
+            "loginAuteurTag" => $objet->getLoginAuteur(),
+            "titrePropositionTag" => $objet->getTitreProposition(),
         ];
     }
 

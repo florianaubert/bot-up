@@ -10,11 +10,14 @@ class Proposition extends AbstractDataObject {
 
     private string $loginAuteur;
 
-    public function __construct(?int $idProposition, int $idQuestion, string $loginAuteur)
+    private string $titreProposition;
+
+    public function __construct(?int $idProposition, int $idQuestion, string $loginAuteur, string $titreProposition)
     {
         $this->idProposition = $idProposition;
         $this->idQuestion = $idQuestion;
         $this->loginAuteur = $loginAuteur;
+        $this->titreProposition = $titreProposition;
     }
 
     public function getIdProposition(): ?int
@@ -51,4 +54,13 @@ class Proposition extends AbstractDataObject {
         $this->loginAuteur = $loginAuteur;
     }
 
+    public function getTitreProposition(): string
+    {
+        return $this->titreProposition;
+    }
+
+    public function setTitreProposition(string $titreProposition): void
+    {
+        $this->titreProposition = $titreProposition;
+    }
 }

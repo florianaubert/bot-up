@@ -1,18 +1,18 @@
 <?php
 
 /** @var string  $titreQuestion */
-/** @var string $idProposition */
+/** @var string $titreProposition */
 /** @var array $listeTextesReponses */
 /** @var array $listeTextesSections */
 /** @var array $listeCommentairesSections */
 // Idéalement chaque Réponse a une méthode getSection() ou getTitreSection() pour afficher l’intitulé.
 
 $titreHTML = htmlspecialchars($titreQuestion);
-$idPropositionHTML = htmlspecialchars($idProposition);
+$titrePropositionHTML = htmlspecialchars($titreProposition);
 ?>
 
 <div class="box">
-    <p class="title is-5">Proposition <?= $idPropositionHTML ?> pour la question : <?php echo "$titreHTML ?"; ?></p>
+    <p class="title is-5">Proposition '<?= $titrePropositionHTML ?>' pour la question : <?php echo "$titreHTML ?"; ?></p>
     <hr>
     <?php
         for($i = 0; $i < sizeof($listeTextesReponses); $i++){

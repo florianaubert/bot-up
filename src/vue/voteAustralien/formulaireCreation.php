@@ -4,6 +4,7 @@ use App\Vote\Modele\DataObject\Proposition;
 
 /**@var Proposition[] $propositions*/
 /**@var int $idQuestion*/
+/**@var string $titreQuestion*/
 ?>
 <form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
     <input type='hidden' name ='controleur' value="voteAustralien">
@@ -11,14 +12,14 @@ use App\Vote\Modele\DataObject\Proposition;
     <input type='hidden' name="idQuestion" value='<?=$idQuestion?>'>
 
     <fieldset class="box">
-        <legend class="title is-4">Votre classement des propositions pour la question <?= $idQuestion ?> :</legend>
+        <legend class="title is-4">Votre classement des propositions pour la question : <?= $titreQuestion ?></legend>
         <?php
         $nbPropositions = count($propositions);
         $classements = range(1, $nbPropositions);
         foreach ($propositions as $proposition): ?>
             <div class="field mb-2">
                 <label class="label" for="classement_<?= $proposition->getIdProposition() ?>">
-                    Proposition <?= htmlspecialchars($proposition->getIdProposition()) ?>
+                    Proposition : <?= htmlspecialchars($proposition->getTitreProposition()) ?>
                 </label>
                 <div class="control">
                     <select name="classement[<?= $proposition->getIdProposition() ?>]" id="classement_<?= $proposition->getIdProposition() ?>" required>

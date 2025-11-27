@@ -53,6 +53,7 @@ class ControleurVoteMajoritaire extends ControleurGenerique {
             ['titre' => 'Formulaire de vote',
             'cheminCorpsVue' => 'voteMajoritaire/formulaireCreation.php',
             "idProposition" => $idProposition,
+            "titreProposition" => (new PropositionRepository())->recupererParClePrimaire([$idProposition])->getTitreProposition(),
             "mentions" => $mentions,
             "idQuestion" => $idQuestion,
             'breadcrumbs' => $breadcrumbs,
@@ -138,7 +139,7 @@ class ControleurVoteMajoritaire extends ControleurGenerique {
             'titre' => 'Résultats',
             'cheminCorpsVue' => 'voteMajoritaire/resultat.php',
             "afficherClassement" => $afficherClassement,
-            "classement" => $classementDetaille, // <-- maintenant n×3
+            "classement" => $classementDetaille,
             "mentions" => $mentions,
             'breadcrumbs' => $breadcrumbs,
         ]);

@@ -334,7 +334,7 @@ class ControleurUtilisateur extends ControleurGenerique
         ControleurGenerique::afficherVue('vueGenerale.php',
             ["titre" => "Formulaire d'inscription d'un Co-Auteur",
                 'cheminCorpsVue' => 'utilisateur/formulaireInscriptionCoAuteur.php',
-                'idProposition' => $idProposition,
+                'proposition' => $proposition,
                 'breadcrumbs' => $breadcrumbs,
             ]);
     }

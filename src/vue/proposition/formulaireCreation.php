@@ -1,5 +1,6 @@
 <?php
 use App\Vote\Configuration\ConfigurationSite;
+use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\DataObject\Section;
 
 /** @var Section[] $listeSections*/
@@ -7,10 +8,16 @@ use App\Vote\Modele\DataObject\Section;
 <form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
     <input type='hidden' name ='controleur' value="proposition">
     <input type='hidden' name='action' value='creerDepuisFormulaire'>
-    <input type='hidden' name='idQuestion' value='<?php /**@var string $idQuestion*/ echo $idQuestion ?>'>
+    <input type='hidden' name='idQuestion' value='<?php /**@var Question $question*/ echo $question->getIdQuestion(); ?>'>
 
     <fieldset class="box">
-        <legend class="title is-4">Création d'une proposition pour la question <?php echo $idQuestion ?> :</legend>
+        <legend class="title is-4">Création d'une proposition pour la question : <?php $titreQuestionHTML=htmlspecialchars($question->getTitre()); echo $titreQuestionHTML ?></legend>
+        <div class="field">
+            <label class="label" for="titreProposition_id"> Titre de la Proposition </label>
+            <div class="control">
+                <textarea class="input" id="titreProposition_id" name="titreProposition" rows="3" required></textarea>
+            </div>
+        </div>
         <?php /**var array $listeSections */ ?>
         <?php foreach ($listeSections as $section): ?>
         <div class="field">
