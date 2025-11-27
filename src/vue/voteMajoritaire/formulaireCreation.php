@@ -3,6 +3,7 @@ use App\Vote\Configuration\ConfigurationSite;
 use App\Vote\Modele\DataObject\Mention;
 
 /**@var int $idProposition*/
+/**@var string $titreProposition*/
 /**@var Mention[] $mentions*/
 /**@var int $idQuestion*/
 ?>
@@ -13,9 +14,9 @@ use App\Vote\Modele\DataObject\Mention;
     <input type='hidden' name='idProposition' value='<?php echo $idProposition; ?>'>
 
     <fieldset class="box">
-        <legend class="title is-4">Vote pour la proposition <?php echo $idProposition ?> :</legend>
+        <legend class="title is-4">Vote pour la proposition : <?= $titreProposition ?></legend>
         <div class="field">
-            <label class="label" for="vote">Votre vote : </label>
+            <label class="label" for="vote">Choisissez une mention : </label>
             <div class="control">
                 <select name="vote" id="vote">
                     <?php

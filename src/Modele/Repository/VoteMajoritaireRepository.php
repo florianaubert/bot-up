@@ -192,7 +192,7 @@ class VoteMajoritaireRepository extends VoteRepository {
                     $rangAffiche = $rang;
                 }
                 $lignes[] = [
-                    'proposition' => $nom1,
+                    'proposition' => (new PropositionRepository())->recupererParClePrimaire([$nom1])->getTitreProposition(),
                     'rang' => $rangAffiche,
                     'mediane' => $mediane1,
                 ];

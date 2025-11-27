@@ -11,14 +11,14 @@ use App\Vote\Modele\DataObject\Proposition;
 use App\Vote\Modele\DataObject\Utilisateur;
 
 echo "<h1 class='title'>{$sousTitre}</h1>";
-$compteur = 1;
 
 foreach ($propositions as $proposition) {
     $idProposition = $proposition->getIdProposition();
     $idPropositionURL = rawurlencode($idProposition);
+    $titrePropositionHTML=htmlspecialchars($proposition->getTitreProposition());
 
     echo "<div class='box'>";
-    echo "<p class='subtitle'>Proposition $compteur</p>";
+    echo "<p class='subtitle'>Proposition : $titrePropositionHTML</p>";
     echo "<div class='buttons'>";
     echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherDetail&idProposition={$idPropositionURL}'>Voir Détails</a>";
     if((!ConnexionUtilisateur::estAdministrateur() && (ConnexionUtilisateur::estAuteur($idProposition) || ConnexionUtilisateur::estCoAuteur($idProposition))) ||
@@ -33,7 +33,6 @@ foreach ($propositions as $proposition) {
     }
     echo "</div>";
     echo "</div>";
-    $compteur++;
 }
 
 $idQuestionURL = rawurlencode($idQuestion);

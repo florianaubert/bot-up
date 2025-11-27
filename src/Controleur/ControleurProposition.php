@@ -97,7 +97,7 @@ class ControleurProposition extends ControleurGenerique {
             'titre' => "Détail d'une Proposition",
             'cheminCorpsVue' => 'proposition/detail.php',
             'titreQuestion' => $titreQuestion,
-            'idProposition' => $idProposition,
+            'titreProposition' => $proposition->getTitreProposition(),
             'breadcrumbs' => $breadcrumbs,
             'listeTextesReponses' => $listeTextesReponses,
             'listeTextesSections' => $listeTextesSections,
@@ -133,7 +133,7 @@ class ControleurProposition extends ControleurGenerique {
         self::afficherVue('vueGenerale.php',
             ["cheminCorpsVue" => "proposition/formulaireCreation.php",
                 'titre' => 'Formulaire de création d\'une proposition',
-                "idQuestion" => $idQuestion,
+                "question" => $question,
                 'breadcrumbs' => $breadcrumbs,
                 "listeSections" => $listeSections
             ]);
@@ -158,7 +158,7 @@ class ControleurProposition extends ControleurGenerique {
             self::rediriger("proposition", "afficherFormulaireCreation");
         }
 
-        $proposition = new Proposition(null, $idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        $proposition = new Proposition(null, $idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte(), $_REQUEST['titreProposition']);
         $retour = (new PropositionRepository())->ajouter($proposition);
         if (!$retour) {
             MessageFlash::ajouter("warning", "Proposition non créée");
@@ -228,6 +228,11 @@ class ControleurProposition extends ControleurGenerique {
         $idQuestion = $proposition->getIdQuestion();
         $reponses = (new ReponseRepository())->recupererParIdProposition($idProposition);
 
+        $sections=[];
+        foreach ($reponses as $reponse) {
+            $sections[]=(new SectionRepository())->recupererParClePrimaire([$reponse->getIdSection()]);
+        }
+
         $idQuestionURL = rawurlencode($idQuestion);
         $idQuestionHTML = htmlspecialchars($idQuestion);
         $idPropositionHTML = htmlspecialchars($idProposition);
@@ -242,6 +247,7 @@ class ControleurProposition extends ControleurGenerique {
             'titre' => 'Formulaire de modification d\'une proposition',
             'proposition' => $proposition,
             'reponses' => $reponses,
+            'sections' => $sections,
             'breadcrumbs' => $breadcrumbs,
             'cheminCorpsVue' => 'proposition/formulaireMiseAJour.php'
         ]);
@@ -268,6 +274,8 @@ class ControleurProposition extends ControleurGenerique {
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("question", "afficherListe");
         }
+        $proposition->setTitreProposition($_REQUEST['titreProposition']);
+        (new PropositionRepository())->mettreAJour($proposition);
         if (isset($_REQUEST['reponse']) && is_array($_REQUEST['reponse'])) {
             $reponseRepo = new ReponseRepository();
             foreach ($_REQUEST['reponse'] as $index => $nouveauTexte) {

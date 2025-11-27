@@ -70,7 +70,7 @@ class ControleurQuestion extends ControleurGenerique {
         self::verfierQuestionExiste($question);
         $estVoteAustralien = (new QuestionRepository())->recupererParClePrimaire([$idQuestion])->getTypeScrutin() == "vote_australien";
         $idQuestionHTML = htmlspecialchars($idQuestion);
-        $aVoteAustralien = ConnexionUtilisateur::estConnecte() && $estVoteAustralien && !(new VoteAustralienRepository())->aVotePourQuestion($idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        $aVoteAustralien = ConnexionUtilisateur::estConnecte() && $estVoteAustralien && (new VoteAustralienRepository())->aVotePourQuestion($idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte());
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
             ['title' => "Détail Question $idQuestionHTML", 'url' => "null"]

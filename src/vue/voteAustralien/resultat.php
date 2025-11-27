@@ -1,7 +1,7 @@
 <?php
-/**@var int $gagnant*/
+/**@var string $titrePropositionGagnante*/
 
 ?>
 <div class="box">
-    <p class="title is-5">La Proposition Gagnante est : <?=$gagnant?></p>
+    <p class="title is-5">La Proposition Gagnante est : <?=$titrePropositionGagnante?></p>
 </div>
