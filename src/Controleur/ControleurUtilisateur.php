@@ -325,9 +325,9 @@ class ControleurUtilisateur extends ControleurGenerique
         $idQuestionURL = rawurlencode($idQuestion);
         $idQuestionHTML = htmlspecialchars($idQuestion);
         $breadcrumbs = [
-            ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
-            ['title' => "Détail Question $idQuestionHTML", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
-            ['title' => "Liste Proposition", 'url' => "http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion={$idQuestionURL}"],
+            ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => "Détail Question $idQuestionHTML", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Liste Propositions", 'url' => "controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion={$idQuestionURL}"],
             ['title' => "Formulaire Inscription CoAuteur", 'url' => "null"],
         ];
 
@@ -410,7 +410,7 @@ class ControleurUtilisateur extends ControleurGenerique
         }
         $idQuestionHTML = htmlspecialchars($idQuestion);
         $breadcrumbs = [
-            ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
             ['title' => "Formulaire Inscription Question $idQuestionHTML", 'url' => "null"]
         ];
         ControleurGenerique::afficherVue('vueGenerale.php',
