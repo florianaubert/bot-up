@@ -72,7 +72,7 @@ class ControleurQuestion extends ControleurGenerique {
         $idQuestionHTML = htmlspecialchars($idQuestion);
         $aVoteAustralien = ConnexionUtilisateur::estConnecte() && $estVoteAustralien && (new VoteAustralienRepository())->aVotePourQuestion($idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte());
         $breadcrumbs = [
-            ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
             ['title' => "Détail Question $idQuestionHTML", 'url' => "null"]
         ];
         self::afficherVue('vueGenerale.php', [
@@ -90,7 +90,7 @@ class ControleurQuestion extends ControleurGenerique {
     public static function afficherFormulaireCreation() : void {
         self::verifierConnexion();
         $breadcrumbs = [
-            ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
             ['title' => "Formulaire Création Question", 'url' => "null"]
         ];
         self::afficherVue('vueGenerale.php',
@@ -214,7 +214,7 @@ class ControleurQuestion extends ControleurGenerique {
 
         $idQuestionHTML = htmlspecialchars($idQuestion);
         $breadcrumbs = [
-            ['title' => 'Accueil', 'url' => 'http://localhost/saeS3/sae3a/web/controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
             ['title' => "Formulaire Modification Question $idQuestionHTML", 'url' => "null"]
         ];
 
