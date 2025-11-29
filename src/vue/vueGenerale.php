@@ -37,6 +37,7 @@ else {
          * @var string $titre
          */
         echo htmlspecialchars($titre); ?></title>
+    <link rel="icon" type="image/png" href="../ressources/img/FFQ1Icone.png"/>
 </head>
 <body>
 
@@ -44,9 +45,13 @@ else {
     <nav class="navbar is-primary">
         <div class="navbar-menu is-active">
             <div class="navbar-start">
+
+                    <img src="../ressources/img/FFQ1Icone.png" alt="Logo de la FFQ1" width="100" height="100"/>
+
                 <a class="navbar-item" href="controleurFrontal.php?controleur=question&action=afficherListe">Liste des Questions</a>
                 <a class="navbar-item" href=<?= $lien1 ?>><?= $nom1 ?></a>
 
+                <div class="navbar-item">
                 <?php if (isset($breadcrumbs) && is_array($breadcrumbs)): ?>
                     <nav class="breadcrumb" aria-label="breadcrumbs">
                         <ul>
@@ -60,6 +65,7 @@ else {
                         </ul>
                     </nav>
                 <?php endif; ?>
+                </div>
 
             </div>
             <div class="navbar-end">
