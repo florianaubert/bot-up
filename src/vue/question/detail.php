@@ -61,24 +61,27 @@ echo "<div class='buttons'><a class='button is-primary mt-4'
 href='controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion=$idQuestionURL'>
 Voir la liste des propositions</a>";
 // Bouton pour créer une nouvelle proposition
-if($estParticipant) {
+if($estParticipant && $question->getDatePropositionDebut() < new DateTime() && $question->getDatePropositionFin() > new DateTime()) {
     echo "<a class='button is-primary mt-4' 
     href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireCreation&idQuestion=$idQuestionURL'>
     Créer une Proposition</a>";
 }
 if ($estVoteAustralien) {
-    if(!$aVoteAustralien
-        && $estParticipant) {
+    if(!$aVoteAustralien && $estParticipant && $question->getDateVoteDebut() < new DateTime() && $question->getDateVoteFin() > new DateTime()) {
         echo "<a class='button is-primary mt-4' 
         href='controleurFrontal.php?controleur=voteAustralien&action=afficherFormulaireCreation&idQuestion=$idQuestionURL'>
         Voter</a>";
     }
-    echo "<a class='button is-primary mt-4' 
-    href='controleurFrontal.php?controleur=voteAustralien&action=afficherResultat&idQuestion=$idQuestionURL'>
-    Voir le résultat</a></div>";
+    if ($question->getDateVoteFin() < new DateTime()) {
+        echo "<a class='button is-primary mt-4' 
+        href='controleurFrontal.php?controleur=voteAustralien&action=afficherResultat&idQuestion=$idQuestionURL'>
+        Voir le résultat</a></div>";
+    }
 } else {
-    echo "<a class='button is-primary mt-4' 
-    href='controleurFrontal.php?controleur=voteMajoritaire&action=afficherResultat&idQuestion=$idQuestionURL'>
-    Voir le résultat</a></div>";
+    if ($question->getDateVoteFin() < new DateTime()) {
+        echo "<a class='button is-primary mt-4' 
+        href='controleurFrontal.php?controleur=voteMajoritaire&action=afficherResultat&idQuestion=$idQuestionURL'>
+        Voir le résultat</a></div>";
+    }
 }
 ?>
