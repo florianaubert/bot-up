@@ -46,7 +46,7 @@ else {
         <div class="navbar-menu is-active">
             <div class="navbar-start">
 
-                    <img src="../ressources/img/FFQ1Icone.png" alt="Logo de la FFQ1" width="100" height="100"/>
+                <img src="../ressources/img/FFQ1Icone.png" alt="Logo de la FFQ1" width="65"/>
 
                 <a class="navbar-item" href="controleurFrontal.php?controleur=question&action=afficherListe">Liste des Questions</a>
                 <a class="navbar-item" href=<?= $lien1 ?>><?= $nom1 ?></a>

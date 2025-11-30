@@ -21717,4 +21717,31 @@ main {
   text-decoration: none;
 }
 
+.input-date-custom {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #888;
+  border-radius: 4px;
+  background-color: #d4d5c8; /* adapte à tes autres inputs */
+  color: #111;
+  font-size: 1rem;
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: textfield;
+}
+
+/* Icône calendrier plus discrète */
+.input-date-custom::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: invert(20%);
+}
+
+/* Focus cohérent avec ton thème */
+.input-date-custom:focus {
+  border-color: #e58b26;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(229, 139, 38, 0.25);
+}
+
 /*# sourceMappingURL=style.css.map */

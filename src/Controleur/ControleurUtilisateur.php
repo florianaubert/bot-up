@@ -76,11 +76,22 @@ class ControleurUtilisateur extends ControleurGenerique
         if(!(isset($_REQUEST['login'])
             && isset($_REQUEST['nom'])
             && isset($_REQUEST['prenom'])
+            && isset($_REQUEST['dateNaissance'])
             && isset($_REQUEST['mdp'])
             && isset($_REQUEST['mdp2'])
             && isset($_REQUEST['email'])
         )) {
             MessageFlash::ajouter("warning", "Données manquantes.");
+            self::rediriger("utilisateur", "afficherFormulaireCreation");
+        }
+        $dateActuelle = new DateTime('today');
+        $dateSaisie = new DateTime($_REQUEST['dateNaissance']);
+        if ($dateSaisie > $dateActuelle){
+            MessageFlash::ajouter("warning", "La date de naissance ne peut pas être postérieur à la date actuelle.");
+            self::rediriger("utilisateur", "afficherFormulaireCreation");
+        }
+        if ($dateSaisie < $dateActuelle->modify('-100 years')){
+            MessageFlash::ajouter("warning", "La date de naissance ne peut pas être aussi ancienne.");
             self::rediriger("utilisateur", "afficherFormulaireCreation");
         }
         $login = $_REQUEST['login'];

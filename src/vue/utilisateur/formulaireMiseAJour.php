@@ -37,6 +37,13 @@ use App\Vote\Modele\DataObject\Utilisateur;
         </div>
 
         <div class="field">
+            <label class="label" for="dateNaissance_id">Date de Naissance</label>
+            <div class="control">
+                <input type="date" name="dateNaissance" id="dateNaissance_id" class="input" value="<?= $utilisateur->getDateNaissance()->format('Y-m-d')?>" readonly>
+            </div>
+        </div>
+
+        <div class="field">
             <label class="label" for="email_id">Email</label>
             <div class="control">
                 <input class="input" type="email" value="<?= htmlspecialchars($utilisateur->getEmail()) ?>"

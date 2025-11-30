@@ -2,6 +2,8 @@
 
 namespace App\Vote\Modele\DataObject;
 
+use DateTime;
+
 class Utilisateur extends AbstractDataObject
 {
 
@@ -9,6 +11,7 @@ class Utilisateur extends AbstractDataObject
         private string $login,
         private string $nom,
         private string $prenom,
+        private DateTime $dateNaissance,
         private string $mdpHache,
         private String $email,
         private String $emailAValider,
@@ -44,6 +47,16 @@ class Utilisateur extends AbstractDataObject
     public function setPrenom(string $prenom): void
     {
         $this->prenom = $prenom;
+    }
+
+    public function getDateNaissance(): DateTime
+    {
+        return $this->dateNaissance;
+    }
+
+    public function setDateNaissance(DateTime $dateNaissance): void
+    {
+        $this->dateNaissance = $dateNaissance;
     }
 
     public function getMdpHache(): string
