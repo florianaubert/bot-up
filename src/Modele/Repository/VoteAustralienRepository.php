@@ -5,6 +5,7 @@ namespace App\Vote\Modele\Repository;
 use App\Vote\Modele\DataObject\AbstractDataObject;
 use App\Vote\Modele\DataObject\Proposition;
 use App\Vote\Modele\DataObject\VoteAustralien;
+use DateTime;
 
 class VoteAustralienRepository extends VoteRepository {
 
@@ -60,13 +61,14 @@ class VoteAustralienRepository extends VoteRepository {
         $votes = [];
         foreach ($pdoStatement as $votant) {
             $loginVotant = $votant['loginVotant'];
-            $votes[] = $this->recupererParVotant($idQuestion, $loginVotant);
+            $votes[$loginVotant] = $this->recupererParVotant($idQuestion, $loginVotant);
         }
         return $votes;
     }
 
     public function voteAustralien(array $resultatVote): int {
-        $valeursVote = array_values(array_unique(array_merge(...$resultatVote)));
+        $votesSansLogin = array_values($resultatVote);
+        $valeursVote = array_values(array_unique(array_merge(...$votesSansLogin)));
         $nbElecteurs = count($resultatVote);
         while (count($valeursVote) > 1) {
             $votes = array_fill_keys($valeursVote, 0);
@@ -88,6 +90,27 @@ class VoteAustralienRepository extends VoteRepository {
             $elimines = array_keys($votes, $minVotes);
             if (count($elimines) > 1) {
                 $elimines = [$elimines[array_rand($elimines)]];
+                $refParCandidat = [];
+                foreach ($resultatVote as $login => $preferences) {
+                    $premierChoix = $preferences[0] ?? null;
+                    if ($premierChoix && in_array($premierChoix, $elimines, true)) {
+                        $dob = (new UtilisateurRepository())->recupererParClePrimaire([$login])->getDateNaissance();
+                        if (!isset($refParCandidat[$premierChoix]) ||
+                            $dob > $refParCandidat[$premierChoix]['date']) {
+                            $refParCandidat[$premierChoix] = ['login' => $login, 'date'  => $dob];
+                        }
+                    }
+                }
+                $candidatAEliminer = null;
+                $datePlusAncienne  = null;
+                foreach ($refParCandidat as $cand => $info) {
+                    if ($datePlusAncienne === null || $info['date'] < $datePlusAncienne) {
+                        $datePlusAncienne = $info['date'];
+                        $candidatAEliminer = $cand;
+                    }
+                }
+
+                $elimines = [$candidatAEliminer];
             }
             $valeursVote = array_diff($valeursVote, $elimines);
         }
