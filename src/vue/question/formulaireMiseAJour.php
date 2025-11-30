@@ -46,12 +46,12 @@ use App\Vote\Modele\Repository\MentionRepository;
             <label class="label" for="datePropositionDebut_id">Date de début des Propositions</label>
             <div class="control">
                 <input type="date" value="<?= $question->getDatePropositionDebut()->format('Y-m-d')?>"
-                       name="datePropositionDebut" id="datePropositionDebut_id" readonly required>
+                       name="datePropositionDebut" id="datePropositionDebut_id" readonly class="input">
             </div>
             <label class="label" for="datePropositionFin_id">Date de fin des Propositions</label>
             <div class="control">
                 <input type="date" value="<?= $question->getDatePropositionFin()->format('Y-m-d')?>"
-                       name="datePropositionFin" id="datePropositionFin_id" readonly required>
+                       name="datePropositionFin" id="datePropositionFin_id" readonly class="input">
             </div>
         </div>
 
@@ -59,12 +59,12 @@ use App\Vote\Modele\Repository\MentionRepository;
             <label class="label" for="dateVoteDebut_id">Date de début des Votes</label>
             <div class="control">
                 <input type="date" value="<?= $question->getDateVoteDebut()->format('Y-m-d')?>" name="dateVoteDebut"
-                       id="dateVoteDebut_id" readonly required>
+                       id="dateVoteDebut_id" readonly class="input">
             </div>
             <label class="label" for="dateVoteFin_id">Date de fin des Votes</label>
             <div class="control">
                 <input type="date" value="<?= $question->getDateVoteFin()->format('Y-m-d')?>" name="dateVoteFin"
-                       id="dateVoteFin_id" readonly required>
+                       id="dateVoteFin_id" readonly class="input">
             </div>
         </div>
 

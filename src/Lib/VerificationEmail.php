@@ -6,7 +6,6 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 use App\Vote\Modele\DataObject\Question;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
-
 use App\Vote\Configuration\ConfigurationSite;
 use App\Vote\Modele\DataObject\Utilisateur;
 use App\Vote\Modele\Repository\UtilisateurRepository;
