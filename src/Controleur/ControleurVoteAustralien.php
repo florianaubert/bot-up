@@ -39,11 +39,10 @@ class ControleurVoteAustralien extends ControleurGenerique {
         $propositions = (new PropositionRepository())->recupererParIdQuestion($idQuestion);
 
         $idQuestionURL = rawurlencode($idQuestion);
-        $idQuestionHTML = htmlspecialchars($idQuestion);
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
-            ['title' => "Détail Question $idQuestionHTML", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
-            ['title' => "Formulaire Vote Question $idQuestionHTML", 'url' => "null"],
+            ['title' => "Détail Question", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Formulaire Vote Question", 'url' => "null"],
         ];
 
         self::afficherVue('vueGenerale.php', [
@@ -120,11 +119,10 @@ class ControleurVoteAustralien extends ControleurGenerique {
         $titrePropositionGagnante = (new PropositionRepository())->recupererParClePrimaire([$idPropositionGagnante])->getTitreProposition();
 
         $idQuestionURL = rawurlencode($idQuestion);
-        $idQuestionHTML = htmlspecialchars($idQuestion);
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
-            ['title' => "Détail Question $idQuestionHTML", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
-            ['title' => "Résultat Question $idQuestionHTML", 'url' => "null"],
+            ['title' => "Détail Question", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Résultat Question", 'url' => "null"],
         ];
 
         self::afficherVue('vueGenerale.php',

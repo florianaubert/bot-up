@@ -334,10 +334,9 @@ class ControleurUtilisateur extends ControleurGenerique
 
         $idQuestion = $proposition->getIdQuestion();
         $idQuestionURL = rawurlencode($idQuestion);
-        $idQuestionHTML = htmlspecialchars($idQuestion);
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
-            ['title' => "Détail Question $idQuestionHTML", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Détail Question", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
             ['title' => "Liste Propositions", 'url' => "controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion={$idQuestionURL}"],
             ['title' => "Formulaire Inscription CoAuteur", 'url' => "null"],
         ];
@@ -419,10 +418,9 @@ class ControleurUtilisateur extends ControleurGenerique
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("question", "afficherListe");
         }
-        $idQuestionHTML = htmlspecialchars($idQuestion);
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
-            ['title' => "Formulaire Inscription Question $idQuestionHTML", 'url' => "null"]
+            ['title' => "Formulaire Inscription Question", 'url' => "null"]
         ];
         ControleurGenerique::afficherVue('vueGenerale.php',
             ["titre" => "Formulaire d'inscription d'un Co-Auteur",

@@ -1,8 +1,6 @@
 <?php
 use App\Vote\Lib\ConnexionUtilisateur;
 
-$lien1 = "";
-$nom1 = "";
 if(!ConnexionUtilisateur::estConnecte()) {
     $lien2 = "controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireCreation";
     $img2 = "../ressources/img/add-user.png";
@@ -11,13 +9,13 @@ if(!ConnexionUtilisateur::estConnecte()) {
     $img3 = "../ressources/img/enter.png";
     $alt3 = "icône connexion";
     $loginHTML = "";
+    $boutonGestion = null;
 }
 else {
     $loginUtilisateur = ConnexionUtilisateur::getLoginUtilisateurConnecte();
     $loginURL = urlencode($loginUtilisateur);
     $loginHTML = htmlspecialchars($loginUtilisateur);
-    $lien1 = "controleurFrontal.php?controleur=question&action=afficherListeUtilisateur";
-    $nom1 = "Gestion des Questions";
+    $boutonGestion = "<a class='navbar-item' href='controleurFrontal.php?controleur=question&action=afficherListeUtilisateur'>Gestion des Questions</a>";
     $lien2 = "controleurFrontal.php?controleur=utilisateur&action=afficherDetail&login=$loginURL";
     $img2 = "../ressources/img/user.png";
     $alt2 = "icône détails";
@@ -49,8 +47,7 @@ else {
                 <img src="../ressources/img/FFQ1Icone.png" alt="Logo de la FFQ1" width="65"/>
 
                 <a class="navbar-item" href="controleurFrontal.php?controleur=question&action=afficherListe">Liste des Questions</a>
-                <a class="navbar-item" href=<?= $lien1 ?>><?= $nom1 ?></a>
-
+                <?= $boutonGestion ?>
                 <div class="navbar-item">
                 <?php if (isset($breadcrumbs) && is_array($breadcrumbs)): ?>
                     <nav class="breadcrumb" aria-label="breadcrumbs">

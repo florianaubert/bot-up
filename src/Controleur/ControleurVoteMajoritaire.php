@@ -41,12 +41,11 @@ class ControleurVoteMajoritaire extends ControleurGenerique {
         $mentions = (new MentionRepository())->recupererMentionParQuestionEnOrdre($idQuestion);
 
         $idQuestionURL = rawurlencode($idQuestion);
-        $idQuestionHTML = htmlspecialchars($idQuestion);
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
-            ['title' => "Détail Question $idQuestionHTML", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Détail Question", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
             ['title' => "Liste Propositions", 'url' => "controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion={$idQuestionURL}"],
-            ['title' => "Formulaire Vote Question $idQuestionHTML", 'url' => "null"],
+            ['title' => "Formulaire Vote Question", 'url' => "null"],
         ];
 
         self::afficherVue('vueGenerale.php',
@@ -129,11 +128,10 @@ class ControleurVoteMajoritaire extends ControleurGenerique {
         $votes = $voteRepo->recupererParQuestion($idQuestion);
         $classementDetaille = $voteRepo->tableauResultatClassement($votes, $idQuestion);
         $idQuestionURL = rawurlencode($idQuestion);
-        $idQuestionHTML = htmlspecialchars($idQuestion);
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
-            ['title' => "Détail Question $idQuestionHTML", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
-            ['title' => "Résultat Question $idQuestionHTML", 'url' => "null"],
+            ['title' => "Détail Question", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Résultat Question", 'url' => "null"],
         ];
         self::afficherVue('vueGenerale.php', [
             'titre' => 'Résultats',
