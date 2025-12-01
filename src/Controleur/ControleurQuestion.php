@@ -69,11 +69,10 @@ class ControleurQuestion extends ControleurGenerique {
         $sections = (new SectionRepository())->recupererParQuestion($idQuestion);
         self::verfierQuestionExiste($question);
         $estVoteAustralien = (new QuestionRepository())->recupererParClePrimaire([$idQuestion])->getTypeScrutin() == "vote_australien";
-        $idQuestionHTML = htmlspecialchars($idQuestion);
         $aVoteAustralien = ConnexionUtilisateur::estConnecte() && $estVoteAustralien && (new VoteAustralienRepository())->aVotePourQuestion($idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte());
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
-            ['title' => "Détail Question $idQuestionHTML", 'url' => "null"]
+            ['title' => "Détail Question", 'url' => "null"]
         ];
         self::afficherVue('vueGenerale.php', [
             'titre' => 'Détail d\'une Question',
@@ -212,10 +211,9 @@ class ControleurQuestion extends ControleurGenerique {
         $sections = (new SectionRepository())->recupererParQuestion($idQuestion);
         $mentions = (new MentionRepository())->recupererMentionParQuestionEnOrdre($idQuestion);
 
-        $idQuestionHTML = htmlspecialchars($idQuestion);
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
-            ['title' => "Formulaire Modification Question $idQuestionHTML", 'url' => "null"]
+            ['title' => "Formulaire Modification Question", 'url' => "null"]
         ];
 
         self::afficherVue('vueGenerale.php',[

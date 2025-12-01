@@ -36,10 +36,9 @@ class ControleurProposition extends ControleurGenerique {
         }
 
         $idQuestionURL = rawurlencode($idQuestion);
-        $idQuestionHTML = htmlspecialchars($idQuestion);
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
-            ['title' => "Détail Question $idQuestionHTML", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Détail Question", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
             ['title' => "Liste Propositions", 'url' => "null"],
         ];
 
@@ -84,13 +83,11 @@ class ControleurProposition extends ControleurGenerique {
         }
 
         $idQuestionURL = rawurlencode($idQuestion);
-        $idQuestionHTML = htmlspecialchars($idQuestion);
-        $idPropositionHTML = htmlspecialchars($idProposition);
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
-            ['title' => "Détail Question $idQuestionHTML", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Détail Question", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
             ['title' => "Liste Propositions", 'url' => "controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion={$idQuestionURL}"],
-            ['title' => "Détail Proposition $idPropositionHTML", 'url' => "null"],
+            ['title' => "Détail Proposition", 'url' => "null"],
         ];
 
         self::afficherVue('vueGenerale.php', [
@@ -122,10 +119,9 @@ class ControleurProposition extends ControleurGenerique {
         $listeSections = (new SectionRepository())->recupererParQuestion($idQuestion);
 
         $idQuestionURL = rawurlencode($idQuestion);
-        $idQuestionHTML = htmlspecialchars($idQuestion);
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
-            ['title' => "Détail Question $idQuestionHTML", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Détail Question", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
             ['title' => "Liste Propositions", 'url' => "controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion={$idQuestionURL}"],
             ['title' => "Formulaire Création Proposition", 'url' => "null"],
         ];
@@ -234,13 +230,11 @@ class ControleurProposition extends ControleurGenerique {
         }
 
         $idQuestionURL = rawurlencode($idQuestion);
-        $idQuestionHTML = htmlspecialchars($idQuestion);
-        $idPropositionHTML = htmlspecialchars($idProposition);
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
-            ['title' => "Détail Question $idQuestionHTML", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Détail Question", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
             ['title' => "Liste Propositions", 'url' => "controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion={$idQuestionURL}"],
-            ['title' => "Formulaire Modification Proposition $idPropositionHTML", 'url' => "null"],
+            ['title' => "Formulaire Modification Proposition", 'url' => "null"],
         ];
 
         self::afficherVue('vueGenerale.php', [
