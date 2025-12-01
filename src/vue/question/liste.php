@@ -18,6 +18,7 @@ use App\Vote\Lib\ConnexionUtilisateur;
 
     echo "<div class='box'>";
     echo "<p class='subtitle'>{$titreHTML}</p>";
+    echo "<p class='content'>Auteur/Autrice : {$questions[$i]->getLoginOrganisateur()}</p>";
     echo "<div class='buttons'>";
     echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}'>Voir Détails</a>";
     if((!$estAdmin && $estOrga[$i]) ||
