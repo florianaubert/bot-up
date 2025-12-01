@@ -10,7 +10,8 @@ use App\Vote\Lib\ConnexionUtilisateur;
 use App\Vote\Modele\DataObject\Proposition;
 use App\Vote\Modele\DataObject\Utilisateur;
 
-echo "<h1 class='title'>{$sousTitre}</h1>";
+$sousTitreHTML = htmlspecialchars($sousTitre);
+echo "<h1 class='title'>$sousTitreHTML</h1>";
 
 foreach ($propositions as $proposition) {
     $idProposition = $proposition->getIdProposition();

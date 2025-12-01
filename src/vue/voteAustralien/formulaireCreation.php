@@ -12,7 +12,7 @@ use App\Vote\Modele\DataObject\Proposition;
     <input type='hidden' name="idQuestion" value='<?=$idQuestion?>'>
 
     <fieldset class="box">
-        <legend class="title is-4">Votre classement des propositions pour la question : <?= $titreQuestion ?></legend>
+        <legend class="title is-4">Votre classement des propositions pour la question : <?= htmlspecialchars($titreQuestion) ?></legend>
         <?php
         $nbPropositions = count($propositions);
         $classements = range(1, $nbPropositions);
