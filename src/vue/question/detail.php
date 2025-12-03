@@ -26,8 +26,10 @@ $idQuestionURL = rawurlencode($idQuestion);
         echo '<p class="subtitle is-5 has-text-weight-bold">Section '.($index+1).'</p>';
         echo "<p class='content'> {$titreHTML}</p>";
         $commentaireHTML =  htmlspecialchars($section->getCommentaireSection());
-        echo '<p class="subtitle is-5 has-text-weight-bold">Commentaire '.($index+1).'</p>';
-        echo "<p class='content'> {$commentaireHTML}</p>";
+        if ($commentaireHTML) {
+            echo '<p class="subtitle is-5 has-text-weight-bold">Commentaire '.($index+1).'</p>';
+            echo "<p class='content'> {$commentaireHTML}</p>";
+        }
         echo "</div>";
     }
     ?>
@@ -51,14 +53,13 @@ $idQuestionURL = rawurlencode($idQuestion);
         ?>
     </div>
 
-    <div class='box'>
-        <?php
-            if (!empty($question->getCommentaire())){
-                echo '<p class="subtitle is-5 has-text-weight-bold">Commentaire :</p>';
-                echo "<p class='content'> {$commentaireQuestionHTML} </p>";
-            }
-        ?>
-    </div>
+    <!-- pour afficher ou non le commentaire de la question en fonction de si il est présent -->
+    <?php
+        if (!empty($commentaireQuestionHTML)){
+            echo "<div class='box'><p class='subtitle is-5 has-text-weight-bold'>Commentaire :</p>";
+            echo "<p class='content'> {$commentaireQuestionHTML} </p></div>";
+        }
+    ?>
 
 <?php
 echo "<div class='buttons'><a class='button is-primary mt-4' 

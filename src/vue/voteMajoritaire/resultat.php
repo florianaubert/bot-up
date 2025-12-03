@@ -10,7 +10,7 @@ use App\Vote\Modele\Repository\VoteMajoritaireRepository;
 <div class="box">
     <?php if ($afficherClassement): ?>
         <p class='title is-5'>Classement des propositions (Jugement majoritaire)</p>
-        <table class='table is-striped' border='1' cellpadding='6' cellspacing='0' style='border-collapse: collapse; text-align: center;'>
+        <table class='table is-striped' style='border: 1px solid black; text-align: center;'>
             <tr>
                 <th class='titreTable'>Proposition</th>
                 <th class='titreTable'>Rang</th>

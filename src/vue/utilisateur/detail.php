@@ -18,7 +18,7 @@ $loginURL = urlencode($login);
     if(ConnexionUtilisateur::estUtilisateur($login) || ConnexionUtilisateur::estAdministrateur()) {
         echo "<div class='buttons'>
                 <a class='button is-primary mt-4' href='controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireMiseAJour&login=$loginURL'>Modifier</a>
-                <a class='button is-primary mt-4' href='controleurFrontal.php?controleur=utilisateur&action=supprimer&login=$loginURL'>Supprimer</a></p>
+                <a class='button is-primary mt-4' href='controleurFrontal.php?controleur=utilisateur&action=supprimer&login=$loginURL'>Supprimer</a>
               </div>";
     }
     ?>
