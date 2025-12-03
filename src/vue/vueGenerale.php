@@ -2,12 +2,12 @@
 use App\Vote\Lib\ConnexionUtilisateur;
 
 if(!ConnexionUtilisateur::estConnecte()) {
-    $lien2 = "controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireCreation";
-    $img2 = "../ressources/img/add-user.png";
-    $alt2 = "icône inscription";
-    $lien3 = "controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireConnexion";
-    $img3 = "../ressources/img/enter.png";
-    $alt3 = "icône connexion";
+    $lienProfil = "controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireCreation";
+    $imageProfil = "../ressources/img/add-user.png";
+    $altProfil = "icône inscription";
+    $lienConnexion = "controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireConnexion";
+    $imageConnexion = "../ressources/img/enter.png";
+    $altConnexion = "icône connexion";
     $loginHTML = "";
     $boutonGestion = null;
 }
@@ -16,12 +16,12 @@ else {
     $loginURL = urlencode($loginUtilisateur);
     $loginHTML = htmlspecialchars($loginUtilisateur);
     $boutonGestion = "<a class='navbar-item' href='controleurFrontal.php?controleur=question&action=afficherListeUtilisateur'>Gestion des Questions</a>";
-    $lien2 = "controleurFrontal.php?controleur=utilisateur&action=afficherDetail&login=$loginURL";
-    $img2 = "../ressources/img/user.png";
-    $alt2 = "icône détails";
-    $lien3 = "controleurFrontal.php?controleur=utilisateur&action=deconnecter";
-    $img3 = "../ressources/img/logout.png";
-    $alt3 = "icône déconnexion";
+    $lienProfil = "controleurFrontal.php?controleur=utilisateur&action=afficherDetail&login=$loginURL";
+    $imageProfil = "../ressources/img/user.png";
+    $altProfil = "icône détails";
+    $lienConnexion = "controleurFrontal.php?controleur=utilisateur&action=deconnecter";
+    $imageConnexion = "../ressources/img/logout.png";
+    $altConnexion = "icône déconnexion";
 }
 ?><!DOCTYPE html>
 <html lang="fr">
@@ -35,7 +35,7 @@ else {
          * @var string $titre
          */
         echo htmlspecialchars($titre); ?></title>
-    <link rel="icon" type="image/png" href="../ressources/img/FFQ1Icone.png"/>
+    <link rel="icon" type="image/png" href="../ressources/img/FFQ1Icone.png">
 </head>
 <body>
 
@@ -44,7 +44,7 @@ else {
         <div class="navbar-menu is-active">
             <div class="navbar-start">
 
-                <img src="../ressources/img/FFQ1Icone.png" alt="Logo de la FFQ1" width="65"/>
+                <img src="../ressources/img/FFQ1Icone.png" alt="Logo de la FFQ1" width="65">
 
                 <a class="navbar-item" href="controleurFrontal.php?controleur=question&action=afficherListe">Liste des Questions</a>
                 <?= $boutonGestion ?>
@@ -69,11 +69,11 @@ else {
                 <p class="navbar-item">
                     <?=$loginHTML?>
                 </p>
-                <a class="navbar-item" href =<?= $lien2 ?>>
-                    <img src=<?= $img2 ?> alt=<?= $alt2 ?> width="18"/>
+                <a class="navbar-item" href ="<?=$lienProfil?>">
+                    <img src=<?= $imageProfil ?> alt="<?=$altProfil?>" width="18">
                 </a>
-                <a class="navbar-item" href=<?= $lien3 ?>>
-                    <img src=<?= $img3 ?> alt=<?= $alt3 ?> width="18"/>
+                <a class="navbar-item" href="<?=$lienConnexion?>">
+                    <img src=<?= $imageConnexion ?> alt="<?=$altConnexion?>" width="18">
                 </a>
             </div>
         </div>

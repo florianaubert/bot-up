@@ -17,8 +17,8 @@ use App\Vote\Modele\DataObject\Proposition;
         $nbPropositions = count($propositions);
         $classements = range(1, $nbPropositions);
         foreach ($propositions as $proposition): ?>
-            <div class="field mb-2">
-                <label class="label" for="classement_<?= $proposition->getIdProposition() ?>">
+            <div class="field">
+                <label class="subtitle is-5 has-text-weight-bold" for="classement_<?= $proposition->getIdProposition() ?>">
                     Proposition : <?= htmlspecialchars($proposition->getTitreProposition()) ?>
                 </label>
                 <div class="control">

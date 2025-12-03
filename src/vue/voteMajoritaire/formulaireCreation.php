@@ -16,7 +16,7 @@ use App\Vote\Modele\DataObject\Mention;
     <fieldset class="box">
         <legend class="title is-4">Vote pour la proposition : <?= $titreProposition ?></legend>
         <div class="field">
-            <label class="label" for="vote">Choisissez une mention : </label>
+            <label class="subtitle is-5 has-text-weight-bold" for="vote">Choisissez une mention : </label>
             <div class="control">
                 <select name="vote" id="vote">
                     <?php

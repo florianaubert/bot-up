@@ -32,23 +32,22 @@ use App\Vote\Modele\Repository\MentionRepository;
             foreach ($sections as $index => $section) {
                 echo '<input type="hidden" name="sectionId[]" value="' . htmlspecialchars($section->getIdSection()) . '">';
                 $titreHTML =  htmlspecialchars($section->getTitreSection());
-                echo '<p class="subtitle is-6">Section '.($index+1).'</p>';
-                echo "<input class='input' type='text' value=".htmlspecialchars($titreHTML)." name='titreSection[]'
-            id='titre_id' readonly required>";
+                echo "<label for='titreSection_id_{$index}' class='subtitle is-5 has-text-weight-bold'>Section : $titreHTML </label>";
+                echo "<input class='input' type='text' name='titreSection[]' id='titreSection_id_{$index}' readonly required>";
                 $commentaireHTML =  htmlspecialchars($section->getCommentaireSection());
-                echo '<p class="subtitle is-6">Commentaire '.($index+1).'</p>';
-                echo "<input class='input' type='text' value=\"".htmlspecialchars($commentaireHTML)."\" name='commentaireSection[]' id='titre_id'>";
+                echo "<label for='commentaireSection_id_{$index}' class='subtitle is-5 has-text-weight-bold'>Commentaire : {$commentaireHTML} </label>";
+                echo "<input class='input' type='text' name='commentaireSection[]' id='commentaireSection_id_{$index}'>";
             }
             ?>
         </div>
 
         <div class="field">
-            <label class="label" for="datePropositionDebut_id">Date de début des Propositions</label>
+            <label class="subtitle is-5 has-text-weight-bold" for="datePropositionDebut_id">Date de début des Propositions</label>
             <div class="control">
                 <input type="date" value="<?= $question->getDatePropositionDebut()->format('Y-m-d')?>"
                        name="datePropositionDebut" id="datePropositionDebut_id" readonly class="input">
             </div>
-            <label class="label" for="datePropositionFin_id">Date de fin des Propositions</label>
+            <label class="subtitle is-5 has-text-weight-bold" for="datePropositionFin_id">Date de fin des Propositions</label>
             <div class="control">
                 <input type="date" value="<?= $question->getDatePropositionFin()->format('Y-m-d')?>"
                        name="datePropositionFin" id="datePropositionFin_id" readonly class="input">
@@ -56,12 +55,12 @@ use App\Vote\Modele\Repository\MentionRepository;
         </div>
 
         <div class="field">
-            <label class="label" for="dateVoteDebut_id">Date de début des Votes</label>
+            <label class="subtitle is-5 has-text-weight-bold" for="dateVoteDebut_id">Date de début des Votes</label>
             <div class="control">
                 <input type="date" value="<?= $question->getDateVoteDebut()->format('Y-m-d')?>" name="dateVoteDebut"
                        id="dateVoteDebut_id" readonly class="input">
             </div>
-            <label class="label" for="dateVoteFin_id">Date de fin des Votes</label>
+            <label class="subtitle is-5 has-text-weight-bold" for="dateVoteFin_id">Date de fin des Votes</label>
             <div class="control">
                 <input type="date" value="<?= $question->getDateVoteFin()->format('Y-m-d')?>" name="dateVoteFin"
                        id="dateVoteFin_id" readonly class="input">
@@ -69,7 +68,7 @@ use App\Vote\Modele\Repository\MentionRepository;
         </div>
 
         <div class="field">
-            <label class="label" for="commentaire_id">Commentaire</label>
+            <label class="subtitle is-5 has-text-weight-bold" for="commentaire_id">Commentaire</label>
             <div class="control">
                 <input class="input" type="text" value="<?= htmlspecialchars($question->getCommentaire()) ?>"
                        name="commentaire" id="commentaire_id">
@@ -77,7 +76,7 @@ use App\Vote\Modele\Repository\MentionRepository;
         </div>
 
         <div class="field">
-            <label class="label">Type de scrutin</label>
+            <label class="subtitle is-5 has-text-weight-bold">Type de scrutin</label>
             <div class="control">
                 <input type="text" class="input" value="<?= htmlspecialchars($question->getTypeScrutin()) ?>" readonly required>
             </div>
@@ -85,7 +84,7 @@ use App\Vote\Modele\Repository\MentionRepository;
 
         <?php if ($question->getTypeScrutin() === 'jugement_majoritaire'): ?>
             <div class="field">
-                <label class="label">Mentions utilisées</label>
+                <label class="subtitle is-5 has-text-weight-bold">Mentions utilisées</label>
                 <div>
                     <?php foreach ($mentions as $mention): ?>
                         <input class="input mb-2" type="text" value="<?= htmlspecialchars($mention) ?>" readonly>
@@ -93,7 +92,7 @@ use App\Vote\Modele\Repository\MentionRepository;
                 </div>
             </div>
             <div class="field">
-                <label class="label">
+                <label class="subtitle is-5 has-text-weight-bold">
                     Afficher le classement des propositions
                     <input type="checkbox" disabled <?= $question->getAfficherClassement() ? 'checked' : '' ?>>
                 </label>
