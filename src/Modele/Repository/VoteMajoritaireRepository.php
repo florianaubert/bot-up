@@ -81,7 +81,7 @@ class VoteMajoritaireRepository extends VoteRepository {
     }
 
     public function trieParMediane(array $votes, array $mentions) {
-        $trieParMediane = [[], [], [], [], [], [], []];
+        $trieParMediane = array_fill(0, count($mentions), []);
         foreach ($votes as $proposition => $listeVotes) {
             $medianeProposition = $this->medianeProposition($listeVotes, $mentions);
             for ($i = 0; $i < count($mentions); $i++) {

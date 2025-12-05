@@ -26,6 +26,7 @@ class ControleurProposition extends ControleurGenerique {
         $estTypeJugementMajoritaire = (new QuestionRepository())->recupererParClePrimaire([$idQuestion])->getTypeScrutin() == 'jugement_majoritaire';
         $estParticipant = ConnexionUtilisateur::estParticipant($idQuestion);
         $peutVoterParProposition = [];
+        $peutModifierVoteParProposition = [];
         foreach ($propositions as $proposition) {
             $idProposition = $proposition->getIdProposition();
             $peutVoterParProposition[$idProposition] =
@@ -33,6 +34,10 @@ class ControleurProposition extends ControleurGenerique {
                 && $estParticipant
                 && !(new VoteMajoritaireRepository())->aVote($idProposition, ConnexionUtilisateur::getLoginUtilisateurConnecte())
                 && $estTypeJugementMajoritaire;
+            $peutModifierVoteParProposition[$idProposition] = ConnexionUtilisateur::estConnecte()
+                && $estParticipant
+                && $estTypeJugementMajoritaire
+                && (new VoteMajoritaireRepository())->aVote($idProposition, ConnexionUtilisateur::getLoginUtilisateurConnecte());
         }
 
         $idQuestionURL = rawurlencode($idQuestion);
@@ -49,6 +54,7 @@ class ControleurProposition extends ControleurGenerique {
             'idQuestion' => $idQuestion,
             'utilisateurConnecte' => $utilisateurConnecte,
             'peutVoterParProposition' => $peutVoterParProposition,
+            'peutModifierVoteParProposition' => $peutModifierVoteParProposition,
             'breadcrumbs' => $breadcrumbs,
             'cheminCorpsVue' => 'proposition/listeParQuestion.php',
         ]);

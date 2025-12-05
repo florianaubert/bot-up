@@ -89,7 +89,6 @@ class VoteAustralienRepository extends VoteRepository {
             $minVotes = min($votes);
             $elimines = array_keys($votes, $minVotes);
             if (count($elimines) > 1) {
-                $elimines = [$elimines[array_rand($elimines)]];
                 $refParCandidat = [];
                 foreach ($resultatVote as $login => $preferences) {
                     $premierChoix = $preferences[0] ?? null;
@@ -104,12 +103,11 @@ class VoteAustralienRepository extends VoteRepository {
                 $candidatAEliminer = null;
                 $datePlusAncienne  = null;
                 foreach ($refParCandidat as $cand => $info) {
-                    if ($datePlusAncienne === null || $info['date'] < $datePlusAncienne) {
+                    if ($datePlusAncienne === null || $info['date'] > $datePlusAncienne) {
                         $datePlusAncienne = $info['date'];
                         $candidatAEliminer = $cand;
                     }
                 }
-
                 $elimines = [$candidatAEliminer];
             }
             $valeursVote = array_diff($valeursVote, $elimines);
