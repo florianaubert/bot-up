@@ -12,4 +12,5 @@
         echo '<p class="title is-5">Aucune Proposition n’est gagnante car aucun vote n’a été déposé.</p>';
     }
     ?>
+
 </div>

@@ -4,6 +4,7 @@
 /** @var Proposition[] $propositions */
 /** @var Utilisateur $utilisateurConnecte */
 /** @var boolean[] $peutVoterParProposition */
+/** @var boolean[] $peutModifierVoteParProposition */
 
 
 use App\Vote\Lib\ConnexionUtilisateur;
@@ -28,9 +29,10 @@ foreach ($propositions as $proposition) {
         echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireMiseAJour&idProposition={$idPropositionURL}'>Modifier</a>";
         echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireInscriptionCoAuteur&idProposition={$idPropositionURL}'>Inscrire Co-Auteur</a>";
     }
-    if(ConnexionUtilisateur::estConnecte()
-        && $peutVoterParProposition[$idProposition]) {
+    if(ConnexionUtilisateur::estConnecte() && $peutVoterParProposition[$idProposition]) {
         echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=voteMajoritaire&action=afficherFormulaireCreation&idProposition={$idPropositionURL}'>Voter</a>";
+    } else if (ConnexionUtilisateur::estConnecte() && $peutModifierVoteParProposition[$idProposition]) {
+        echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=voteMajoritaire&action=afficherFormulaireMiseAJour&idProposition={$idPropositionURL}'>Modifier Vote</a>";
     }
     echo "</div>";
     echo "</div>";
