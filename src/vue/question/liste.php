@@ -10,6 +10,13 @@ use App\Vote\Lib\ConnexionUtilisateur;
 
 ?>
 
+<form class="search-bar" action="" method="get">
+    <input class="input search-input" type="text" name="q" placeholder="Rechercher...">
+    <button class="button search-button" type="submit">
+        🔍
+    </button>
+</form>
+
 <h1 class='title'><?=$sousTitre?></h1>
 
 <?php for($i = 0; $i < sizeof($questions); $i++) {
