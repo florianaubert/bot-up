@@ -116,7 +116,6 @@ class ControleurVoteAustralien extends ControleurGenerique {
         }
         $votes = (new VoteAustralienRepository())->recupererParQuestion($_REQUEST['idQuestion']);
         $idPropositionGagnante = (new VoteAustralienRepository())->voteAustralien($votes);
-        $titrePropositionGagnante = (new PropositionRepository())->recupererParClePrimaire([$idPropositionGagnante])->getTitreProposition();
 
         $idQuestionURL = rawurlencode($idQuestion);
         $breadcrumbs = [
@@ -124,7 +123,11 @@ class ControleurVoteAustralien extends ControleurGenerique {
             ['title' => "Détail Question", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
             ['title' => "Résultat Question", 'url' => "null"],
         ];
-
+        if ($idPropositionGagnante != null) {
+            $titrePropositionGagnante = (new PropositionRepository())->recupererParClePrimaire([$idPropositionGagnante])->getTitreProposition();
+        } else {
+            $titrePropositionGagnante = "";
+        }
         self::afficherVue('vueGenerale.php',
             ['titre' => 'Résultats',
             'cheminCorpsVue' => 'voteAustralien/resultat.php',
