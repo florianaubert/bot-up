@@ -31,6 +31,30 @@ class QuestionRepository extends AbstractRepository
         return 'question';
     }
 
+    public function recupererParMotsCles(array $motsCles)
+    {
+        $nomDeTable = (new QuestionRepository())->getNomTable();
+
+        $conditions = [];
+        $params = [];
+        foreach ($motsCles as $index => $mot) {
+            $paramName = ':mot' . $index;
+            $conditions[] = "titre LIKE $paramName";
+            $params[$paramName] = '%' . $mot . '%';
+        }
+
+        $where = implode(' AND ', $conditions);
+        $sql = "SELECT * FROM $nomDeTable WHERE $where";
+
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $pdoStatement->execute($params);
+        $listeQuestions = array();
+        foreach ($pdoStatement as $question) {
+            $listeQuestions[] = $this->construireDepuisTableauSQL($question);
+        }
+        return $listeQuestions;
+    }
+
     protected function getNomClePrimaire(): array
     {
         return ['idQuestion'];
