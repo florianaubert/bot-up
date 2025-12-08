@@ -17,17 +17,12 @@ use DateTime;
 class ControleurQuestion extends ControleurGenerique {
 
     public static function afficherListe() : void {
-        $questions = (new QuestionRepository())->recuperer();
-        self::lancerListe($questions);
-    }
-
-    public static function afficherListeParMotsCles() : void {
         /** @var Question[] $questions */
-        //$query = isset($_GET['recherche']) ? trim($_GET['recherche']) : '';
-        $recherche = $_GET['recherche'];
+        $recherche = isset($_GET['recherche']) ? trim($_GET['recherche']) : '';
+        //$recherche = $_GET['recherche'];
 
         if ($recherche === '') {
-            self::afficherListe();
+            $questions = (new QuestionRepository())->recuperer();
         } else {
             $motsCles = explode(' ', $recherche);
             $questionRepository = new QuestionRepository();
