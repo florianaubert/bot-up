@@ -18,7 +18,20 @@ class ControleurQuestion extends ControleurGenerique {
 
     public static function afficherListe() : void {
         /** @var Question[] $questions */
-        $questions = (new QuestionRepository())->recuperer();
+        $recherche = isset($_GET['recherche']) ? trim($_GET['recherche']) : '';
+        //$recherche = $_GET['recherche'];
+
+        if ($recherche === '') {
+            $questions = (new QuestionRepository())->recuperer();
+        } else {
+            $motsCles = explode(' ', $recherche);
+            $questionRepository = new QuestionRepository();
+            $questions = $questionRepository->recupererParMotsCles($motsCles);
+        }
+        self::lancerListe($questions);
+    }
+
+    public static function lancerListe(array $questions) : void {
         $estOrga = self::estOrgaQuestion($questions);
 
         $breadcrumbs = [

@@ -10,7 +10,16 @@ use App\Vote\Lib\ConnexionUtilisateur;
 
 ?>
 
-<h1 class='title'><?=$sousTitre?></h1>
+<form class="search-bar" action="controleurFrontal.php" method="get">
+    <input type='hidden' name ='controleur' value="Question">
+    <input type='hidden' name='action' value='afficherListe'>
+    <input class="input search-input" type="text" required name="recherche" placeholder="Rechercher...">
+    <button class="button search-button" type="submit">
+        🔍
+    </button>
+</form>
+
+<h1 class='title'><?php echo !empty($questions)? $sousTitre: "Aucune Question";?></h1>
 
 <?php for($i = 0; $i < sizeof($questions); $i++) {
     $titreHTML = htmlspecialchars($questions[$i]->getTitre());
