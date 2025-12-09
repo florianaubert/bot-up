@@ -226,7 +226,7 @@ class ControleurVoteMajoritaire extends ControleurGenerique {
         $vote->setIdMention($mention->getIdMention());
         (new VoteMajoritaireRepository())->mettreAJour($vote);
         MessageFlash::ajouter("success", "Vote modifié");
-        self::rediriger("question", "afficherListe");
+        self::rediriger("proposition", "afficherListeParQuestion",['idQuestion'=>$idQuestion]);
     }
 
 }

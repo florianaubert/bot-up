@@ -101,7 +101,7 @@ class ControleurVoteAustralien extends ControleurGenerique {
             }
         }
         MessageFlash::ajouter("success", "Le vote a bien été comptabilisé");
-        self::rediriger("question", "afficherListe");
+        self::rediriger("question", "afficherDetail", ['idQuestion' => $idQuestion]);
     }
 
     public static function afficherResultat() : void {
@@ -210,8 +210,8 @@ class ControleurVoteAustralien extends ControleurGenerique {
             $vote = new VoteAustralien($idProposition, ConnexionUtilisateur::getLoginUtilisateurConnecte(), $classement);
             (new VoteAustralienRepository())->mettreAJour($vote);
         }
-        MessageFlash::ajouter("success", "Le vote a bien été comptabilisé");
-        self::rediriger("question", "afficherListe");
+        MessageFlash::ajouter("success", "Vote modifié");
+        self::rediriger("question", "afficherDetail", ['idQuestion' => $idQuestion]);
     }
 
 }
