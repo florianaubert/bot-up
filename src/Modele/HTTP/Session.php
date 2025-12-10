@@ -49,7 +49,7 @@ class Session
 
     public function lire(string $nom): mixed
     {
-        return $_SESSION[$nom];
+        return $_SESSION[$nom] ?? null;
     }
 
     public function supprimer($nom): void

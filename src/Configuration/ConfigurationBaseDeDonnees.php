@@ -6,8 +6,8 @@ class ConfigurationBaseDeDonnees {
         'nomHote' => 'webinfo.iutmontp.univ-montp2.fr',
         'nomBaseDeDonnees' => 'SAE3_Q1B',
         'port' => '3316',
-        'login' => 'LoginARemplacer',
-        'motDePasse' => 'MdpARemplacer'
+        'login' => 'prudhommet',
+        'motDePasse' => 'prudhomme'
     );
 
     static public function getLogin() : string {

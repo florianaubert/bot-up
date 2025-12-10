@@ -32,6 +32,10 @@ class Mention extends AbstractDataObject {
         $this->idMention = $idMention;
     }
 
+    public function setAttributAutoIncrement(?int $idMention): void {
+        $this->setIdMention($idMention);
+    }
+
     public function getNomMention(): string
     {
         return $this->nomMention;

@@ -1,6 +1,6 @@
-$primary: #F09D51;
+$primary: #5DB6EA;
 $link: #182e87;
-$body-background-color: #E8E9EB;
+$body-background-color: #EDF6FD;
 
 @use "../bulma/sass" with (
   $primary: $primary,
@@ -27,7 +27,7 @@ body {
 }
 
 .box {
-  background-color: #E0DFD5;
+  background-color: #C8E4F9;
 }
 
 .box > p {
@@ -43,7 +43,7 @@ footer {
 }
 
 .input {
-  background-color: #c4c3b9;
+  background-color: #91C8F3;
 }
 
 .input::placeholder {
@@ -51,7 +51,7 @@ footer {
 }
 
 .textarea {
-  background-color: #c4c3b9 ;
+  background-color: #91C8F3 ;
 }
 
 .textarea::placeholder {
@@ -120,13 +120,87 @@ main {
   text-align: center !important; /* Centre le texte des titres */
   padding: 10px;
   border: 1px solid #333;
-  background: #E0DFD5 !important;
+  background: #91C8F3 !important;
   color: #313638 !important;
 }
 
 .valeurTable {
   padding: 8px;
   border: 1px solid #333;
-  background: #E0DFD5 !important;
+  background: #91C8F3 !important;
   color: #313638 !important;
+}
+
+.breadcrumb {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  background: transparent;
+  margin: 0;
+  padding: 0 20px;
+}
+
+.breadcrumb ul {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumb li {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin: 0 20px 0 0;
+  padding: 0;
+  line-height: 1;
+}
+
+.breadcrumb a,
+.breadcrumb li.is-active a {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  color: #222 !important;
+  font-size: 1.1em;
+  padding: 0 8px;
+  text-decoration: none;
+}
+
+/* Container pour aligner input + bouton */
+.search-bar {
+  width: 70%;              /* même largeur que .table */
+  margin: 0 auto 1.5rem;   /* centré + espace sous la barre */
+  display: flex;
+}
+
+/* Input adapté au thème */
+.search-input {
+  flex: 1;
+  border: 1px solid #313638;
+  border-right: none;
+  border-radius: 4px 0 0 4px;
+  background-color: #C8E4F9;
+  color: #313638;
+}
+
+.search-input::placeholder {
+  color: #313638;
+}
+
+/* Bouton loupe à droite */
+.search-button {
+  border: 1px solid #313638;
+  border-radius: 0 4px 4px 0;
+  background-color: #91C8F3;
+  color: #313638;
+  padding: 0 0.9rem;
+  cursor: pointer;
+}
+
+/* Hover pour feedback */
+.search-button:hover {
+  background-color: #359BE9;
 }

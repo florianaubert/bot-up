@@ -61,7 +61,7 @@ class ControleurUtilisateur extends ControleurGenerique
             self::rediriger("question", "afficherListe");
         }
         ControleurGenerique::afficherVue('vueGenerale.php',
-            ["titre" => "Détails de l'utilisateur $login",
+            ["titre" => "Détails d'un utilisateur",
                 "cheminCorpsVue" => "utilisateur/detail.php",
                 'utilisateur' => $utilisateur]);
     }
@@ -76,11 +76,22 @@ class ControleurUtilisateur extends ControleurGenerique
         if(!(isset($_REQUEST['login'])
             && isset($_REQUEST['nom'])
             && isset($_REQUEST['prenom'])
+            && isset($_REQUEST['dateNaissance'])
             && isset($_REQUEST['mdp'])
             && isset($_REQUEST['mdp2'])
             && isset($_REQUEST['email'])
         )) {
             MessageFlash::ajouter("warning", "Données manquantes.");
+            self::rediriger("utilisateur", "afficherFormulaireCreation");
+        }
+        $dateActuelle = new DateTime('today');
+        $dateSaisie = new DateTime($_REQUEST['dateNaissance']);
+        if ($dateSaisie > $dateActuelle){
+            MessageFlash::ajouter("warning", "La date de naissance ne peut pas être postérieur à la date actuelle.");
+            self::rediriger("utilisateur", "afficherFormulaireCreation");
+        }
+        if ($dateSaisie < $dateActuelle->modify('-100 years')){
+            MessageFlash::ajouter("warning", "La date de naissance ne peut pas être aussi ancienne.");
             self::rediriger("utilisateur", "afficherFormulaireCreation");
         }
         $login = $_REQUEST['login'];
@@ -171,7 +182,7 @@ class ControleurUtilisateur extends ControleurGenerique
             self::rediriger("question", "afficherListe");
         }
         ControleurGenerique::afficherVue('vueGenerale.php',
-            ["titre" => "Formulaire de mise à jour de l'utilisateur $login",
+            ["titre" => "Formulaire de mise à jour d'un utilisateur",
                 'cheminCorpsVue' => 'utilisateur/formulaireMiseAJour.php',
                 'utilisateur' => $utilisateur]);
     }
@@ -320,10 +331,22 @@ class ControleurUtilisateur extends ControleurGenerique
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("question", "afficherListe");
         }
+
+        $idQuestion = $proposition->getIdQuestion();
+        $idQuestionURL = rawurlencode($idQuestion);
+        $breadcrumbs = [
+            ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => "Détail Question", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
+            ['title' => "Liste Propositions", 'url' => "controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion={$idQuestionURL}"],
+            ['title' => "Formulaire Inscription CoAuteur", 'url' => "null"],
+        ];
+
         ControleurGenerique::afficherVue('vueGenerale.php',
             ["titre" => "Formulaire d'inscription d'un Co-Auteur",
                 'cheminCorpsVue' => 'utilisateur/formulaireInscriptionCoAuteur.php',
-                'idProposition' => $idProposition]);
+                'proposition' => $proposition,
+                'breadcrumbs' => $breadcrumbs,
+            ]);
     }
 
     public static function inscrireCoAuteur() : void {
@@ -395,9 +418,14 @@ class ControleurUtilisateur extends ControleurGenerique
             MessageFlash::ajouter("warning", "Login incconu.");
             self::rediriger("question", "afficherListe");
         }
+        $breadcrumbs = [
+            ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
+            ['title' => "Formulaire Inscription Question", 'url' => "null"]
+        ];
         ControleurGenerique::afficherVue('vueGenerale.php',
             ["titre" => "Formulaire d'inscription d'un Co-Auteur",
                 'cheminCorpsVue' => 'utilisateur/formulaireInscriptionParticipant.php',
+                'breadcrumbs' => $breadcrumbs,
                 'idQuestion' => $idQuestion]);
     }
 
