@@ -151,20 +151,20 @@ class ControleurProposition extends ControleurGenerique {
         self::questionExiste($question);
         if(!ConnexionUtilisateur::estAdministrateur() && !ConnexionUtilisateur::estParticipant($idQuestion)) {
             MessageFlash::ajouter("warning", "Vous ne pouvez pas répondre à cette question.");
-            self::rediriger("question", "afficherListe");
+            self::rediriger("question", "afficherListe",['idQuestion'=>$_REQUEST["idQuestion"]]);
         }
         if(ConnexionUtilisateur::estAdministrateur() && (new UtilisateurRepository())->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null) {
             MessageFlash::ajouter("warning", "Login incconu.");
-            self::rediriger("question", "afficherListe");
+            self::rediriger("question", "afficherListe",['idQuestion'=>$_REQUEST["idQuestion"]]);
         }
         if (!isset($_REQUEST['reponse']) || !is_array($_REQUEST['reponse'])) {
             MessageFlash::ajouter("warning", "Vous devez remplir toutes les réponses aux sections");
-            self::rediriger("proposition", "afficherFormulaireCreation");
+            self::rediriger("proposition", "afficherFormulaireCreation",['idQuestion'=>$_REQUEST["idQuestion"]]);
         }
         $now = new DateTime();
-        if ($question->getDatePropositionDebut() <= $now && $question->getDatePropositionFin() >= $now) {
+        if ($question->getDatePropositionDebut() > $now && $question->getDatePropositionFin() < $now) {
             MessageFlash::ajouter("warning", "Vous ne pouvez créer une proposition uniquement durant la phase d'écriture");
-            self::rediriger("proposition", "afficherFormulaireCreation");
+            self::rediriger("proposition", "afficherFormulaireCreation",['idQuestion'=>$_REQUEST["idQuestion"]]);
         }
         $proposition = new Proposition(null, $idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte(), $_REQUEST['titreProposition']);
         $retour = (new PropositionRepository())->ajouter($proposition);
