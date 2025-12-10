@@ -32,6 +32,13 @@ use App\Vote\Lib\ConnexionUtilisateur;
         </div>
 
         <div class="field">
+            <label class="label" for="dateNaissance_id">Date de Naissance</label>
+            <div class="control">
+                <input type="date" name="dateNaissance" id="dateNaissance_id" class="input">
+            </div>
+        </div>
+
+        <div class="field">
             <label class="label" for="mdp_id">Mot de passe</label>
             <div class="control">
                 <input class="input" type="password" name="mdp" id="mdp_id" required>

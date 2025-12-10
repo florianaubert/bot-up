@@ -7,7 +7,7 @@ use DateTime;
 class Question extends AbstractDataObject
 {
     private string $titre;
-    private ?int $id;
+    private ?int $idQuestion;
 
     private string $commentaire;
 
@@ -20,11 +20,11 @@ class Question extends AbstractDataObject
 
     private String $loginOrganisateur;
 
-    public function __construct(?int $id, string $titre, string $commentaire,
-        DateTime $datePropositionDebut, DateTime $datePropositionFin, DateTime $dateVoteDebut,  DateTime $dateVoteFin, String $typeScrutin, bool $afficherClassement, String $loginOrganisateur)
+    public function __construct(?int $idQuestion, string $titre, string $commentaire,
+                                DateTime $datePropositionDebut, DateTime $datePropositionFin, DateTime $dateVoteDebut, DateTime $dateVoteFin, String $typeScrutin, bool $afficherClassement, String $loginOrganisateur)
     {
         $this->titre = $titre;
-        $this->id = $id;
+        $this->idQuestion = $idQuestion;
         $this->commentaire = $commentaire;
         $this->datePropositionDebut = $datePropositionDebut;
         $this->datePropositionFin = $datePropositionFin;
@@ -41,11 +41,15 @@ class Question extends AbstractDataObject
     public function setTitre(string $titre) {
         $this->titre = $titre;
     }
-    public function getId() : ?int {
-        return $this->id;
+    public function getIdQuestion() : ?int {
+        return $this->idQuestion;
     }
-    public function setId(int $id){
-        $this->id=$id;
+    public function setIdQuestion(int $idQuestion){
+        $this->idQuestion=$idQuestion;
+    }
+
+    public function setAttributAutoIncrement(?int $idQuestion): void {
+        $this->setIdQuestion($idQuestion);
     }
 
     public function getCommentaire(): string

@@ -1,7 +1,10 @@
 <?php
 use App\Vote\Configuration\ConfigurationSite;
+use App\Vote\Modele\DataObject\Mention;
+
 /**@var int $idProposition*/
-/**@var array $mentions*/
+/**@var string $titreProposition*/
+/**@var Mention[] $mentions*/
 /**@var int $idQuestion*/
 ?>
 <form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
@@ -11,12 +14,14 @@ use App\Vote\Configuration\ConfigurationSite;
     <input type='hidden' name='idProposition' value='<?php echo $idProposition; ?>'>
 
     <fieldset class="box">
-        <legend class="title is-4">Vote pour la proposition <?php echo $idProposition ?> :</legend>
+        <legend class="title is-4">Vote pour la proposition : <?= htmlspecialchars($titreProposition) ?></legend>
         <div class="field">
-            <label class="label" for="vote">Votre vote : </label>
+            <label class="subtitle is-5 has-text-weight-bold" for="vote">Choisissez une mention : </label>
             <div class="control">
                 <select name="vote" id="vote">
-                    <?php foreach ($mentions as $mention): ?>
+                    <?php
+                    $mentions = array_reverse($mentions);
+                    foreach ($mentions as $mention): ?>
                         <option value="<?=htmlspecialchars($mention)?>"><?=htmlspecialchars($mention)?></option>
                     <?php endforeach?>
                 </select>

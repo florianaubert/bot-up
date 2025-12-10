@@ -6,7 +6,6 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 use App\Vote\Modele\DataObject\Question;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
-
 use App\Vote\Configuration\ConfigurationSite;
 use App\Vote\Modele\DataObject\Utilisateur;
 use App\Vote\Modele\Repository\UtilisateurRepository;
@@ -96,7 +95,7 @@ class VerificationEmail
             $mail->Subject = "Vous participez à une nouvelle question";
 
             $URLAbsolue = ConfigurationSite::getURLAbsolue();
-            $lienQuestion = $URLAbsolue . "?action=afficherDetail&id=" . rawurlencode($question->getId());
+            $lienQuestion = $URLAbsolue . "?action=afficherDetail&id=" . rawurlencode($question->getIdQuestion());
             $corpsEmailHTML = "<h1>Bonjour {$utilisateur->getPrenom()},</h1>";
             $corpsEmailHTML .= "<p>Vous avez été ajouté comme participant pour la question suivante :</p>";
             $corpsEmailHTML .= "<blockquote>{$question->getTitre()}</blockquote>";

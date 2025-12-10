@@ -35,22 +35,22 @@ use App\Vote\Configuration\ConfigurationSite;
         <div class="field">
             <label class="label" for="datePropositionDebut_id">Date de début des Propositions</label>
             <div class="control">
-                <input type="date" name="datePropositionDebut" id="datePropositionDebut_id">
+                <input type="date" name="datePropositionDebut" id="datePropositionDebut_id" class="input">
             </div>
             <label class="label" for="datePropositionFin_id">Date de fin des Propositions</label>
             <div class="control">
-                <input type="date" name="datePropositionFin" id="datePropositionFin_id">
+                <input type="date" name="datePropositionFin" id="datePropositionFin_id" class="input">
             </div>
         </div>
 
         <div class="field">
             <label class="label" for="dateVoteDebut_id">Date de début des Votes</label>
             <div class="control">
-                <input type="date" name="dateVoteDebut" id="dateVoteDebut_id">
+                <input type="date" name="dateVoteDebut" id="dateVoteDebut_id" class="input">
             </div>
             <label class="label" for="dateVoteFin_id">Date de fin des Votes</label>
             <div class="control">
-                <input type="date" name="dateVoteFin" id="dateVoteFin_id">
+                <input type="date" name="dateVoteFin" id="dateVoteFin_id" class="input">
             </div>
         </div>
 

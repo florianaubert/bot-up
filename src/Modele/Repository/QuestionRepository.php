@@ -26,19 +26,40 @@ class QuestionRepository extends AbstractRepository
         );
     }
 
-
-    /*public static function mettreAJour(Question $question) : void {
-        $sql = "UPDATE question SET commentaire = :com WHERE loginBaseDeDonnees = :id;";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = array(
-            'com' =>
-        );
-        $pdoStatement->execute($values);
-    }*/
-
     protected function getNomTable(): string
     {
         return 'question';
+    }
+
+    /**
+     * retourne la liste des questions contenant tous les mots clés dans leurs titres
+     * @param array $motsCles
+     * @return array
+     */
+    public function recupererParMotsCles(array $motsCles)
+    {
+        $nomDeTable = (new QuestionRepository())->getNomTable();
+
+        $conditions = [];
+        $params = [];
+        //cette boucle construit le tableau de conditions pour la requête
+        foreach ($motsCles as $index => $mot) {
+            $paramName = ':mot' . $index;
+            $conditions[] = "titre LIKE $paramName";
+            $params[$paramName] = '%' . $mot . '%';
+        }
+
+        //sépare toutes les conditions par des AND
+        $where = implode(' AND ', $conditions);
+        $sql = "SELECT * FROM $nomDeTable WHERE $where";
+
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $pdoStatement->execute($params);
+        $listeQuestions = array();
+        foreach ($pdoStatement as $question) {
+            $listeQuestions[] = $this->construireDepuisTableauSQL($question);
+        }
+        return $listeQuestions;
     }
 
     protected function getNomClePrimaire(): array
@@ -66,7 +87,7 @@ class QuestionRepository extends AbstractRepository
     {
         /** @var Question $objet */
         return [
-            "idQuestionTag" => $objet->getId(),
+            "idQuestionTag" => $objet->getIdQuestion(),
             "titreTag" => $objet->getTitre(),
             "commentaireTag" => $objet->getCommentaire(),
             "datePropositionDebutTag" => $objet->getDatePropositionDebut()->format('Y-m-d'),

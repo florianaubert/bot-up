@@ -4,6 +4,7 @@ namespace App\Vote\Modele\Repository;
 
 use App\Vote\Modele\DataObject\Utilisateur;
 use App\Vote\Modele\DataObject\AbstractDataObject;
+use DateTime;
 
 class UtilisateurRepository extends AbstractRepository
 {
@@ -12,6 +13,7 @@ class UtilisateurRepository extends AbstractRepository
         return new Utilisateur($objetFormatTableau['login'],
             $objetFormatTableau['nom'],
             $objetFormatTableau['prenom'],
+            new DateTime($objetFormatTableau['dateNaissance']),
             $objetFormatTableau['mdpHache'],
             $objetFormatTableau['email'],
             $objetFormatTableau['emailAValider'],
@@ -32,7 +34,7 @@ class UtilisateurRepository extends AbstractRepository
 
     /** @return string[] */
     protected function getNomsColonnes(): array {
-        return ["login", "nom", "prenom", "mdpHache", "email", "emailAValider", "nonce", "estAdmin"];
+        return ["login", "nom", "prenom", "dateNaissance","mdpHache", "email", "emailAValider", "nonce", "estAdmin"];
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array {
@@ -41,6 +43,7 @@ class UtilisateurRepository extends AbstractRepository
             "loginTag" => $objet->getLogin(),
             "nomTag" => $objet->getNom(),
             "prenomTag" => $objet->getPrenom(),
+            "dateNaissanceTag" => $objet->getDateNaissance()->format('Y-m-d'),
             "mdpHacheTag" => $objet->getMdpHache(),
             "emailTag" => $objet->getEmail(),
             "emailAValiderTag" => $objet->getEmailAValider(),

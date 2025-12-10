@@ -1,14 +1,17 @@
 <?php
 use App\Vote\Configuration\ConfigurationSite;
-/** @var int $idProposition */
+use App\Vote\Modele\DataObject\Proposition;
+
+/** @var Proposition $proposition */
+$titrePropositionHTML = htmlspecialchars($proposition->getTitreProposition());
 ?>
 <form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
     <input type="hidden" name="controleur" value="utilisateur">
     <input type="hidden" name="action" value="inscrireCoAuteur">
-    <input type="hidden" name="idProposition" value="<?= $idProposition ?>">
+    <input type="hidden" name="idProposition" value="<?= $proposition->getIdProposition() ?>">
 
     <fieldset class="box">
-        <legend class="title is-4">Inscription Co-Auteur :</legend>
+        <legend class="title is-4">Inscription Co-Auteur pour la Proposition : <?= $titrePropositionHTML ?></legend>
 
         <div class="field">
             <label class="label" for="loginCoAuteur_id">Login Co-Auteur</label>

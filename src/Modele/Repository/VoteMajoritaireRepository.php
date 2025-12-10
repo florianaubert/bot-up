@@ -81,7 +81,7 @@ class VoteMajoritaireRepository extends VoteRepository {
     }
 
     public function trieParMediane(array $votes, array $mentions) {
-        $trieParMediane = [[], [], [], [], [], [], []];
+        $trieParMediane = array_fill(0, count($mentions), []);
         foreach ($votes as $proposition => $listeVotes) {
             $medianeProposition = $this->medianeProposition($listeVotes, $mentions);
             for ($i = 0; $i < count($mentions); $i++) {
@@ -163,6 +163,43 @@ class VoteMajoritaireRepository extends VoteRepository {
 
         }
         return $trieParMention;
+    }
+
+    public function tableauResultatClassement(array $votes, int $idQuestion) : array {
+        $mentions = (new MentionRepository())->recupererMentionParQuestionEnOrdre($idQuestion);
+        $classementParMention = $this->classement($votes, $idQuestion);
+        $lignes = [];
+        $rang = 1;
+        foreach ($classementParMention as $indiceMention => $propositions) {
+            if (empty($propositions)) continue;
+            $nomsPropositions = array_keys($propositions);
+            $nbProps = count($nomsPropositions);
+            for ($i = 0; $i < $nbProps; $i++) {
+                $nom1 = $nomsPropositions[$i];
+                $votes1 = $propositions[$nom1];
+                $mediane1 = $this->medianeProposition($votes1, $mentions);
+                if ($i > 0) {
+                    $nomPrec = $nomsPropositions[$i - 1];
+                    $votesPrec = $propositions[$nomPrec];
+                    $resultatComparaison = $this->compareMediane($votes1, $votesPrec, $mentions);
+
+                    if ($resultatComparaison === 0) {
+                        $rangAffiche = $rang - 1;
+                    } else {
+                        $rangAffiche = $rang;
+                    }
+                } else {
+                    $rangAffiche = $rang;
+                }
+                $lignes[] = [
+                    'proposition' => (new PropositionRepository())->recupererParClePrimaire([$nom1])->getTitreProposition(),
+                    'rang' => $rangAffiche,
+                    'mediane' => $mediane1,
+                ];
+                $rang++;
+            }
+        }
+        return $lignes;
     }
 
 }
