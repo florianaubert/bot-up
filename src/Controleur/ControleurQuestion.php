@@ -264,15 +264,9 @@ class ControleurQuestion extends ControleurGenerique {
                 $commentaireSection = $_REQUEST['commentaireSection'][$i] ?? null;
                 $idSection = $_REQUEST['sectionId'][$i] ?? null;
 
-                if (!empty($titreSection)) {
-                    $section = new Section(
-                        $idSection,
-                        $question->getIdQuestion(),
-                        $titreSection,
-                        $commentaireSection
-                    );
-                    $sectionRepo->mettreAJour($section);
-                }
+                $section = (new SectionRepository())->recupererParClePrimaire([$idSection]);
+                $section->setCommentaireSection($commentaireSection);
+                $sectionRepo->mettreAJour($section);
             }
         }
         MessageFlash::ajouter("success", "Question modifiée");

@@ -13,7 +13,7 @@ use App\Vote\Modele\Repository\MentionRepository;
 <form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
     <input type="hidden" name="controleur" value="question">
     <input type="hidden" name="action" value="mettreAJour">
-    <input type="hidden" name="id" value="<?= htmlspecialchars($question->getIdQuestion()) ?>">
+    <input type="hidden" name="idQuestion" value="<?= htmlspecialchars($question->getIdQuestion()) ?>">
 
 
     <fieldset class="box">
