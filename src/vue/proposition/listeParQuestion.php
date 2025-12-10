@@ -1,5 +1,6 @@
 <?php
 /** @var string $sousTitre */
+/** @var string $idQuestion */
 /** @var Question $question */
 /** @var Proposition[] $propositions */
 /** @var Utilisateur $utilisateurConnecte */
@@ -45,6 +46,7 @@ foreach ($propositions as $proposition) {
 }
 
 $idQuestionURL = rawurlencode($idQuestion);
+$now = new DateTime();
 // Bouton pour créer une nouvelle proposition
 if(ConnexionUtilisateur::estParticipant($idQuestion) && $question->getDatePropositionDebut() <= $now && $question->getDatePropositionFin() >= $now) {
     echo "<a class='button is-primary mt-4' 

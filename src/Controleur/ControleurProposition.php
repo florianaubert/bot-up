@@ -12,6 +12,7 @@ use App\Vote\Modele\Repository\SectionRepository;
 use App\Vote\Modele\Repository\UtilisateurRepository;
 use App\Vote\Modele\DataObject\AbstractDataObject;
 use App\Vote\Modele\Repository\VoteMajoritaireRepository;
+use DateTime;
 
 class ControleurProposition extends ControleurGenerique {
 
@@ -51,6 +52,7 @@ class ControleurProposition extends ControleurGenerique {
             'titre' => "Liste par question",
             'sousTitre' => "Liste des propositions pour la question : $titreQuestion ?",
             'propositions' => $propositions,
+            'idQuestion' => $idQuestion,
             'question' => $question,
             'utilisateurConnecte' => $utilisateurConnecte,
             'peutVoterParProposition' => $peutVoterParProposition,
@@ -159,7 +161,11 @@ class ControleurProposition extends ControleurGenerique {
             MessageFlash::ajouter("warning", "Vous devez remplir toutes les réponses aux sections");
             self::rediriger("proposition", "afficherFormulaireCreation");
         }
-
+        $now = new DateTime();
+        if ($question->getDatePropositionDebut() <= $now && $question->getDatePropositionFin() >= $now) {
+            MessageFlash::ajouter("warning", "Vous ne pouvez créer une proposition uniquement durant la phase d'écriture");
+            self::rediriger("proposition", "afficherFormulaireCreation");
+        }
         $proposition = new Proposition(null, $idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte(), $_REQUEST['titreProposition']);
         $retour = (new PropositionRepository())->ajouter($proposition);
         if (!$retour) {

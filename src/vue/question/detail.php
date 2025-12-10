@@ -66,12 +66,6 @@ echo "<div class='buttons'><a class='button is-primary mt-4'
 href='controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion=$idQuestionURL'>
 Voir la liste des propositions</a>";
 $now = new DateTime();
-// Bouton pour créer une nouvelle proposition
-if($estParticipant && $question->getDatePropositionDebut() <= $now && $question->getDatePropositionFin() >= $now) {
-    echo "<a class='button is-primary mt-4' 
-    href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireCreation&idQuestion=$idQuestionURL'>
-    Créer une Proposition</a>";
-}
 if ($estVoteAustralien) {
     if ($estParticipant && $question->getDateVoteDebut() <= $now && $question->getDateVoteFin() >= $now) {
         if (!$aVoteAustralien) {

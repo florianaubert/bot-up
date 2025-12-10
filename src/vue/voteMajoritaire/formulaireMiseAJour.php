@@ -14,7 +14,7 @@ use App\Vote\Modele\DataObject\Mention;
     <input type='hidden' name='idProposition' value='<?php echo $idProposition; ?>'>
 
     <fieldset class="box">
-        <legend class="title is-4">Vote pour la proposition : <?= $titreProposition ?></legend>
+        <legend class="title is-4">Vote pour la proposition : <?= htmlspecialchars($titreProposition) ?></legend>
         <div class="field">
             <label class="label" for="vote">Choisissez une mention : </label>
             <div class="control">
