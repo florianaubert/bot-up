@@ -51,7 +51,7 @@ class ControleurProposition extends ControleurGenerique {
             'titre' => "Liste par question",
             'sousTitre' => "Liste des propositions pour la question : $titreQuestion ?",
             'propositions' => $propositions,
-            'idQuestion' => $idQuestion,
+            'question' => $question,
             'utilisateurConnecte' => $utilisateurConnecte,
             'peutVoterParProposition' => $peutVoterParProposition,
             'peutModifierVoteParProposition' => $peutModifierVoteParProposition,
