@@ -2,9 +2,6 @@
 
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\DataObject\Section;
-use App\Vote\Modele\Repository\QuestionRepository;
-use \App\Vote\Modele\Repository\VoteAustralienRepository;
-use \App\Vote\Lib\ConnexionUtilisateur;
 
 /** @var Question $question */
 /** @var Section[] $sections */

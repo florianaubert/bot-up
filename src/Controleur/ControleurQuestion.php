@@ -9,14 +9,19 @@ use App\Vote\Modele\DataObject\Section;
 use App\Vote\Modele\Repository\MentionRepository;
 use App\Vote\Modele\Repository\QuestionRepository;
 use App\Vote\Modele\Repository\SectionRepository;
-use App\Vote\Modele\Repository\UtilisateurRepository;
 use App\Vote\Modele\Repository\VoteAustralienRepository;
-use App\Vote\Modele\DataObject\AbstractDataObject;
+use App\Vote\Service\Service;
+use DateMalformedStringException;
 use DateTime;
 
 class ControleurQuestion extends ControleurGenerique {
 
-    public static function afficherListe() : void {
+    /**
+     * affiche la liste de toutes les questions
+     * @return void
+     */
+    public static function afficherListe() : void
+    {
         /** @var Question[] $questions */
         $recherche = isset($_GET['recherche']) ? trim($_GET['recherche']) : '';
         //$recherche = $_GET['recherche'];
@@ -38,56 +43,76 @@ class ControleurQuestion extends ControleurGenerique {
             ['title' => 'Accueil', 'url' => null],
         ];
 
-        self::afficherVue('vueGenerale.php', [
+        self::afficherVueGenerale([
             'titre' => 'Liste des questions',
             'sousTitre' => 'Liste de toutes les questions',
             'questions' => $questions,
             'cheminCorpsVue' => 'question/liste.php',
-            'estAdmin' => ConnexionUtilisateur::estAdministrateur(),
-            'aLoginInconnu' => self::aLoginInconnu(),
-            'estOrga' => $estOrga,
             'breadcrumbs' => $breadcrumbs,
+            'estAdmin' => ConnexionUtilisateur::estAdministrateur(),
+            'aLoginInconnu' => Service::aLoginInconnu(),
+            'estOrga' => $estOrga,
         ]);
     }
 
+    /**
+     * affiche la liste des questions créées par l'utilisateur connecté
+     * affiche le formulaire de connexion si l'utilisateur n'est pas connecté
+     * affiche la liste de toutes les questions si l'utilisateur n'a pas créé de question
+     * @return void
+     */
     public static function afficherListeUtilisateur() : void {
-        self::verifierConnexion();
-        $questions = (new QuestionRepository())->recupererParLoginOrganisateur(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        ControleurGenerique::verifierConnexion();
+        /** @var Question[] $questions */
+        $questions = (new QuestionRepository())->recupererParLoginOrganisateur(
+            ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        // récupère toutes les questions de la base de données dont l'organisateur est l'utilisateur connecté
         if($questions == []) {
             MessageFlash::ajouter("warning", "Vous n'avez pas créé de question.");
-            self::rediriger("question", "afficherListe");
+            self::redirigerVersVueListeQuestions();
         }
-        $estOrga = self::estOrgaQuestion($questions);
+        $estOrga = Service::estOrgaQuestion($questions);
 
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'null'],
         ];
 
-        self::afficherVue('vueGenerale.php', [
+        self::afficherVueGenerale([
             'titre' => 'Liste des questions d\'un utilisateur',
             'sousTitre' => 'Liste de toutes vos questions',
             'questions' => $questions,
             'cheminCorpsVue' => 'question/liste.php',
             'breadcrumbs' => $breadcrumbs,
             'estAdmin' => ConnexionUtilisateur::estAdministrateur(),
-            'aLoginInconnu' => self::aLoginInconnu(),
+            'aLoginInconnu' => Service::aLoginInconnu(),
             'estOrga' => $estOrga
         ]);
     }
 
+    /**
+     * affiche la page de détail d'une question
+     * affiche la liste de toutes les questions si l'id de la question n'est pas dans le query string, est nul
+     * ou si il n'y a pas de question correspondant à cet id
+     * @return void
+     */
     public static function afficherDetail() : void {
-        self::verifierIdQuestion();
+        ControleurGenerique::verifierIdQuestion();
+        /** @var int $idQuestion */
         $idQuestion = $_REQUEST['idQuestion'];
+        /** @var Question $question */
         $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
+        ControleurGenerique::verifierQuestionExiste($question);
+        /** @var Section[] $sections */
         $sections = (new SectionRepository())->recupererParQuestion($idQuestion);
-        self::verfierQuestionExiste($question);
-        $estVoteAustralien = (new QuestionRepository())->recupererParClePrimaire([$idQuestion])->getTypeScrutin() == "vote_australien";
-        $aVoteAustralien = ConnexionUtilisateur::estConnecte() && $estVoteAustralien && (new VoteAustralienRepository())->aVotePourQuestion($idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        $estVoteAustralien = $question->getTypeScrutin() == "vote_australien";
+        $aVoteAustralien = ConnexionUtilisateur::estConnecte() && $estVoteAustralien &&
+            (new VoteAustralienRepository())->aVotePourQuestion($idQuestion,
+                ConnexionUtilisateur::getLoginUtilisateurConnecte());
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
             ['title' => "Détail Question", 'url' => "null"]
         ];
-        self::afficherVue('vueGenerale.php', [
+        self::afficherVueGenerale([
             'titre' => 'Détail d\'une Question',
             'cheminCorpsVue' => 'question/detail.php',
             'question' => $question,
@@ -99,72 +124,95 @@ class ControleurQuestion extends ControleurGenerique {
         ]);
     }
 
+    /**
+     * affiche le formulaire de création d'une question
+     * affiche le formulaire de connexion si l'utilisateur n'est pas connecté
+     * @return void
+     */
     public static function afficherFormulaireCreation() : void {
-        self::verifierConnexion();
+        ControleurGenerique::verifierConnexion();
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
             ['title' => "Formulaire Création Question", 'url' => "null"]
         ];
-        self::afficherVue('vueGenerale.php',
-            ['titre' => 'Formulaire de création d\'une question',
+        self::afficherVueGenerale([
+            'titre' => 'Formulaire de création d\'une question',
             'cheminCorpsVue' => 'question/formulaireCreation.php',
             'breadcrumbs' => $breadcrumbs,
             ]);
     }
 
+    /**
+     * crée une question avec tous les paramètres passés dans le query string et d'oragnisateur l'utilisateur connecté
+     * affiche le formulaire de création d'une question si un des éléments requis à la création est manquant
+     * ou non conforme
+     * affiche le formulaire de connexion si l'utilisateur n'est pas connecté
+     * @return void
+     * @throws DateMalformedStringException
+     */
     public static function creerDepuisFormulaire() : void {
-        self::verifierConnexion();
-        if (!isset($_REQUEST['titre']) || $_REQUEST['titre'] == null) {
-            MessageFlash::ajouter("warning", "Vous n'avez pas saisi de titre");
-            self::rediriger("question", "afficherFormulaireCreation");
+        ControleurGenerique::verifierConnexion();
+        if (Service::absentDansQueryStringOuNul('titre')) {
+            self::redirigerVersFormulaireCreationQuestion("Vous n'avez pas saisi de titre");
         }
-        if (!isset($_REQUEST['typeScrutin']) || $_REQUEST['typeScrutin'] == null) {
-            MessageFlash::ajouter("warning", "Vous n'avez pas saisi de type scrutin");
-            self::rediriger("question", "afficherFormulaireCreation");
+        if (Service::absentDansQueryStringOuNul('typeScrutin')) {
+            self::redirigerVersFormulaireCreationQuestion("Vous n'avez pas saisi de type scrutin");
         }
         $typeScrutin = $_REQUEST['typeScrutin'];
         if($typeScrutin != 'jugement_majoritaire' && $typeScrutin != 'vote_australien') {
-            MessageFlash::ajouter("warning", "Le type de scrutin n'est pas conforme");
-            self::rediriger("question", "afficherFormulaireCreation");
+            self::redirigerVersFormulaireCreationQuestion("Le type de scrutin n'est pas conforme");
         }
         if($typeScrutin == 'jugement_majoritaire' &&
-            (!isset($_REQUEST['mention']) || !is_array($_REQUEST['mention']) || count($_REQUEST['mention']) < 2)) {
-            MessageFlash::ajouter("warning", "Il faut au moins deux mentions");
-            self::rediriger("question", "afficherFormulaireCreation");
+            (!Service::presentDansQueryStringEtArray('mention') || count($_REQUEST['mention']) < 2)) {
+            self::redirigerVersFormulaireCreationQuestion("Il faut au moins deux mentions");
         }
-        if (strtotime($_REQUEST['datePropositionDebut']) < time()) {
-            MessageFlash::ajouter("warning", "La date de début de proposition ne peut pas être antérieure à la date actuelle");
-            self::rediriger("question", "afficherFormulaireCreation");
+        if(Service::absentDansQueryStringOuNul('datePropositionDebut')) {
+            self::redirigerVersFormulaireCreationQuestion("Vous n'avez pas choisi de date de début des propositions");
         }
-        if (strtotime($_REQUEST['datePropositionDebut']) >= strtotime($_REQUEST['datePropositionFin'])) {
-            MessageFlash::ajouter("warning", "La date de début de proposition doit être avant la date de fin");
-            self::rediriger("question", "afficherFormulaireCreation");
+        $datePropositionDebut = $_REQUEST['datePropositionDebut'];
+        if(Service::absentDansQueryStringOuNul('datePropositionFin')) {
+            self::redirigerVersFormulaireCreationQuestion("Vous n'avez pas choisi de date de fin des propositions");
         }
-        if (strtotime($_REQUEST['dateVoteDebut']) >= strtotime($_REQUEST['dateVoteFin'])) {
-            MessageFlash::ajouter("warning", "La date de début de vote doit être avant la date de fin");
-            self::rediriger("question", "afficherFormulaireCreation");
+        $datePropositionFin = $_REQUEST['datePropositionFin'];
+        if(Service::absentDansQueryStringOuNul('dateVoteDebut')) {
+            self::redirigerVersFormulaireCreationQuestion("Vous n'avez pas choisi de date de début des votes");
         }
-        if (strtotime($_REQUEST['datePropositionFin']) >= strtotime($_REQUEST['dateVoteDebut'])) {
-            MessageFlash::ajouter("warning", "La phase de proposition doit être avant la phase de vote");
-            self::rediriger("question", "afficherFormulaireCreation");
+        $dateVoteDebut = $_REQUEST['dateVoteDebut'];
+        if(Service::absentDansQueryStringOuNul('dateVoteFin')) {
+            self::redirigerVersFormulaireCreationQuestion("Vous n'avez pas choisi de date de fin des votes");
+        }
+        $dateVoteFin = $_REQUEST['dateVoteFin'];
+
+        if(Service::comparerDates(time(), $datePropositionDebut)) {
+            self::redirigerVersFormulaireCreationQuestion("La date de début de proposition ne peut pas être antérieure 
+            à la date actuelle");
+        }
+        if(Service::comparerDates($datePropositionDebut, $datePropositionFin)) {
+            self::redirigerVersFormulaireCreationQuestion("La date de début de proposition doit être avant la 
+            date de fin");
+        }
+        if(Service::comparerDates($dateVoteDebut, $dateVoteFin)) {
+            self::redirigerVersFormulaireCreationQuestion("La date de début de vote doit être avant la date de fin");
+        }
+        if(Service::comparerDates($datePropositionFin, $dateVoteDebut)) {
+            self::redirigerVersFormulaireCreationQuestion("La phase de proposition doit être avant la phase de vote");
         }
 
         $question = new Question(null,$_REQUEST['titre'], $_REQUEST['commentaire'],
-            new DateTime($_REQUEST['datePropositionDebut']), new DateTime($_REQUEST['datePropositionFin']),
-            new DateTime($_REQUEST['dateVoteDebut']), new DateTime($_REQUEST['dateVoteFin']), $_REQUEST['typeScrutin'],
+            new DateTime($datePropositionDebut), new DateTime($datePropositionFin),
+            new DateTime($dateVoteDebut), new DateTime($dateVoteFin), $typeScrutin,
             isset($_REQUEST['afficherClassement']) ? 1 : 0, ConnexionUtilisateur::getLoginUtilisateurConnecte());
         $retour = (new QuestionRepository())->ajouter($question);
 
-        if (!$retour) {
-            MessageFlash::ajouter("warning", "Question non créée");
-            self::rediriger("question", "afficherFormulaireCreation");
+        if(!$retour) {
+            self::redirigerVersFormulaireCreationQuestion("Question non créée");
         }
+        $idQuestion = $question->getIdQuestion();
 
-        if (
-            isset($_REQUEST['section']) && is_array($_REQUEST['section']) &&
-            isset($_REQUEST['commentaireSection']) && is_array($_REQUEST['commentaireSection'])
+        if(
+            Service::presentDansQueryStringEtArray('section') &&
+            Service::presentDansQueryStringEtArray('commentaireSection')
         ) {
-            $idQuestion = $question->getIdQuestion();
             foreach ($_REQUEST['section'] as $i => $titreSection) {
                 $commentaire = $_REQUEST['commentaireSection'][$i] ?? null;
                 if (!empty($titreSection)) {
@@ -181,10 +229,9 @@ class ControleurQuestion extends ControleurGenerique {
 
 
         if (
-            $typeScrutin === 'jugement_majoritaire' &&
-            isset($_REQUEST['mention']) && is_array($_REQUEST['mention'])
+            $typeScrutin == 'jugement_majoritaire' &&
+            Service::presentDansQueryStringEtArray('mention')
         ) {
-            $idQuestion = $question->getIdQuestion();
             foreach ($_REQUEST['mention'] as $ordre => $nomMention) {
                 $nomMention = trim($nomMention);
                 if (!empty($nomMention)) {
@@ -198,29 +245,38 @@ class ControleurQuestion extends ControleurGenerique {
         self::rediriger("question", "afficherListeUtilisateur");
     }
 
-    public static function supprimer(){
-        self::verifierConnexion();
-        self::verifierIdQuestion();
+    /**
+     * supprime la question à partir de l'idQuestion du query string
+     * affiche le formulaire de connexion si l'utilisateur n'est pas connecté
+     * affiche la liste de toutes les questions si le champ idQuestion n'est pas dans le query string ou est nul
+     * si le champ idQuestion du query string ne correspond à aucune question de la base de données
+     * ou si l'utilisateur n'est ni l'organisateur de la question ni administrateur
+     * @return void
+     */
+    public static function supprimer() : void{
+        ControleurGenerique::verifierConnexionEtIdQuestion();
         $idQuestion = $_REQUEST['idQuestion'];
         $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
-        self::verfierQuestionExiste($question);
-        self::verifierOrganisateur($idQuestion);
-        self::verifierLogin();
+        ControleurGenerique::verifierQuestionExiste($question);
+        ControleurGenerique::verifierOrganisateur($idQuestion);
+        ControleurGenerique::verifierAdministrateurLogin();
         (new QuestionRepository())->supprimerParLogin([$idQuestion]);
         MessageFlash::ajouter("success", "Question supprimée");
-        self::rediriger("question", "afficherListe");
+        self::redirigerVersVueListeQuestions();
     }
 
-    public static function afficherFormulaireMiseAJour(){
-        self::verifierConnexion();
-        if(!isset($_REQUEST['idQuestion']) || $_REQUEST['idQuestion'] == null) {
-            MessageFlash::ajouter("warning", "Vous n'avez pas saisi d'id");
-            self::rediriger("question", "afficherListe");
-        }
+    /**
+     * affiche le formulaire de mise à jour d'une question
+     * affiche le formulaire de connexion si l'utilisateur n'est pas connecté
+     * affiche la liste de toutes les questions si l'utilisateur n'est ni l'organisateur de la question ni administrateur
+     * @return void
+     */
+    public static function afficherFormulaireMiseAJour() : void{
+        ControleurGenerique::verifierConnexionEtIdQuestion();
         $idQuestion = $_REQUEST['idQuestion'];
-        self::verifierOrganisateur($idQuestion);
-        self::verifierLogin();
-        $question =  (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
+        ControleurGenerique::verifierOrganisateur($idQuestion);
+        ControleurGenerique::verifierAdministrateurLogin();
+        $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
         $sections = (new SectionRepository())->recupererParQuestion($idQuestion);
         $mentions = (new MentionRepository())->recupererMentionParQuestionEnOrdre($idQuestion);
 
@@ -229,7 +285,7 @@ class ControleurQuestion extends ControleurGenerique {
             ['title' => "Formulaire Modification Question", 'url' => "null"]
         ];
 
-        self::afficherVue('vueGenerale.php',[
+        self::afficherVueGenerale([
             'titre' => 'Formulaire de modification',
             'question' => $question,
             'sections' => $sections,
@@ -239,24 +295,30 @@ class ControleurQuestion extends ControleurGenerique {
         ]);
     }
 
-    public static function mettreAJour(){
-        self::verifierConnexion();
-        if(!isset($_REQUEST['idQuestion']) || $_REQUEST['idQuestion'] == null) {
-            MessageFlash::ajouter("warning", "Vous n'avez pas saisi d'id");
-            self::rediriger("question", "afficherListe");
-        }
+    /**
+     * mets à jour la question à partir des informations du query string
+     * affiche le formulaire de connexion si l'utilisateur n'est pas connecté
+     * affiche la liste de toutes les questions si le champ idQuestion n'est pas dans le query string ou est nul
+     * ou si l'utilisateur n'est ni l'organisateur de la question ni administrateur
+     * @return void
+     */
+    public static function mettreAJour() : void{
+        ControleurGenerique::verifierConnexionEtIdQuestion();
+        /** @var int $idQuestion */
         $idQuestion = $_REQUEST['idQuestion'];
-        self::verifierOrganisateur($idQuestion);
-        self::verifierLogin();
+        ControleurGenerique::verifierOrganisateur($idQuestion);
+        ControleurGenerique::verifierAdministrateurLogin();
 
         /** @var Question $question */
         $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
-        $question->setCommentaire($_REQUEST['commentaire'] ?? "");
+        if(!Service::absentDansQueryStringOuNul('commentaire')) {
+            $question->setCommentaire($_REQUEST['commentaire']);
+        }
         (new QuestionRepository())->mettreAJour($question);
 
         if (
-            isset($_REQUEST['titreSection']) && is_array($_REQUEST['titreSection']) &&
-            isset($_REQUEST['commentaireSection']) && is_array($_REQUEST['commentaireSection'])
+            Service::presentDansQueryStringEtArray('titreSection') &&
+            Service::presentDansQueryStringEtArray('commentaireSection')
         ) {
             $sectionRepo = new SectionRepository();
 
@@ -270,53 +332,19 @@ class ControleurQuestion extends ControleurGenerique {
             }
         }
         MessageFlash::ajouter("success", "Question modifiée");
-        self::rediriger("question", "afficherListe");
+        self::redirigerVersVueListeQuestions();
     }
 
-    public static function verifierIdQuestion(): void
+    /**
+     * redirige vers le formulaire de création d'une question et crée un MesssageFlash à partir du string passé en
+     * paramètre
+     * @param string $message message du MessageFlash
+     * @return void
+     */
+    public static function redirigerVersFormulaireCreationQuestion(string $message) : void
     {
-        if (!isset($_REQUEST['idQuestion']) || $_REQUEST['idQuestion'] == "") {
-            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
-            self::rediriger("question", "afficherListe");
-        }
-    }
-
-    public static function estOrgaQuestion(array $questions): array
-    {
-        $estOrga = [];
-        for ($i = 0; $i < sizeof($questions); $i++) {
-            $estOrga[$i] = ConnexionUtilisateur::estOrganisateur($questions[$i]->getIdQuestion());
-        }
-        return $estOrga;
-    }
-
-    public static function aLoginInconnu(): bool
-    {
-        return (new UtilisateurRepository())->recupererParClePrimaire([ConnexionUtilisateur::getLoginUtilisateurConnecte()]) == null;
-    }
-
-    public static function verfierQuestionExiste(?AbstractDataObject $question): void
-    {
-        if ($question == null) {
-            MessageFlash::ajouter("danger", "La question n'existe pas");
-            self::rediriger("question", "afficherListe");
-        }
-    }
-
-    public static function verifierOrganisateur(mixed $idQuestion): void
-    {
-        if (!ConnexionUtilisateur::estAdministrateur() && !ConnexionUtilisateur::estOrganisateur($idQuestion)) {
-            MessageFlash::ajouter("warning", "Vous n'êtes pas l'organisateur de cette question");
-            self::rediriger("question", "afficherListe");
-        }
-    }
-
-    public static function verifierLogin(): void
-    {
-        if (ConnexionUtilisateur::estAdministrateur() && self::aLoginInconnu()) {
-            MessageFlash::ajouter("warning", "Login incconu.");
-            self::rediriger("question", "afficherListe");
-        }
+        MessageFlash::ajouter("warning", $message);
+        self::rediriger("question", "afficherFormulaireCreation");
     }
 
 }
