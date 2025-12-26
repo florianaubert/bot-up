@@ -4,40 +4,43 @@ namespace App\Vote\Controleur;
 
 use App\Vote\Lib\ConnexionUtilisateur;
 use App\Vote\Lib\MessageFlash;
+use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\DataObject\VoteMajoritaire;
 use App\Vote\Modele\Repository\MentionRepository;
 use App\Vote\Modele\Repository\PropositionRepository;
 use App\Vote\Modele\Repository\QuestionRepository;
-use App\Vote\Modele\Repository\UtilisateurRepository;
 use App\Vote\Modele\Repository\VoteMajoritaireRepository;
+use App\Vote\Service\Service;
 
 class ControleurVoteMajoritaire extends ControleurGenerique {
 
+    /**
+     * affiche le formulaire de création d'un vote australien ou bien la liste de toutes les questions
+     * si les informations requises ne sont pas conformes
+     * @return void
+     */
     public static function afficherFormulaireCreation() : void {
-        self::verifierConnexion();
-        if(!isset($_REQUEST['idProposition']) || $_REQUEST['idProposition'] == "") {
-            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de proposition");
-            self::rediriger("question", "afficherListe");
-        }
+        ControleurGenerique::verifierConnexionEtIdProposition();
         $idProposition = $_REQUEST['idProposition'];
-        if((new PropositionRepository())->recupererParClePrimaire([$idProposition]) == null) {
-            MessageFlash::ajouter("warning", "Proposition inexistante");
-            self::rediriger("question", "afficherListe");
-        }
+        /** @var Question $question */
+        $proposition = (new PropositionRepository())->recupererParClePrimaire([$idProposition]);
+        self::verifierPropositionExiste($proposition);
         $idQuestion = (new PropositionRepository())->recupererIdQuestion($idProposition);
         $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
+
         if($question->getTypeScrutin() != 'jugement_majoritaire') {
             MessageFlash::ajouter("warning", "Il ne s'agit pas du bon type de vote");
-            self::rediriger("question", "afficherListe");
+            self::redirigerVersVueListeQuestions(); // redirige vers la vue de liste des questions
         }
         if(!ConnexionUtilisateur::estParticipant($idQuestion)) {
             MessageFlash::ajouter("warning", "Vous ne pouvez pas participer au vote");
-            self::rediriger("question", "afficherListe");
+            self::redirigerVersVueListeQuestions(); // redirige vers la vue de liste des questions
         }
         if((new VoteMajoritaireRepository())->aVote($idProposition, ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("warning", "Vous avez déjà voté pour cette proposition");
-            self::rediriger("question", "afficherListe");
+            self::redirigerVersVueListeQuestions(); // redirige vers la vue de liste des questions
         }
+
         $mentions = (new MentionRepository())->recupererMentionParQuestionEnOrdre($idQuestion);
 
         $idQuestionURL = rawurlencode($idQuestion);
@@ -48,8 +51,8 @@ class ControleurVoteMajoritaire extends ControleurGenerique {
             ['title' => "Formulaire Vote Question", 'url' => "null"],
         ];
 
-        self::afficherVue('vueGenerale.php',
-            ['titre' => 'Formulaire de vote',
+        self::afficherVueGenerale([
+            'titre' => 'Formulaire de vote',
             'cheminCorpsVue' => 'voteMajoritaire/formulaireCreation.php',
             "idProposition" => $idProposition,
             "titreProposition" => (new PropositionRepository())->recupererParClePrimaire([$idProposition])->getTitreProposition(),
@@ -59,69 +62,65 @@ class ControleurVoteMajoritaire extends ControleurGenerique {
         ]);
     }
 
+    /**
+     * crée un vote australien ou bien affiche la liste de toutes les questions
+     * si les informations requises ne sont pas conformes
+     * @return void
+     */
     public static function creerDepuisFormulaire() : void {
-        self::verifierConnexion();
-        if (!isset($_REQUEST['idQuestion']) || $_REQUEST['idQuestion'] == "") {
-            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
-            self::rediriger("question", "afficherListe");
-        }
+        ControleurGenerique::verifierConnexionEtIdQuestion();
         $idQuestion = $_REQUEST['idQuestion'];
-        if((new QuestionRepository())->recupererParClePrimaire([$idQuestion]) == null) {
-            MessageFlash::ajouter("warning", "Question inexistante");
-            self::rediriger("question", "afficherListe");
-        }
+        /** @var Question $question */
         $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
+        self::verifierQuestionExiste($question);
+
         if($question->getTypeScrutin() != 'jugement_majoritaire') {
             MessageFlash::ajouter("warning", "Il ne s'agit pas du bon type de vote");
-            self::rediriger("question", "afficherListe");
+            self::redirigerVersVueListeQuestions(); // redirige vers la vue de liste des questions
         }
         if(!ConnexionUtilisateur::estParticipant($idQuestion)) {
             MessageFlash::ajouter("warning", "Vous ne pouvez pas participer au vote");
-            self::rediriger("question", "afficherListe");
+            self::redirigerVersVueListeQuestions(); // redirige vers la vue de liste des questions
         }
-        if (!isset($_REQUEST['idProposition']) || $_REQUEST['idProposition'] == "") {
-            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de proposition");
-            self::rediriger("question", "afficherListe");
-        }
+        self::verifierIdProposition();
         $idProposition = $_REQUEST['idProposition'];
-        if((new PropositionRepository())->recupererParClePrimaire([$idProposition]) == null) {
-            MessageFlash::ajouter("warning", "Proposition inexistante");
-            self::rediriger("question", "afficherListe");
-        }
+        $proposition = (new PropositionRepository())->recupererParClePrimaire([$idProposition]);
+        self::verifierPropositionExiste($proposition);
         if((new VoteMajoritaireRepository())->aVote($idProposition, ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("warning", "Vous avez déjà voté pour cette proposition");
-            self::rediriger("question", "afficherListe");
+            self::redirigerVersVueListeQuestions(); // redirige vers la vue de liste des questions
         }
-        if (!isset($_REQUEST['vote']) || $_REQUEST['vote'] == "") {
+        if (Service::absentDansQueryStringOuNul('vote')) {
             MessageFlash::ajouter("warning", "Vous n'avez pas attribué de mention");
-            self::rediriger("voteMajoritaire", "afficherFormulaireCreation", ['idProposition' => $idProposition]);
+            self::redirigerVersFormulaireCreationVoteMajoritaire($idProposition);
         }
         $mention = (new MentionRepository())->recupererIdMention($idQuestion, $_REQUEST['vote']);
         if (is_null($mention)) {
             MessageFlash::ajouter("warning", "Vote inconnu");
-            self::rediriger("voteMajoritaire", "afficherFormulaireCreation");
+            self::redirigerVersFormulaireCreationVoteMajoritaire($idProposition);
         }
         $vote = new VoteMajoritaire($idProposition, $mention->getIdMention(), ConnexionUtilisateur::getLoginUtilisateurConnecte());
         $retour = (new VoteMajoritaireRepository())->ajouter($vote);
         if (!$retour) {
             MessageFlash::ajouter("warning", "Vote non enregistré");
-            self::rediriger("proposition", "afficherFormulaireCreation");
+            self::redirigerVersFormulaireCreationProposition();
         }
         MessageFlash::ajouter("success", "Le vote a bien été enregistré");
-        self::rediriger("proposition", "afficherListeParQuestion",['idQuestion'=>$idQuestion]);
+        self::redirigerVersListePropositionsParQuestion($idQuestion);
     }
 
+    /**
+     * affiche le résultat d'une question
+     * affiche la liste de toutes les questions si le paramètre idQuestion du query string n'est pas conforme
+     * ou s'il ne correspond à aucune question de la BDD
+     * @return void
+     */
     public static function afficherResultat() : void {
-        if (!isset($_REQUEST['idQuestion']) || $_REQUEST['idQuestion'] == "") {
-            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de question");
-            self::rediriger("question", "afficherListe");
-        }
+        self::verifierIdQuestion();
         $idQuestion = $_REQUEST['idQuestion'];
+        /** @var Question $question */
         $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
-        if ($question === null) {
-            MessageFlash::ajouter("warning", "Question inexistante");
-            self::rediriger("question", "afficherListe");
-        }
+        self::verifierQuestionExiste($question);
         $afficherClassement = $question->getAfficherClassement();
         $mentions = (new MentionRepository())->recupererMentionParQuestionEnOrdre($idQuestion);
         $voteRepo = new VoteMajoritaireRepository();
@@ -133,7 +132,7 @@ class ControleurVoteMajoritaire extends ControleurGenerique {
             ['title' => "Détail Question", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
             ['title' => "Résultat Question", 'url' => "null"],
         ];
-        self::afficherVue('vueGenerale.php', [
+        self::afficherVueGenerale([
             'titre' => 'Résultats',
             'cheminCorpsVue' => 'voteMajoritaire/resultat.php',
             "afficherClassement" => $afficherClassement,
@@ -141,6 +140,16 @@ class ControleurVoteMajoritaire extends ControleurGenerique {
             "mentions" => $mentions,
             'breadcrumbs' => $breadcrumbs,
         ]);
+    }
+
+    /**
+     * redirige vers le formulaire de création d'un vote majoriataire
+     * @param int $idProposition
+     * @return void
+     */
+    public static function redirigerVersFormulaireCreationVoteMajoritaire(int $idProposition): void
+    {
+        self::rediriger("voteMajoritaire", "afficherFormulaireCreation", ['idProposition' => $idProposition]);
     }
 
     public static function afficherFormulaireMiseAJour(){

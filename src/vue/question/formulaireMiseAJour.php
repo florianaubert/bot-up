@@ -7,7 +7,6 @@ use App\Vote\Modele\DataObject\Mention;
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\DataObject\Section;
 use App\Vote\Configuration\ConfigurationSite;
-use App\Vote\Modele\Repository\MentionRepository;
 
 ?>
 <form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
