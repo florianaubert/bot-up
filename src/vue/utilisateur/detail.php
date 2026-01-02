@@ -61,3 +61,46 @@ $loginURL = urlencode($login);
         </div>
     </div>
 </div>
+
+<div class="custom-modal" id="deleteModal">
+    <div class="custom-modal-backdrop"></div>
+    <div class="custom-modal-card">
+        <h2 class="custom-modal-title">Supprimer le compte</h2>
+        <p class="custom-modal-text">
+            Êtes-vous sûr de vouloir supprimer ce compte&nbsp;?
+        </p>
+        <div class="custom-modal-buttons">
+            <button class="btn-secondary" id="deleteModalCancel">Annuler</button>
+            <a class="btn-danger"
+               id="deleteModalConfirm"
+               href="controleurFrontal.php?controleur=utilisateur&action=supprimer&login=<?= $loginURL ?>">
+                Confirmer
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const modal   = document.getElementById("deleteModal");
+        const openBtn = document.getElementById("openDeleteModal");
+        const cancel  = document.getElementById("deleteModalCancel");
+        const backdrop= document.querySelector("#deleteModal .custom-modal-backdrop");
+
+        function openModal() {
+            modal.classList.add("is-active");
+        }
+
+        function closeModal() {
+            modal.classList.remove("is-active");
+        }
+
+        openBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            openModal();
+        });
+
+        cancel.addEventListener("click", closeModal);
+        backdrop.addEventListener("click", closeModal);
+    });
+</script>
