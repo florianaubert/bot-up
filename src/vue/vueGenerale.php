@@ -49,26 +49,16 @@ else {
                 <a class="navbar-item" href="controleurFrontal.php?controleur=question&action=afficherListe">Liste des Questions</a>
                 <?= $boutonGestion ?>
                 <div class="navbar-item">
-                <?php if (isset($breadcrumbs) && is_array($breadcrumbs)): ?>
-                    <nav class="breadcrumb" aria-label="breadcrumbs">
-                        <ul>
-                            <?php foreach ($breadcrumbs as $index => $crumb): ?>
-                                <?php if (!empty($crumb['url']) && $index < count($breadcrumbs) - 1): ?>
-                                    <li><a class="navbar-item" href="<?= htmlspecialchars($crumb['url']) ?>"><?= htmlspecialchars($crumb['title']) ?></a></li>
-                                <?php else: ?>
-                                    <li class="is-active"><a class="navbar-item" href="#" aria-current="page"><?= htmlspecialchars($crumb['title']) ?></a></li>
-                                <?php endif; ?>
-                            <?php endforeach; ?>
-                        </ul>
-                    </nav>
-                <?php endif; ?>
+
                 </div>
 
             </div>
             <div class="navbar-end">
+                <?php if (ConnexionUtilisateur::estConnecte()): ?>
                 <p class="navbar-item">
                     <?=$loginHTML?>
                 </p>
+                <?php endif; ?>
                 <a class="navbar-item" href ="<?=$lienProfil?>">
                     <img src=<?= $imageProfil ?> alt="<?=$altProfil?>" width="18">
                 </a>
@@ -78,6 +68,23 @@ else {
             </div>
         </div>
     </nav>
+
+    <?php if (isset($breadcrumbs) && is_array($breadcrumbs)): ?>
+        <div class="breadcrumb-container">
+            <nav class="breadcrumb" aria-label="breadcrumbs">
+                <ul>
+                    <?php foreach ($breadcrumbs as $index => $crumb): ?>
+                        <?php if (!empty($crumb['url']) && $index < count($breadcrumbs) - 1): ?>
+                            <li><a class="navbar-item" href="<?= htmlspecialchars($crumb['url']) ?>"><?= htmlspecialchars($crumb['title']) ?></a></li>
+                        <?php else: ?>
+                            <li class="is-active"><a href="#" aria-current="page"><?= htmlspecialchars($crumb['title']) ?></a></li>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </ul>
+            </nav>
+        </div>
+    <?php endif; ?>
+
     <div>
         <?php
         /** @var string[][] $messagesFlash */

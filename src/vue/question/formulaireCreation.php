@@ -1,137 +1,226 @@
 <?php
 use App\Vote\Configuration\ConfigurationSite;
 ?>
-<form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
-    <input type="hidden" name="controleur" value="question">
-    <input type="hidden" name="action" value="creerDepuisFormulaire">
+<div class="columns is-centered">
+    <div class="column is-8-desktop is-10-tablet">
+        <form method="<?= ConfigurationSite::getDebug()?"get":"post"?>" action="controleurFrontal.php">
+            <input type="hidden" name="controleur" value="question">
+            <input type="hidden" name="action" value="creerDepuisFormulaire">
 
-    <fieldset class="box">
-        <legend class="title is-4">Création d'une question :</legend>
+            <fieldset class="box form-container">
+                <legend class="title is-4">Créer une nouvelle question</legend>
 
-        <div class="field">
-            <label class="label" for="titre_id">Titre</label>
-            <div class="control">
-                <input class="input" type="text" placeholder="Énoncé de la question" name="titre" id="titre_id" required>
-            </div>
-        </div>
+                <div class="section-box mb-5">
+                    <span class="section-number">1</span>
+                    <h3 class="section-title">Informations Générales</h3>
 
+                    <div class="field">
+                        <label class="label" for="titre_id">Titre de la question</label>
+                        <div class="control has-icons-left">
+                            <input class="input is-medium" type="text" placeholder="Ex: Quel plat préférez-vous ?"
+                                   name="titre" id="titre_id" required>
+                        </div>
+                    </div>
 
-        <div id="sections">
-            <div class="field">
-                <label class="label" for="section_1">Section</label>
-                <div class="control">
-                    <textarea class="textarea" placeholder="Section attendu" name="section[]" id="section_1" rows="3" required></textarea>
+                    <div class="field">
+                        <label class="label" for="commentaire_id">Description / Commentaire</label>
+                        <div class="control">
+                            <textarea class="textarea" placeholder="Détails supplémentaires pour les participants"
+                                      name="commentaire" id="commentaire_id" rows="3"></textarea>
+                        </div>
+                    </div>
                 </div>
-                <label class="label" for="commentaire_1">Commentaire</label>
-                <div class="control">
-                    <textarea class="textarea" placeholder="Commentaire Section" name="commentaireSection[]" id="commentaire_1" rows="3"></textarea>
+
+                <div class="section-box mb-5">
+                    <span class="section-number">2</span>
+                    <h3 class="section-title">Calendrier</h3>
+
+                    <div class="columns">
+                        <div class="column is-6">
+                            <div class="field">
+                                <label class="label">Phase de Propositions</label>
+                                <div class="control mb-2">
+                                    <label class="label is-small has-text-grey">Début</label>
+                                    <input type="date" name="datePropositionDebut" id="datePropositionDebut_id"
+                                           class="input">
+                                </div>
+                                <div class="control">
+                                    <label class="label is-small has-text-grey">Fin</label>
+                                    <input type="date" name="datePropositionFin" id="datePropositionFin_id"
+                                           class="input">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="column is-6">
+                            <div class="field">
+                                <label class="label">Phase de Votes</label>
+                                <div class="control mb-2">
+                                    <label class="label is-small has-text-grey">Début</label>
+                                    <input type="date" name="dateVoteDebut" id="dateVoteDebut_id" class="input">
+                                </div>
+                                <div class="control">
+                                    <label class="label is-small has-text-grey">Fin</label>
+                                    <input type="date" name="dateVoteFin" id="dateVoteFin_id" class="input">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-        </div>
+                <div class="section-box mb-5">
+                    <span class="section-number">3</span>
+                    <h3 class="section-title">Sections</h3>
 
-        <button type="button" onclick="ajouterSection()" class="button is-primary mt-3">Ajouter section</button>
+                    <div id="sections-container">
+                        <div class="box has-background-light mb-4" id="section-box-1">
+                            <div class="field">
+                                <label class="label" for="section_1">Section 1</label>
+                                <div class="control">
+                                    <input class="input" type="text" placeholder="Titre de la section" name="section[]"
+                                           id="section_1" required>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label class="label" for="commentaire_1">Description</label>
+                                <div class="control">
+                                    <textarea class="textarea" placeholder="Description de la section"
+                                              name="commentaireSection[]" id="commentaire_1" rows="2"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
-        <div class="field">
-            <label class="label" for="datePropositionDebut_id">Date de début des Propositions</label>
-            <div class="control">
-                <input type="date" name="datePropositionDebut" id="datePropositionDebut_id" class="input">
-            </div>
-            <label class="label" for="datePropositionFin_id">Date de fin des Propositions</label>
-            <div class="control">
-                <input type="date" name="datePropositionFin" id="datePropositionFin_id" class="input">
-            </div>
-        </div>
+                    <button type="button" onclick="ajouterSection()" class="button is-info is-light is-fullwidth">
+                        <span>+ Ajouter une section</span>
+                    </button>
+                </div>
 
-        <div class="field">
-            <label class="label" for="dateVoteDebut_id">Date de début des Votes</label>
-            <div class="control">
-                <input type="date" name="dateVoteDebut" id="dateVoteDebut_id" class="input">
-            </div>
-            <label class="label" for="dateVoteFin_id">Date de fin des Votes</label>
-            <div class="control">
-                <input type="date" name="dateVoteFin" id="dateVoteFin_id" class="input">
-            </div>
-        </div>
+                <div class="section-box mb-5">
+                    <span class="section-number">4</span>
+                    <h3 class="section-title">Type de scrutin</h3>
 
-        <div class="field">
-            <label class="label" for="commentaire_id">Commentaire</label>
-            <div class="control">
-                <input class="input" type="text" placeholder="Commentaire (facultatif)" name="commentaire" id="commentaire_id">
-            </div>
-        </div>
+                    <div class="columns">
+                        <div class="column">
+                            <div class="control">
+                                <label class="radio box has-text-centered p-4" style="height: 100%; cursor: pointer;">
+                                    <input type="radio" name="typeScrutin" value="jugement_majoritaire"
+                                           onclick="toggleMentions(true)" required>
+                                    <span class="is-block has-text-weight-bold is-size-5 mt-2">Jugement
+                                        majoritaire</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="column">
+                            <div class="control">
+                                <label class="radio box has-text-centered p-4" style="height: 100%; cursor: pointer;">
+                                    <input type="radio" name="typeScrutin" value="vote_australien"
+                                           onclick="toggleMentions(false)">
+                                    <span class="is-block has-text-weight-bold is-size-5 mt-2">Vote Australien</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
 
-        <div class="field">
-            <label class="label">Type de scrutin</label>
-            <div class="control">
-                <label class="radio" for="majoritaire_id">
-                    <input type="radio" name="typeScrutin" id="majoritaire_id" value="jugement_majoritaire" onclick="toggleMentions(true)" required>
-                    Jugement majoritaire
-                </label>
-                <label class="radio" for="australien_id">
-                    <input type="radio" name="typeScrutin" id="australien_id" value="vote_australien" onclick="toggleMentions(false)">
-                    Vote australien
-                </label>
-            </div>
-        </div>
+                    <div class="box has-background-white-ter mt-4" id="mentionsBox" style="display:none;">
+                        <h4 class="title is-6">Configuration des mentions</h4>
 
-        <div class="field" id="mentionsBox" style="display:none;">
-            <label class="label" for="mention_id">Mentions utilisées (Dans l'ordre)</label>
-            <div id="mentions"></div>
-            <button type="button" onclick="ajouterMention()" class="button is-primary" id="mention_id">Ajouter une mention</button>
+                        <div id="mentions_container"></div>
 
-            <div class="field">
-                <label class="label" for="classement_id">
-                    Afficher le classement des propositions
-                    <input type="checkbox" name="afficherClassement" id="classement_id">
-                </label>
-            </div>
-        </div>
+                        <button type="button" onclick="ajouterMention()"
+                                class="button is-small is-info is-outlined mt-3">
+                            + Ajouter une mention
+                        </button>
 
+                        <div class="field mt-4 pt-4" style="border-top: 1px solid #dbdbdb;">
+                            <label class="checkbox">
+                                <input type="checkbox" name="afficherClassement" id="classement_id">
+                                <span class="has-text-weight-bold">Afficher le classement des propositions</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
 
-        <div class="field">
-            <div class="control">
-                <button type="submit" class="button is-primary">Envoyer</button>
-            </div>
-        </div>
+                <div class="form-actions">
+                    <button type="submit" class="button is-primary">
+                        <span>Créer la question</span>
+                    </button>
+                </div>
 
-    </fieldset>
-</form>
+            </fieldset>
+        </form>
+    </div>
+</div>
+
 <script>
     let sectionCount = 1;
 
     function ajouterSection() {
         sectionCount++;
+        let container = document.getElementById('sections-container');
         let div = document.createElement('div');
-        div.className = "field mb-3";
+        div.className = "box has-background-light mb-4";
+        div.id = "section-box-" + sectionCount;
+
         let sectionId = "section_" + sectionCount;
         let commentaireId = "commentaire_" + sectionCount;
-        div.innerHTML =
-            `<label class="label" for="${sectionId}">Section ${sectionCount}</label>` +
-            '<div class="control">' +
-            `<textarea class="textarea" id="${sectionId}" name="section[]" placeholder="Section attendu" rows="3" required></textarea>` +
-            '</div>' +
-            `<label class="label" for="${commentaireId}">Commentaire ${sectionCount}</label>` +
-            '<div class="control">' +
-            `<textarea class="textarea" id="${commentaireId}" name="commentaireSection[]" placeholder="Commentaire Section" rows="3"></textarea>` +
-            '</div>';
-        document.getElementById('sections').appendChild(div);
-    }
 
+        div.innerHTML = `
+            <div class="level is-mobile mb-2">
+                <div class="level-left">
+                    <label class="label mb-0" for="${sectionId}">Section ${sectionCount}</label>
+                </div>
+                <div class="level-right">
+                    <button type="button" class="delete" onclick="this.closest('.box').remove()"></button>
+                </div>
+            </div>
+            <div class="field">
+                <div class="control">
+                    <input class="input" type="text" id="${sectionId}" name="section[]" placeholder="Titre de la section" required>
+                </div>
+            </div>
+            <div class="field">
+                <label class="label is-small" for="${commentaireId}">Description</label>
+                <div class="control">
+                    <textarea class="textarea" id="${commentaireId}" name="commentaireSection[]" placeholder="Description de la section" rows="2"></textarea>
+                </div>
+            </div>
+        `;
+        container.appendChild(div)
+    }
     let mentionCount = 0;
 
     function ajouterMention() {
         mentionCount++;
-        let mentionDiv = document.createElement('div');
+        let container = document.getElementById('mentions_container');
+        let div = document.createElement('div');
+        div.className = "field has-addons mb-2";
         let mentionId = "mention_" + mentionCount;
-        mentionDiv.className = "field";
-        mentionDiv.innerHTML =
-            `<input class="input" type="text" name="mention[]" id="${mentionId}" placeholder="Nom de la mention (ex : Très bien)" required>`;
-        document.getElementById('mentions').appendChild(mentionDiv);
+
+        div.innerHTML = `
+            <div class="control is-expanded">
+                <input class="input is-small" style="height: 100%" type="text" name="mention[]" id="${mentionId}" placeholder="Nom de la mention (ex : Très bien)" required>
+            </div>
+            <div class="control">
+                <button type="button" class="button is-small is-danger is-outlined" onclick="this.closest('.field').remove()">
+                    <span class="icon is-small">X</span>
+                </button>
+            </div>
+        `;
+        container.appendChild(div);
     }
 
     function toggleMentions(show) {
-        document.getElementById('mentionsBox').style.display = show ? 'block' : 'none';
+        let box = document.getElementById('mentionsBox');
+        if (show) {
+            box.style.display = 'block';
+            box.style.opacity = 0;
+            setTimeout(() => {
+                box.style.transition = 'opacity 0.3s ease';
+                box.style.opacity = 1;
+            }, 10);
+        } else {
+            box.style.display = 'none';
+        }
     }
 </script>
 
