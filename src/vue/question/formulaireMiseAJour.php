@@ -42,6 +42,12 @@ use App\Vote\Configuration\ConfigurationSite;
                             </textarea>
                         </div>
                     </div>
+                    <div class="field">
+                        <label class="checkbox">
+                            <input type="checkbox" id="prive_display" disabled <?= ($question->isPrive()) ? 'checked' : '' ?>>
+                            <span class="has-text-weight-bold">Mettre la question en privé</span>
+                        </label>
+                    </div>
                 </div>
 
                 <div class="section-box mb-5">
