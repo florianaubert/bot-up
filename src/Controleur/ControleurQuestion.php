@@ -37,7 +37,7 @@ class ControleurQuestion extends ControleurGenerique {
     }
 
     public static function lancerListe(array $questions) : void {
-        $estOrga = self::estOrgaQuestion($questions);
+        $estOrga = Service::estOrgaQuestion($questions);
 
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => null],

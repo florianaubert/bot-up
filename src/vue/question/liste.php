@@ -1,4 +1,6 @@
 <?php
+
+use App\Vote\Configuration\ConfigurationSite;
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Lib\ConnexionUtilisateur;
 
@@ -9,39 +11,75 @@ use App\Vote\Lib\ConnexionUtilisateur;
 /** @var boolean[] $estOrga */
 
 ?>
+<div class="hero-section">
+    <h1 class='title'><?php echo !empty($questions)? $sousTitre: "Aucune Question";?></h1>
+    <p class="hero-subtitle">Votez pour les questions</p>
 
-<form class="search-bar" action="controleurFrontal.php" method="get">
-    <input type='hidden' name ='controleur' value="Question">
-    <input type='hidden' name='action' value='afficherListe'>
-    <input class="input search-input" type="text" required name="recherche" placeholder="Rechercher...">
-    <button class="button search-button" type="submit">
-        🔍
-    </button>
-</form>
+    <form class="search-bar" action="controleurFrontal.php" method="<?= ConfigurationSite::getDebug()?"get":"post"?>">
+        <input type='hidden' name ='controleur' value="Question">
+        <input type='hidden' name='action' value='afficherListe'>
+        <input class="input search-input" type="text" required name="recherche" placeholder="Rechercher une question...">
+        <button class="button search-button" type="submit">🔍</button>
+    </form>
+</div>
 
-<h1 class='title'><?php echo !empty($questions)? $sousTitre: "Aucune Question";?></h1>
+<div class="stats-bar">
+    <div class="stat-item">
+        <span class="stat-number"><?php echo sizeof($questions); ?></span>
+        <span class="stat-label"> Questions </span>
+    </div>
+    <a class="btn-create-primary" href='controleurFrontal.php?controleur=question&action=afficherFormulaireCreation'>
+        + Nouvelle Question
+    </a>
+</div>
 
-<?php for($i = 0; $i < sizeof($questions); $i++) {
-    $titreHTML = htmlspecialchars($questions[$i]->getTitre());
-    $idQuestionURL = rawurlencode($questions[$i]->getIdQuestion());
 
-    echo "<div class='box'>";
-    echo "<p class='subtitle'>{$titreHTML}</p>";
-    echo "<p class='content'>Auteur/Autrice : {$questions[$i]->getLoginOrganisateur()}</p>";
-    echo "<div class='buttons'>";
-    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}'>Voir Détails</a>";
-    if((!$estAdmin && $estOrga[$i]) ||
-        ($estAdmin && !$aLoginInconnu)) {
-        echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=question&action=supprimer&idQuestion={$idQuestionURL}'>Supprimer</a>";
-        echo "<a class='button is-warning is-light' href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&idQuestion={$idQuestionURL}'>Modifier</a>";
-        echo "<a class='button is-warning is-light' href='controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireInscriptionParticipant&idQuestion={$idQuestionURL}'>Inscrire Participant</a>";
-    }
-    if (strtotime($questions[$i]->getDateVoteFin()->format("Y-m-d")) <= time()) {
-        echo "<span class='button is-success is-light ml-6'>FINI</span>";
-    }
-    echo "</div>";
-    echo "</div>";
-}
-?>
-<a class='button is-primary mt-4' href='controleurFrontal.php?controleur=question&action=afficherFormulaireCreation'>Créer une question</a>
+<!-- vide -->
+<?php if (empty($questions)): ?>
+    <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <h2 class="empty-state-title">Aucune question pour le moment</h2>
+        <p class=empty-state-message">Commencez par créer une question</p>
+    </div>
+<!-- pas vide -->
+<?php else: ?>
+    <div class="questions-grid">
+        <?php for($i = 0; $i < sizeof($questions); $i++) {
+            $titreHTML = htmlspecialchars($questions[$i]->getTitre());
+            $idQuestionURL = rawurlencode($questions[$i]->getIdQuestion());
+            $dateVoteFin = $questions[$i]->getDateVoteFin()->format("Y-m-d");
+            $estFini = strtotime($dateVoteFin) <= time();
+            ?>
+            <div class='box'>
+                <?php if ($estFini): ?>
+                    <span class='button is-success is-light' style='position: absolute; top: 1.5rem; right: 1.5rem; cursor: default;'>FINI</span>
+                <?php endif; ?>
 
+                <p class='subtitle'><?=$titreHTML;?></p>
+                <p class='content'>Auteur/Autrice : <?=$questions[$i]->getLoginOrganisateur()?></p>
+
+                <div class='buttons'>
+                    <a class='button is-link is-light'
+                       href='controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion=<?=$idQuestionURL?>'>
+                        Voir Détails
+                    </a>
+
+                    <?php if((!$estAdmin && $estOrga[$i]) || ($estAdmin && !$aLoginInconnu)): ?>
+                        <a class='button is-warning is-light'
+                           href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&idQuestion=<?=$idQuestionURL?>'>
+                            Modifier
+                        </a>
+                        <a class='button is-warning is-light'
+                           href='controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireInscriptionParticipant&idQuestion=<?=$idQuestionURL?>'>
+                            Inscrire Participant
+                        </a>
+                        <a class='button is-danger is-light'
+                           href='controleurFrontal.php?controleur=question&action=supprimer&idQuestion=<?=$idQuestionURL?>'>
+                            Supprimer
+                        </a>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php } ?>
+    </div>
+<?php endif; ?>

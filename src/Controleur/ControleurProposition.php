@@ -12,18 +12,15 @@ use App\Vote\Modele\Repository\ReponseRepository;
 use App\Vote\Modele\Repository\SectionRepository;
 use App\Vote\Modele\Repository\UtilisateurRepository;
 use App\Vote\Modele\Repository\VoteMajoritaireRepository;
-<<<<<<< src/Controleur/ControleurProposition.php
 use App\Vote\Service\Service;
-=======
 use DateTime;
->>>>>>> src/Controleur/ControleurProposition.php
 
 class ControleurProposition extends ControleurGenerique {
 
     /**
-     * affiche la liste de toutes les propositions d'une question
+     * Affiche la liste de toutes les propositions d'une question
      * affiche la liste de toutes les questions si l'id de la question n'est pas dans le query string, est nul
-     * ou si il n'y a pas de question correspondant à cet id
+     * ou s'il n'y a pas de question correspondant à cet id
      * @return void
      */
     public static function afficherListeParQuestion() : void {
@@ -75,9 +72,9 @@ class ControleurProposition extends ControleurGenerique {
     }
 
     /**
-     * affiche la page de détail d'une proposition
+     * Affiche la page de détail d'une proposition
      * affiche la liste de toutes les questions si l'id de la proposition n'est pas dans le query string, est nul
-     * ou si il n'y a pas de proposition correspondant à cet id
+     * ou s'il n'y a pas de proposition correspondant à cet id
      * @return void
      */
     public static function afficherDetail() : void {
@@ -152,35 +149,38 @@ class ControleurProposition extends ControleurGenerique {
      * crée une proposition à partir des informations du query string si elles sont conformes
      * @return void
      */
-    public static function creerDepuisFormulaire() : void {
+    public static function creerDepuisFormulaire() : void
+    {
         $idQuestion = self::verificationCreationProposition()[0];
+        $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
         if (!Service::presentDansQueryStringEtArray('reponse')) {
             MessageFlash::ajouter("warning", "Vous devez remplir toutes les réponses aux sections");
             self::redirigerVersFormulaireCreationProposition();
-        
-        $now = new DateTime();
-        if ($question->getDatePropositionDebut() > $now && $question->getDatePropositionFin() < $now) {
-            MessageFlash::ajouter("warning", "Vous ne pouvez créer une proposition uniquement durant la phase d'écriture");
-            self::rediriger("proposition", "afficherFormulaireCreation",['idQuestion'=>$_REQUEST["idQuestion"]]);
-        }
-        $proposition = new Proposition(null, $idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte(), $_REQUEST['titreProposition']);
-        $retour = (new PropositionRepository())->ajouter($proposition);
-        if (!$retour) {
-            MessageFlash::ajouter("warning", "Proposition non créée");
-            self::redirigerVersFormulaireCreationProposition();
-        }
 
-        $idPropositionCree = $proposition->getIdProposition();
-        foreach ($_REQUEST['reponse'] as $i => $texteReponse) {
-            if (!isset($_REQUEST['idSection'][$i])) continue;
-            $idSection = $_REQUEST['idSection'][$i];
-            if (trim($texteReponse) !== '') {
-                $reponse = new Reponse($idSection, $idPropositionCree, $texteReponse);
-                (new ReponseRepository())->ajouter($reponse);
+            $now = new DateTime();
+            if ($question->getDatePropositionDebut() > $now && $question->getDatePropositionFin() < $now) {
+                MessageFlash::ajouter("warning", "Vous ne pouvez créer une proposition uniquement durant la phase d'écriture");
+                self::rediriger("proposition", "afficherFormulaireCreation", ['idQuestion' => $_REQUEST["idQuestion"]]);
             }
+            $proposition = new Proposition(null, $idQuestion, ConnexionUtilisateur::getLoginUtilisateurConnecte(), $_REQUEST['titreProposition']);
+            $retour = (new PropositionRepository())->ajouter($proposition);
+            if (!$retour) {
+                MessageFlash::ajouter("warning", "Proposition non créée");
+                self::redirigerVersFormulaireCreationProposition();
+            }
+
+            $idPropositionCree = $proposition->getIdProposition();
+            foreach ($_REQUEST['reponse'] as $i => $texteReponse) {
+                if (!isset($_REQUEST['idSection'][$i])) continue;
+                $idSection = $_REQUEST['idSection'][$i];
+                if (trim($texteReponse) !== '') {
+                    $reponse = new Reponse($idSection, $idPropositionCree, $texteReponse);
+                    (new ReponseRepository())->ajouter($reponse);
+                }
+            }
+            MessageFlash::ajouter("success", "La proposition a bien été créé");
+            self::redirigerVersListePropositionsParQuestion($idQuestion);
         }
-        MessageFlash::ajouter("success", "La proposition a bien été créé");
-        self::redirigerVersListePropositionsParQuestion($idQuestion);
     }
 
     /**
