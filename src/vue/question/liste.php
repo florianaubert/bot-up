@@ -9,6 +9,7 @@ use App\Vote\Lib\ConnexionUtilisateur;
 /** @var boolean $estAdmin */
 /** @var boolean $aLoginInconnu */
 /** @var boolean[] $estOrga */
+/** @var boolean $listePersonnelle */
 
 ?>
 <div class="hero-section">
@@ -50,36 +51,38 @@ use App\Vote\Lib\ConnexionUtilisateur;
             $dateVoteFin = $questions[$i]->getDateVoteFin()->format("Y-m-d");
             $estFini = strtotime($dateVoteFin) <= time();
             ?>
-            <div class='box'>
-                <?php if ($estFini): ?>
-                    <span class='button is-success is-light' style='position: absolute; top: 1.5rem; right: 1.5rem; cursor: default;'>FINI</span>
-                <?php endif; ?>
-
-                <p class='subtitle'><?=$titreHTML;?></p>
-                <p class='content'>Auteur/Autrice : <?=$questions[$i]->getLoginOrganisateur()?></p>
-
-                <div class='buttons'>
-                    <a class='button is-link is-light'
-                       href='controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion=<?=$idQuestionURL?>'>
-                        Voir Détails
-                    </a>
-
-                    <?php if((!$estAdmin && $estOrga[$i]) || ($estAdmin && !$aLoginInconnu)): ?>
-                        <a class='button is-warning is-light'
-                           href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&idQuestion=<?=$idQuestionURL?>'>
-                            Modifier
-                        </a>
-                        <a class='button is-warning is-light'
-                           href='controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireInscriptionParticipant&idQuestion=<?=$idQuestionURL?>'>
-                            Inscrire Participant
-                        </a>
-                        <a class='button is-danger is-light btn-delete-question'
-                           data-href='controleurFrontal.php?controleur=question&action=supprimer&idQuestion=<?php echo $idQuestionURL; ?>'>
-                            Supprimer
-                        </a>
+            <?php if (!$questions[$i]->isPrive() || $listePersonnelle): ?>
+                <div class='box'>
+                    <?php if ($estFini): ?>
+                        <span class='button is-success is-light' style='position: absolute; top: 1.5rem; right: 1.5rem; cursor: default;'>FINI</span>
                     <?php endif; ?>
+
+                    <p class='subtitle'><?=$titreHTML;?></p>
+                    <p class='content'>Auteur/Autrice : <?=$questions[$i]->getLoginOrganisateur()?></p>
+
+                    <div class='buttons'>
+                        <a class='button is-link is-light'
+                           href='controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion=<?=$idQuestionURL?>'>
+                            Voir Détails
+                        </a>
+
+                        <?php if((!$estAdmin && $estOrga[$i]) || ($estAdmin && !$aLoginInconnu)): ?>
+                            <a class='button is-warning is-light'
+                               href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&idQuestion=<?=$idQuestionURL?>'>
+                                Modifier
+                            </a>
+                            <a class='button is-warning is-light'
+                               href='controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireInscriptionParticipant&idQuestion=<?=$idQuestionURL?>'>
+                                Inscrire Participant
+                            </a>
+                            <a class='button is-danger is-light'
+                               href='controleurFrontal.php?controleur=question&action=supprimer&idQuestion=<?=$idQuestionURL?>'>
+                                Supprimer
+                            </a>
+                        <?php endif; ?>
+                    </div>
                 </div>
-            </div>
+            <?php endif;?>
         <?php } ?>
     </div>
 <?php endif; ?>

@@ -29,6 +29,12 @@ use App\Vote\Configuration\ConfigurationSite;
                                       name="commentaire" id="commentaire_id" rows="3"></textarea>
                         </div>
                     </div>
+                    <div class="field">
+                    <label class="checkbox">
+                            <input type="checkbox" name="prive" id="prive">
+                            <span class="has-text-weight-bold">Mettre la question en privé</span>
+                        </label>
+                    </div>
                 </div>
 
                 <div class="section-box mb-5">

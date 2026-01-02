@@ -19,9 +19,11 @@ class Question extends AbstractDataObject
     private bool $afficherClassement;
 
     private String $loginOrganisateur;
+    private bool $prive;
 
     public function __construct(?int $idQuestion, string $titre, string $commentaire,
-                                DateTime $datePropositionDebut, DateTime $datePropositionFin, DateTime $dateVoteDebut, DateTime $dateVoteFin, String $typeScrutin, bool $afficherClassement, String $loginOrganisateur)
+                                DateTime $datePropositionDebut, DateTime $datePropositionFin, DateTime $dateVoteDebut, DateTime $dateVoteFin,
+                                String $typeScrutin, bool $afficherClassement, String $loginOrganisateur, bool $prive)
     {
         $this->titre = $titre;
         $this->idQuestion = $idQuestion;
@@ -33,6 +35,7 @@ class Question extends AbstractDataObject
         $this->typeScrutin = $typeScrutin;
         $this->afficherClassement = $afficherClassement;
         $this->loginOrganisateur = $loginOrganisateur;
+        $this->prive = $prive;
     }
 
     public function getTitre(): string {
@@ -130,6 +133,14 @@ class Question extends AbstractDataObject
     public function setLoginOrganisateur(string $loginOrganisateur): void
     {
         $this->loginOrganisateur = $loginOrganisateur;
+    }
+
+    public function isPrive(): bool {
+        return $this->prive;
+    }
+
+    public function setPrive(bool $prive): void {
+        $this->prive = $prive;
     }
 
 }
