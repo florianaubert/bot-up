@@ -52,6 +52,7 @@ class ControleurQuestion extends ControleurGenerique {
             'estAdmin' => ConnexionUtilisateur::estAdministrateur(),
             'aLoginInconnu' => Service::aLoginInconnu(),
             'estOrga' => $estOrga,
+            'listePersonnelle' => false,
         ]);
     }
 
@@ -85,7 +86,8 @@ class ControleurQuestion extends ControleurGenerique {
             'breadcrumbs' => $breadcrumbs,
             'estAdmin' => ConnexionUtilisateur::estAdministrateur(),
             'aLoginInconnu' => Service::aLoginInconnu(),
-            'estOrga' => $estOrga
+            'estOrga' => $estOrga,
+            'listePersonnelle' => true,
         ]);
     }
 
@@ -201,7 +203,8 @@ class ControleurQuestion extends ControleurGenerique {
         $question = new Question(null,$_REQUEST['titre'], $_REQUEST['commentaire'],
             new DateTime($datePropositionDebut), new DateTime($datePropositionFin),
             new DateTime($dateVoteDebut), new DateTime($dateVoteFin), $typeScrutin,
-            isset($_REQUEST['afficherClassement']) ? 1 : 0, ConnexionUtilisateur::getLoginUtilisateurConnecte());
+            isset($_REQUEST['afficherClassement']) ? 1 : 0, ConnexionUtilisateur::getLoginUtilisateurConnecte(),
+            isset($_REQUEST['prive']) ? 1 : 0);
         $retour = (new QuestionRepository())->ajouter($question);
 
         if(!$retour) {
