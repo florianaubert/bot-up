@@ -52,6 +52,7 @@ class ControleurQuestion extends ControleurGenerique {
             'estAdmin' => ConnexionUtilisateur::estAdministrateur(),
             'aLoginInconnu' => Service::aLoginInconnu(),
             'estOrga' => $estOrga,
+            'listePersonnelle' => false,
         ]);
     }
 
@@ -85,7 +86,8 @@ class ControleurQuestion extends ControleurGenerique {
             'breadcrumbs' => $breadcrumbs,
             'estAdmin' => ConnexionUtilisateur::estAdministrateur(),
             'aLoginInconnu' => Service::aLoginInconnu(),
-            'estOrga' => $estOrga
+            'estOrga' => $estOrga,
+            'listePersonnelle' => true,
         ]);
     }
 
