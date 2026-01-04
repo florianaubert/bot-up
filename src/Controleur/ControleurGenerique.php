@@ -172,6 +172,35 @@ class ControleurGenerique
     }
 
     /**
+     * redirige vers la vue de liste des questions si la question est finie
+     * @param Question|null $question
+     * @return void
+     */
+    public static function verifierQuestionFinie(?Question $question): void
+    {
+        $dateVoteFin = $question->getDateVoteFin()->format("Y-m-d");
+        $estFini = strtotime($dateVoteFin) <= time();
+        if ($estFini) {
+            MessageFlash::ajouter("warning", "La question est finie");
+            ControleurGenerique::redirigerVersVueListeQuestions();
+        }
+    }
+
+    /**
+     * redirige vers la vue de liste des questions si la question est privé et que l'utilisateur ne participe pas à cette question
+     * @param Question $question
+     * @return void
+     */
+    public static function peutVoirQuestion(Question $question) : void
+    {
+        if ($question->isPrive() && (!ConnexionUtilisateur::estParticipant($question->getIdQuestion()) &&
+                !ConnexionUtilisateur::estAdministrateur() && !ConnexionUtilisateur::estOrganisateur($question->getIdQuestion()))) {
+            MessageFlash::ajouter("warning", "Vous n'avez pas accès à cette question");
+            ControleurGenerique::redirigerVersVueListeQuestions();
+        }
+    }
+
+    /**
      * redirige vers la vue de liste des questions si la proposition passée en paramètre est nulle
      * @param ?Proposition $proposition
      * @return void
