@@ -66,7 +66,7 @@ use App\Vote\Lib\ConnexionUtilisateur;
                             Voir Détails
                         </a>
 
-                        <?php if((!$estAdmin && $estOrga[$i]) || ($estAdmin && !$aLoginInconnu)): ?>
+                        <?php if(((!$estAdmin && $estOrga[$i]) || ($estAdmin && !$aLoginInconnu)) && !$estFini): ?>
                             <a class='button is-warning is-light'
                                href='controleurFrontal.php?controleur=question&action=afficherFormulaireMiseAJour&idQuestion=<?=$idQuestionURL?>'>
                                 Modifier

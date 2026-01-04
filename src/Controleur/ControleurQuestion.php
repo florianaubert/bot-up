@@ -104,6 +104,7 @@ class ControleurQuestion extends ControleurGenerique {
         /** @var Question $question */
         $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
         ControleurGenerique::verifierQuestionExiste($question);
+        ControleurGenerique::peutVoirQuestion($question);
         /** @var Section[] $sections */
         $sections = (new SectionRepository())->recupererParQuestion($idQuestion);
         $estVoteAustralien = $question->getTypeScrutin() == "vote_australien";
@@ -261,6 +262,7 @@ class ControleurQuestion extends ControleurGenerique {
         $idQuestion = $_REQUEST['idQuestion'];
         $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
         ControleurGenerique::verifierQuestionExiste($question);
+        ControleurGenerique::verifierQuestionFinie($question);
         ControleurGenerique::verifierOrganisateur($idQuestion);
         ControleurGenerique::verifierAdministrateurLogin();
         (new QuestionRepository())->supprimerParLogin([$idQuestion]);
@@ -280,6 +282,7 @@ class ControleurQuestion extends ControleurGenerique {
         ControleurGenerique::verifierOrganisateur($idQuestion);
         ControleurGenerique::verifierAdministrateurLogin();
         $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
+        ControleurGenerique::verifierQuestionFinie($question);
         $sections = (new SectionRepository())->recupererParQuestion($idQuestion);
         $mentions = (new MentionRepository())->recupererMentionParQuestionEnOrdre($idQuestion);
 
