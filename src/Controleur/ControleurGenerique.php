@@ -172,6 +172,21 @@ class ControleurGenerique
     }
 
     /**
+     * redirige vers la vue de liste des questions si la question est finie
+     * @param Question|null $question
+     * @return void
+     */
+    public static function verifierQuestionFinie(?Question $question): void
+    {
+        $dateVoteFin = $question->getDateVoteFin()->format("Y-m-d");
+        $estFini = strtotime($dateVoteFin) <= time();
+        if ($estFini) {
+            MessageFlash::ajouter("warning", "La question est finie");
+            ControleurGenerique::redirigerVersVueListeQuestions();
+        }
+    }
+
+    /**
      * redirige vers la vue de liste des questions si la question est privé et que l'utilisateur ne participe pas à cette question
      * @param Question $question
      * @return void
