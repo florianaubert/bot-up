@@ -178,7 +178,8 @@ class ControleurGenerique
      */
     public static function peutVoirQuestion(Question $question) : void
     {
-        if ($question->isPrive() && !ConnexionUtilisateur::estParticipant($question->getIdQuestion())) {
+        if ($question->isPrive() && (!ConnexionUtilisateur::estParticipant($question->getIdQuestion()) &&
+                !ConnexionUtilisateur::estAdministrateur() && !ConnexionUtilisateur::estOrganisateur($question->getIdQuestion()))) {
             MessageFlash::ajouter("warning", "Vous n'avez pas accès à cette question");
             ControleurGenerique::redirigerVersVueListeQuestions();
         }
