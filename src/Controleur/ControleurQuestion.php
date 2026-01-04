@@ -104,6 +104,7 @@ class ControleurQuestion extends ControleurGenerique {
         /** @var Question $question */
         $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
         ControleurGenerique::verifierQuestionExiste($question);
+        ControleurGenerique::peutVoirQuestion($question);
         /** @var Section[] $sections */
         $sections = (new SectionRepository())->recupererParQuestion($idQuestion);
         $estVoteAustralien = $question->getTypeScrutin() == "vote_australien";

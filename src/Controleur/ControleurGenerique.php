@@ -172,6 +172,19 @@ class ControleurGenerique
     }
 
     /**
+     * redirige vers la vue de liste des questions si la question est privé et que l'utilisateur ne participe pas à cette question
+     * @param Question $question
+     * @return void
+     */
+    public static function peutVoirQuestion(Question $question) : void
+    {
+        if ($question->isPrive() && !ConnexionUtilisateur::estParticipant($question->getIdQuestion())) {
+            MessageFlash::ajouter("warning", "Vous n'avez pas accès à cette question");
+            ControleurGenerique::redirigerVersVueListeQuestions();
+        }
+    }
+
+    /**
      * redirige vers la vue de liste des questions si la proposition passée en paramètre est nulle
      * @param ?Proposition $proposition
      * @return void
