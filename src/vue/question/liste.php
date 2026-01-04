@@ -29,9 +29,14 @@ use App\Vote\Lib\ConnexionUtilisateur;
         <span class="stat-number"><?php echo sizeof($questions); ?></span>
         <span class="stat-label"> Questions </span>
     </div>
-    <a class="btn-create-primary" href='controleurFrontal.php?controleur=question&action=afficherFormulaireCreation'>
-        + Nouvelle Question
-    </a>
+    <div class="buttons">
+        <button class="button is-info is-light" id="btn-sort-date">
+            Trier par ancienneté <span id="sort-icon" style="margin-left: 5px;">↓</span>
+        </button>
+        <a class="btn-create-primary" href='controleurFrontal.php?controleur=question&action=afficherFormulaireCreation'>
+            + Nouvelle Question
+        </a>
+    </div>
 </div>
 
 
@@ -44,7 +49,7 @@ use App\Vote\Lib\ConnexionUtilisateur;
     </div>
 <!-- pas vide -->
 <?php else: ?>
-    <div class="questions-grid">
+    <div class="questions-grid" id="questions-grid">
         <?php for($i = 0; $i < sizeof($questions); $i++) {
             $titreHTML = htmlspecialchars($questions[$i]->getTitre());
             $idQuestionURL = rawurlencode($questions[$i]->getIdQuestion());
@@ -105,13 +110,30 @@ use App\Vote\Lib\ConnexionUtilisateur;
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
+        const sortBtn = document.getElementById('btn-sort-date');
+        const sortIcon = document.getElementById('sort-icon');
+        const questionsGrid = document.getElementById('questions-grid');
+
+        if (sortBtn && questionsGrid) {
+            sortBtn.addEventListener('click', function () {
+                const questions = Array.from(questionsGrid.children);
+                questions.reverse();
+                questions.forEach(question => questionsGrid.appendChild(question));
+
+                // Toggle icon
+                if (sortIcon.textContent === '↓') {
+                    sortIcon.textContent = '↑';
+                } else {
+                    sortIcon.textContent = '↓';
+                }
+            });
+        }
+
         const modal = document.getElementById("deleteModal");
         const confirmBtn = document.getElementById("deleteModalConfirm");
         const closeIcon = document.getElementById("deleteModalClose");
         const cancelBtn = document.getElementById("deleteModalCancel");
-        const modalBg = modal.querySelector(".modal-background"); // Bulma modals usually have a background div, but we didn't explicitly add one. Let's rely on the modal-card structure or add the background if needed. Actually, standard Bulma modal has a background. Let's add it to be safe or just target the close buttons.
-
-        // Select all delete buttons
+        const modalBg = modal.querySelector(".custom-modal-background");
         const deleteButtons = document.querySelectorAll(".btn-delete-question");
 
         function openModal(url) {
@@ -131,12 +153,8 @@ use App\Vote\Lib\ConnexionUtilisateur;
             });
         });
 
-        // Close modal handlers
         [closeIcon, cancelBtn, modalBg].forEach(el => {
             if (el) el.addEventListener("click", closeModal);
         });
-
-        // Close on background click if it existed, but here we just have the card.
-        // If we want standard Bulma behavior we should add <div class="modal-background"></div> inside .modal
     });
 </script>
