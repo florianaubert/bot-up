@@ -22073,7 +22073,6 @@ main {
 .hero-section {
   text-align: center;
   padding: 3rem 2rem 2rem;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, transparent 100%);
   margin-bottom: 2rem;
 }
 
@@ -22483,6 +22482,93 @@ main {
 .tag.is-large {
   font-size: 1rem;
   padding: 0.75rem 1.25rem;
+}
+
+.custom-modal {
+  position: fixed;
+  inset: 0;
+  display: none; /* caché par défaut */
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.custom-modal.is-active {
+  display: flex;
+}
+
+.custom-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 42, 68, 0.25); /* bleu foncé transparent */
+}
+
+.custom-modal-card {
+  position: relative;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 28px 36px;
+  max-width: 420px;
+  width: 90%;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.18);
+  text-align: center;
+}
+
+/* Titre + texte */
+.custom-modal-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1f2d3d;
+  margin-bottom: 10px;
+}
+
+.custom-modal-text {
+  font-size: 0.95rem;
+  color: #6b7b93;
+  margin-bottom: 24px;
+}
+
+/* Boutons */
+.custom-modal-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.custom-modal-buttons .btn-secondary,
+.custom-modal-buttons .btn-danger {
+  border-radius: 999px;
+  padding: 8px 22px;
+  font-size: 0.9rem;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+}
+
+/* Annuler = bouton blanc bord bleu */
+.btn-secondary {
+  background: #ffffff;
+  color: #1c77c3;
+  border: 1px solid #c6e2ff;
+  box-shadow: 0 6px 15px rgba(28, 119, 195, 0.12);
+}
+
+.btn-secondary:hover {
+  background: #f5f9ff;
+  transform: translateY(-1px);
+}
+
+/* Confirmer = rouge style “Supprimer” */
+.btn-danger {
+  background: #ff6b6b;
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(255, 107, 107, 0.45);
+}
+
+.btn-danger:hover {
+  background: #ff4b4b;
+  transform: translateY(-1px);
 }
 
 /*# sourceMappingURL=style.css.map */

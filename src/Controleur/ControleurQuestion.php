@@ -7,6 +7,7 @@ use App\Vote\Modele\DataObject\Mention;
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\DataObject\Section;
 use App\Vote\Modele\Repository\MentionRepository;
+use App\Vote\Modele\Repository\ParticiperRepository;
 use App\Vote\Modele\Repository\QuestionRepository;
 use App\Vote\Modele\Repository\SectionRepository;
 use App\Vote\Modele\Repository\VoteAustralienRepository;
@@ -64,15 +65,13 @@ class ControleurQuestion extends ControleurGenerique {
      */
     public static function afficherListeUtilisateur() : void {
         ControleurGenerique::verifierConnexion();
-        /** @var Question[] $questions */
-        $questions = (new QuestionRepository())->recupererParLoginOrganisateur(
-            ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        /** @var Question[] $questionsOrganisateur */
         // récupère toutes les questions de la base de données dont l'organisateur est l'utilisateur connecté
-        if($questions == []) {
-            MessageFlash::ajouter("warning", "Vous n'avez pas créé de question.");
-            self::redirigerVersVueListeQuestions();
-        }
-        $estOrga = Service::estOrgaQuestion($questions);
+        $questionsOrganisateur = (new QuestionRepository())->recupererParLoginOrganisateur(
+            ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        $questionsParticipant = (new ParticiperRepository())->recupererParLoginParticipant(
+            ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        $estOrga = Service::estOrgaQuestion($questionsOrganisateur);
 
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'null'],
@@ -81,8 +80,9 @@ class ControleurQuestion extends ControleurGenerique {
         self::afficherVueGenerale([
             'titre' => 'Liste des questions d\'un utilisateur',
             'sousTitre' => 'Liste de toutes vos questions',
-            'questions' => $questions,
-            'cheminCorpsVue' => 'question/liste.php',
+            'questionsOrganisateur' => $questionsOrganisateur,
+            'questionsParticipant' => $questionsParticipant,
+            'cheminCorpsVue' => 'question/listeUtilisateur.php',
             'breadcrumbs' => $breadcrumbs,
             'estAdmin' => ConnexionUtilisateur::estAdministrateur(),
             'aLoginInconnu' => Service::aLoginInconnu(),
