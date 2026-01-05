@@ -47,4 +47,21 @@ class ParticiperRepository extends AbstractRepository
         $pdoStatement->execute($values);
         return $pdoStatement->fetch() != null;
     }
+
+    public function recupererParLoginParticipant(string $loginParticipant)
+    {
+        $nomDeTable = (new ParticiperRepository())->getNomTable();
+        $nomTableQuestion = (new QuestionRepository())->getNomTable();
+        $sql = "SELECT q.* FROM $nomTableQuestion q JOIN $nomDeTable p ON q.idQuestion = p.idQuestion WHERE p.loginParticipant = :loginParticipantTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = [
+            'loginParticipantTag' => $loginParticipant,
+        ];
+        $pdoStatement->execute($values);
+        $questions = [];
+        foreach ($pdoStatement as $proposition) {
+            $questions[] = (new QuestionRepository())->construireDepuisTableauSQL($proposition);
+        }
+        return $questions;
+    }
 }

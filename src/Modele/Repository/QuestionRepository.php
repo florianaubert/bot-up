@@ -118,5 +118,4 @@ class QuestionRepository extends AbstractRepository
         }
         return $questions;
     }
-
 }
