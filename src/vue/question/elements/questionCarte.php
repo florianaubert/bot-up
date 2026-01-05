@@ -4,7 +4,7 @@
 /** @var boolean $estOrga */
 /** @var boolean $aLoginInconnu */
 /** @var boolean $listePersonnelle */
-/** @var string $peutModif */
+/** @var boolean $peutModif */
 
 $titreHTML = htmlspecialchars($question->getTitre());
 $idQuestionURL = rawurlencode($question->getIdQuestion());

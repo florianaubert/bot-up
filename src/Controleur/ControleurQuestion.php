@@ -6,8 +6,10 @@ use App\Vote\Lib\MessageFlash;
 use App\Vote\Modele\DataObject\Mention;
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\DataObject\Section;
+use App\Vote\Modele\Repository\CoAuteurRepository;
 use App\Vote\Modele\Repository\MentionRepository;
 use App\Vote\Modele\Repository\ParticiperRepository;
+use App\Vote\Modele\Repository\PropositionRepository;
 use App\Vote\Modele\Repository\QuestionRepository;
 use App\Vote\Modele\Repository\SectionRepository;
 use App\Vote\Modele\Repository\VoteAustralienRepository;
@@ -67,10 +69,11 @@ class ControleurQuestion extends ControleurGenerique {
         ControleurGenerique::verifierConnexion();
         /** @var Question[] $questionsOrganisateur */
         // récupère toutes les questions de la base de données dont l'organisateur est l'utilisateur connecté
-        $questionsOrganisateur = (new QuestionRepository())->recupererParLoginOrganisateur(
-            ConnexionUtilisateur::getLoginUtilisateurConnecte());
-        $questionsParticipant = (new ParticiperRepository())->recupererParLoginParticipant(
-            ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        $loginUtilisateurConnecte = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        $questionsOrganisateur = (new QuestionRepository())->recupererParLoginOrganisateur($loginUtilisateurConnecte);
+        $questionsParticipant = (new ParticiperRepository())->recupererParLoginParticipant($loginUtilisateurConnecte);
+        $questionsAuteur = (new PropositionRepository())->recupererParLoginAuteur($loginUtilisateurConnecte);
+        $questionsCoAuteur = (new CoAuteurRepository())->recupererParLoginCoAuteur($loginUtilisateurConnecte);
         $estOrga = Service::estOrgaQuestion($questionsOrganisateur);
 
         $breadcrumbs = [
@@ -82,6 +85,8 @@ class ControleurQuestion extends ControleurGenerique {
             'sousTitre' => 'Liste de toutes vos questions',
             'questionsOrganisateur' => $questionsOrganisateur,
             'questionsParticipant' => $questionsParticipant,
+            'questionsAuteur' => $questionsAuteur,
+            'questionsCoAuteur' => $questionsCoAuteur,
             'cheminCorpsVue' => 'question/listeUtilisateur.php',
             'breadcrumbs' => $breadcrumbs,
             'estAdmin' => ConnexionUtilisateur::estAdministrateur(),

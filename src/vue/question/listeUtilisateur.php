@@ -7,6 +7,8 @@ use App\Vote\Lib\ConnexionUtilisateur;
 /** @var string $sousTitre */
 /** @var Question[] $questionsOrganisateur */
 /** @var Question[] $questionsParticipant */
+/** @var Question[] $questionsAuteur */
+/** @var Question[] $questionsCoAuteur */
 /** @var boolean $estAdmin */
 /** @var boolean $aLoginInconnu */
 /** @var boolean[] $estOrga */
@@ -25,6 +27,24 @@ $titre = "Questions dont vous êtes l'organisateur";
 $idGrid = "questions-grid-organisateur";
 $idBtn = "btn-sort-organisateur";
 $messageVide = "Aucune question en tant qu'organisateur/trice";
+$estListeParticipant = false;
+require 'elements/listeQuestions.php';
+
+//liste auteur
+$questions = $questionsAuteur;
+$titre = "Questions dont vous êtes un auteur";
+$idGrid = "questions-grid-auteur";
+$idBtn = "btn-sort-auteur";
+$messageVide = "Aucune question en tant qu'auteur/trice";
+$estListeParticipant = false;
+require 'elements/listeQuestions.php';
+
+//liste co auteur
+$questions = $questionsCoAuteur     ;
+$titre = "Questions dont vous êtes un co auteur";
+$idGrid = "questions-grid-coauteur";
+$idBtn = "btn-sort-coauteur";
+$messageVide = "Aucune question en tant que co auteur/trice";
 $estListeParticipant = false;
 require 'elements/listeQuestions.php';
 

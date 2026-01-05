@@ -47,4 +47,22 @@ class CoAuteurRepository extends AbstractRepository
         $pdoStatement->execute($values);
         return $pdoStatement->fetch() != null;
     }
+
+    public function recupererParLoginCoAuteur(string $loginCoAuteur)
+    {
+        $nomDeTable = (new CoAuteurRepository())->getNomTable();
+        $nomDeTableProposition = (new PropositionRepository())->getNomTable();
+        $nomDeTableQuestion =  (new QuestionRepository())->getNomTable();
+        $sql = "SELECT q.* FROM $nomDeTableQuestion q JOIN $nomDeTableProposition pr ON q.idQuestion = pr.idQuestion JOIN $nomDeTable p ON pr.idProposition = p.idProposition WHERE p.loginCoAuteur = :loginCoAuteurTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = [
+            'loginCoAuteurTag' => $loginCoAuteur,
+        ];
+        $pdoStatement->execute($values);
+        $questions = [];
+        foreach ($pdoStatement as $question) {
+            $questions[] = (new QuestionRepository())->construireDepuisTableauSQL($question);
+        }
+        return $questions;
+    }
 }

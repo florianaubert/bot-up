@@ -92,6 +92,22 @@ class PropositionRepository extends AbstractRepository {
         return $pdoStatement->fetchColumn();
     }
 
+    public function recupererParLoginAuteur(string $loginAuteur)
+    {
+        $nomDeTable = (new PropositionRepository())->getNomTable();
+        $nomDeTableQuestion =  (new QuestionRepository())->getNomTable();
+        $sql = "SELECT q.* FROM $nomDeTableQuestion q JOIN $nomDeTable p ON q.idQuestion = p.idQuestion WHERE p.loginAuteur = :loginAuteurTag";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = [
+            'loginAuteurTag' => $loginAuteur,
+        ];
+        $pdoStatement->execute($values);
+        $questions = [];
+        foreach ($pdoStatement as $question) {
+            $questions[] = (new QuestionRepository())->construireDepuisTableauSQL($question);
+        }
+        return $questions;
+    }
 }
 
 ?>
