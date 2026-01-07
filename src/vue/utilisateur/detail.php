@@ -3,6 +3,7 @@ use App\Vote\Lib\ConnexionUtilisateur;
 use App\Vote\Modele\DataObject\Utilisateur;
 
 /** @var Utilisateur $utilisateur */
+/** @var array $groupes */
 $login = $utilisateur->getLogin();
 $loginHTML = htmlspecialchars($login);
 $loginURL = urlencode($login);
@@ -59,6 +60,10 @@ $loginURL = urlencode($login);
                 </div>
             <?php endif; ?>
         </div>
+
+        <?php if (isset($groupes)):
+            require __DIR__ . '/../groupe/elements/listeGroupe.php';
+        endif; ?>
     </div>
 </div>
 
