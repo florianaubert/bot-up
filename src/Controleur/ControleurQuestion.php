@@ -4,10 +4,12 @@ namespace App\Vote\Controleur;
 use App\Vote\Lib\ConnexionUtilisateur;
 use App\Vote\Lib\MessageFlash;
 use App\Vote\Modele\DataObject\Mention;
+use App\Vote\Modele\DataObject\MotCle;
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\DataObject\Section;
 use App\Vote\Modele\Repository\CoAuteurRepository;
 use App\Vote\Modele\Repository\MentionRepository;
+use App\Vote\Modele\Repository\MotCleRepository;
 use App\Vote\Modele\Repository\ParticiperRepository;
 use App\Vote\Modele\Repository\PropositionRepository;
 use App\Vote\Modele\Repository\QuestionRepository;
@@ -250,6 +252,18 @@ class ControleurQuestion extends ControleurGenerique {
                 }
             }
         }
+
+        if(Service::presentDansQueryStringEtArray('motCle')) {
+            $tabMotsCles = array_unique($_REQUEST['motCle']);
+            foreach($tabMotsCles as $nomMotCle) {
+                $nomMotCle = trim($nomMotCle);
+                if(!empty($nomMotCle)) {
+                    $motcle = new MotCle($nomMotCle,$idQuestion);
+                    (new MotCleRepository())->ajouter($motcle);
+                }
+            }
+        }
+
         MessageFlash::ajouter("success", "Question créée");
         self::rediriger("question", "afficherListeUtilisateur");
     }

@@ -146,6 +146,21 @@ use App\Vote\Configuration\ConfigurationSite;
                     </div>
                 </div>
 
+                <div class="section-box mb-5">
+                    <span class="section-number">5</span>
+                    <h3 class="section-title">Choix des mots-clés</h3>
+                    <div class="box has-background-white-ter mt-4" id="motsClesBox" style="display:block;">
+                        <h4 class="title is-6">Configuration des mots-clés</h4>
+
+                        <div id="motsCles_container"></div>
+
+                        <button type="button" onclick="ajouterMotCle()"
+                                class="button is-small is-info is-outlined mt-3">
+                            + Ajouter un mot-clé
+                        </button>
+                    </div>
+                </div>
+
                 <div class="form-actions">
                     <button type="submit" class="button is-primary">
                         <span>Créer la question</span>
@@ -205,6 +220,27 @@ use App\Vote\Configuration\ConfigurationSite;
         div.innerHTML = `
             <div class="control is-expanded">
                 <input class="input is-small" style="height: 100%" type="text" name="mention[]" id="${mentionId}" placeholder="Nom de la mention (ex : Très bien)" required>
+            </div>
+            <div class="control">
+                <button type="button" class="button is-small is-danger is-outlined" onclick="this.closest('.field').remove()">
+                    <span class="icon is-small">X</span>
+                </button>
+            </div>
+        `;
+        container.appendChild(div);
+    }
+
+    let motCleCount = 0;
+    function ajouterMotCle() {
+        motCleCount++;
+        let container = document.getElementById('motsCles_container');
+        let div = document.createElement('div');
+        div.className = "field has-addons mb-2";
+        let motCleId = "motCle_" + motCleCount;
+
+        div.innerHTML = `
+            <div class="control is-expanded">
+                <input class="input is-small" style="height: 100%" type="text" name="motCle[]" id="${motCleId}" placeholder="Nom du mot-clé">
             </div>
             <div class="control">
                 <button type="button" class="button is-small is-danger is-outlined" onclick="this.closest('.field').remove()">
