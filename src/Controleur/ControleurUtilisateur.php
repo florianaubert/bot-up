@@ -7,11 +7,13 @@ use App\Vote\Lib\MessageFlash;
 use App\Vote\Lib\MotDePasse;
 use App\Vote\Lib\VerificationEmail;
 use App\Vote\Modele\DataObject\CoAuteur;
+use App\Vote\Modele\DataObject\Groupe;
 use App\Vote\Modele\DataObject\Participer;
 use App\Vote\Modele\DataObject\Proposition;
 use App\Vote\Modele\DataObject\Question;
 use App\Vote\Modele\DataObject\Utilisateur;
 use App\Vote\Modele\Repository\CoAuteurRepository;
+use App\Vote\Modele\Repository\GroupeRepository;
 use App\Vote\Modele\Repository\ParticiperRepository;
 use App\Vote\Modele\Repository\PropositionRepository;
 use App\Vote\Modele\Repository\QuestionRepository;
@@ -63,7 +65,9 @@ class ControleurUtilisateur extends ControleurGenerique
         ControleurGenerique::afficherVueGenerale([
             "titre" => "Détails d'un utilisateur",
                 "cheminCorpsVue" => "utilisateur/detail.php",
-                'utilisateur' => $utilisateur]);
+                'utilisateur' => $utilisateur,
+                'groupes' => (new GroupeRepository())->recupererNomGroupeParLoginUtilisateur($login)
+        ]);
     }
 
     /**
@@ -389,7 +393,9 @@ class ControleurUtilisateur extends ControleurGenerique
             "titre" => "Formulaire d'inscription d'un Co-Auteur",
                 'cheminCorpsVue' => 'utilisateur/formulaireInscriptionParticipant.php',
                 'breadcrumbs' => $breadcrumbs,
-                'idQuestion' => $idQuestion]);
+                'idQuestion' => $idQuestion,
+                'groupes' => (new GroupeRepository())->recupererNomGroupeParLoginUtilisateur(ConnexionUtilisateur::getLoginUtilisateurConnecte())
+        ]);
     }
 
     /**
@@ -405,33 +411,46 @@ class ControleurUtilisateur extends ControleurGenerique
         ControleurGenerique::verifierQuestionExiste($question);
         ControleurGenerique::verifierOrganisateur($idQuestion);
         ControleurGenerique::verifierAdministrateurLogin();
-        if(Service::absentDansQueryStringOuNul('loginParticipant')) {
-            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de Participant.");
+
+        if(Service::absentDansQueryStringOuNul('loginParticipant') && Service::absentDansQueryStringOuNul('groupeParticipant')) {
+            MessageFlash::ajouter("warning", "Vous n'avez pas choisi de Participant ou de Groupe");
             self::redirigerVersVueListeQuestions();
         }
-        $loginParticipant = $_REQUEST['loginParticipant'];
-        /** @var Utilisateur $utilisateur */
-        $utilisateur = (new UtilisateurRepository())->recupererParClePrimaire([$loginParticipant]);
-        self::verifierUtilisateurExiste($utilisateur);
-        if($question->getLoginOrganisateur() == $loginParticipant) {
-            MessageFlash::ajouter("warning", "Cet utilisateur est déjà organisateur pour cette question.");
-            self::redirigerVersVueListeQuestions(); // redirige vers la vue de liste des questions
+
+        $loginAInscrire = [];
+        if (!Service::absentDansQueryStringOuNul('loginParticipant')) {
+            $loginAInscrire[] = $_REQUEST['loginParticipant'];
         }
-        if((new ParticiperRepository())->estParticipantQuestion($loginParticipant, $idQuestion)) {
-            MessageFlash::ajouter("warning", "Cet utilisateur est déjà participant pour cette question.");
-            self::redirigerVersVueListeQuestions(); // redirige vers la vue de liste des questions
+        if (!Service::absentDansQueryStringOuNul('groupeParticipant')) {
+            $nomGroupe = $_REQUEST['groupeParticipant'];
+            $membres = (new GroupeRepository())->recupererLoginUtilisateurParNomGroupe($nomGroupe);
+            $loginAInscrire = array_merge($loginAInscrire, $membres);
         }
-        if(!VerificationEmail::aValideEmail($utilisateur)) {
-            MessageFlash::ajouter("warning", "Cet utilisateur doit d'abord valider son email.");
-            self::redirigerVersVueListeQuestions(); // redirige vers la vue de liste des questions
+
+        $count = 0;
+        foreach ($loginAInscrire as $loginParticipant) {
+            /** @var Utilisateur $utilisateur */
+            $utilisateur = (new UtilisateurRepository())->recupererParClePrimaire([$loginParticipant]);
+
+            if ($utilisateur == null){continue;}
+
+            if ($question->getLoginOrganisateur() == $loginParticipant) {continue;}
+
+            if ((new ParticiperRepository())->estParticipantQuestion($loginParticipant, $idQuestion)) {continue;}
+
+            if (!VerificationEmail::aValideEmail($utilisateur)) {continue;}
+
+            $participant = new Participer($loginParticipant, $idQuestion);
+            $retour = (new ParticiperRepository())->ajouter($participant);
+            if ($retour) {
+                VerificationEmail::envoiEmailQuestionMailjet((new UtilisateurRepository())->recupererParClePrimaire([$loginParticipant]), $question);
+                $count++;
+            }
         }
-        $participant = new Participer($loginParticipant, $idQuestion);
-        $retour = (new ParticiperRepository())->ajouter($participant);
-        if ($retour) {
-            VerificationEmail::envoiEmailQuestionMailjet((new UtilisateurRepository())->recupererParClePrimaire([$loginParticipant]), $question);
-            MessageFlash::ajouter("success", "Participant inscrit");
+        if ($count > 0) {
+            MessageFlash::ajouter("success", "$count participant(s) inscrit(s)");
         } else {
-            MessageFlash::ajouter('warning','Participant non inscrit');
+            MessageFlash::ajouter("warning", "Aucun participant inscrit (déjà inscrit ou invalide)");
         }
         self::redirigerVersVueListeQuestions();
     }
