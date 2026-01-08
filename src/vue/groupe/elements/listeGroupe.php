@@ -43,9 +43,8 @@
                        href='controleurFrontal.php?controleur=groupe&action=afficherFormulaireMiseAJour&nomGroupe=<?= rawurlencode($groupe->getNomGroupe()) ?>'>
                         Modifier
                     </a>
-                    <a class="button is-small is-danger is-light"
-                       href='controleurFrontal.php?controleur=groupe&action=supprimer&nomGroupe=<?= rawurlencode($groupe->getNomGroupe()) ?>'
-                       onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce groupe ?');">
+                    <a class="button is-small is-danger is-light open-delete-group-modal"
+                       data-href='controleurFrontal.php?controleur=groupe&action=supprimer&nomGroupe=<?= rawurlencode($groupe->getNomGroupe()) ?>'>
                         Supprimer
                     </a>
                 </div>
@@ -53,3 +52,49 @@
         <?php endforeach; ?>
     <?php endif; ?>
 </div>
+
+<div class="custom-modal" id="deleteGroupListModal">
+    <div class="custom-modal-backdrop"></div>
+    <div class="custom-modal-card">
+        <h2 class="custom-modal-title">Supprimer le groupe</h2>
+        <p class="custom-modal-text">
+            Êtes-vous sûr de vouloir supprimer ce groupe&nbsp;?
+        </p>
+        <div class="custom-modal-buttons">
+            <button class="btn-secondary" id="deleteGroupListModalCancel">Annuler</button>
+            <a class="btn-danger" id="deleteGroupListModalConfirm" href="#">
+                Confirmer
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const modal = document.getElementById("deleteGroupListModal");
+        const confirmBtn = document.getElementById("deleteGroupListModalConfirm");
+        const cancelBtn = document.getElementById("deleteGroupListModalCancel");
+        const backdrop = document.querySelector("#deleteGroupListModal .custom-modal-backdrop");
+        const deleteButtons = document.querySelectorAll(".open-delete-group-modal");
+
+        function openModal(url) {
+            confirmBtn.setAttribute("href", url);
+            modal.classList.add("is-active");
+        }
+
+        function closeModal() {
+            modal.classList.remove("is-active");
+        }
+
+        deleteButtons.forEach(btn => {
+            btn.addEventListener("click", function (e) {
+                e.preventDefault();
+                const url = this.getAttribute("data-href");
+                openModal(url);
+            });
+        });
+
+        if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
+        if (backdrop) backdrop.addEventListener("click", closeModal);
+    });
+</script>

@@ -72,7 +72,7 @@ $loginURL = urlencode($login);
     <div class="custom-modal-card">
         <h2 class="custom-modal-title">Supprimer le compte</h2>
         <p class="custom-modal-text">
-            Êtes-vous sûr de vouloir supprimer ce compte&nbsp;?
+            Êtes-vous sûr de vouloir supprimer ce compte ?
         </p>
         <div class="custom-modal-buttons">
             <button class="btn-secondary" id="deleteModalCancel">Annuler</button>

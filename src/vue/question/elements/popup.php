@@ -1,5 +1,5 @@
 <div class="custom-modal" id="deleteModal">
-    <div class="custom-modal-background"></div>
+    <div class="custom-modal-backdrop"></div>
     <div class="custom-modal-card">
         <h2 class="custom-modal-title">Supprimer la question</h2>
         <p class="custom-modal-text">
