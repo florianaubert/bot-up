@@ -1,16 +1,31 @@
 <?php
-/**@var string $titrePropositionGagnante*/
+/**@var bool $afficherClassement
+ * @var array $classement */
 
 ?>
 <div class="box">
-    <?php
-    if ($titrePropositionGagnante !== '') {
-        echo '<p class="title is-5">La Proposition Gagnante est : '
-                . htmlspecialchars($titrePropositionGagnante, ENT_QUOTES, 'UTF-8')
-                . '</p>';
-    } else {
-        echo '<p class="title is-5">Aucune Proposition n’est gagnante car aucun vote n’a été déposé.</p>';
-    }
-    ?>
-
+    <?php if (!empty($classement)) : ?>
+        <?php if ($afficherClassement) : ?>
+            <p class='title is-5'>Classement des propositions (Vote Australien)</p>
+            <table class='table is-striped' style='border: 1px solid black; text-align: center;'>
+                <tr>
+                    <th class='titreTable'>Proposition</th>
+                    <th class='titreTable'>Rang</th>
+                </tr>
+                <?php foreach ($classement as $ligne): ?>
+                    <tr>
+                        <td class='valeurTable'><?= htmlspecialchars($ligne['proposition']) ?></td>
+                        <td class='valeurTable'><?= htmlspecialchars($ligne['rang']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </table><br>
+            <?php else: ?>
+            <p class="title is-5">
+                La Proposition Gagnante est :
+                <?php echo htmlspecialchars($classement[0]['proposition']);?>
+            </p>
+        <?php endif; ?>
+    <?php else: ?>
+        <p class="title is-5">Aucune Proposition n’est gagnante car aucun vote n’a été déposé.</p>
+    <?php endif; ?>
 </div>

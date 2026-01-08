@@ -208,7 +208,7 @@ class VoteMajoritaireRepository extends VoteRepository {
     }
 
     /**
-     * Produir un tableau final prêt à afficher avec le titre de la proposition, son rang, et sa médiane
+     * Produit un tableau final prêt à afficher avec le titre de la proposition, son rang, et sa médiane
      * @param array $votes
      * @param int $idQuestion
      * @return array
@@ -217,7 +217,6 @@ class VoteMajoritaireRepository extends VoteRepository {
         $mentions = (new MentionRepository())->recupererMentionParQuestionEnOrdre($idQuestion);
         $classementParMention = $this->classement($votes, $idQuestion);
         $lignes = [];
-        $rang = 1;
         foreach ($classementParMention as $indiceMention => $propositions) {
             if (empty($propositions)) continue;
             $nomsPropositions = array_keys($propositions);
@@ -231,7 +230,6 @@ class VoteMajoritaireRepository extends VoteRepository {
                     'rang' => $i + 1,
                     'mediane' => $mediane1,
                 ];
-                $rang++;
             }
         }
         return $lignes;
