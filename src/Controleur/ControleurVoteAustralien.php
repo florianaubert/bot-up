@@ -84,24 +84,20 @@ class ControleurVoteAustralien extends ControleurGenerique {
         /** @var Question $question */
         $question = (new QuestionRepository())->recupererParClePrimaire([$idQuestion]);
         self::verifierQuestionExiste($question);
-        $votes = (new VoteAustralienRepository())->recupererParQuestion($idQuestion);
-        $idPropositionGagnante = (new VoteAustralienRepository())->voteAustralien($votes);
-
         $idQuestionURL = rawurlencode($idQuestion);
+        $afficherClassement = $question->getAfficherClassement();
+        $votes = (new VoteAustralienRepository())->recupererParQuestion($idQuestion);
+        $classement = (new VoteAustralienRepository())->tableauResultatClassement($votes);
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
             ['title' => "Détail Question", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],
             ['title' => "Résultat Question", 'url' => "null"],
         ];
-        if ($idPropositionGagnante != null) {
-            $titrePropositionGagnante = (new PropositionRepository())->recupererParClePrimaire([$idPropositionGagnante])->getTitreProposition();
-        } else {
-            $titrePropositionGagnante = "";
-        }
         self::afficherVueGenerale([
             'titre' => 'Résultats',
             'cheminCorpsVue' => 'voteAustralien/resultat.php',
-            "titrePropositionGagnante" => $titrePropositionGagnante,
+            'afficherClassement' => $afficherClassement,
+            'classement' => $classement,
             'breadcrumbs' => $breadcrumbs,
         ]);
     }

@@ -127,6 +127,13 @@ use App\Vote\Configuration\ConfigurationSite;
                         </div>
                     </div>
 
+                    <div class="field mt-4 pt-4">
+                        <label class="checkbox">
+                            <input type="checkbox" name="afficherClassement" id="classement_id" checked>
+                            <span class="has-text-weight-bold">Afficher le classement des propositions</span>
+                        </label>
+                    </div>
+
                     <div class="box has-background-white-ter mt-4" id="mentionsBox" style="display:none;">
                         <h4 class="title is-6">Configuration des mentions</h4>
 
@@ -137,12 +144,6 @@ use App\Vote\Configuration\ConfigurationSite;
                             + Ajouter une mention
                         </button>
 
-                        <div class="field mt-4 pt-4" style="border-top: 1px solid #dbdbdb;">
-                            <label class="checkbox">
-                                <input type="checkbox" name="afficherClassement" id="classement_id">
-                                <span class="has-text-weight-bold">Afficher le classement des propositions</span>
-                            </label>
-                        </div>
                     </div>
                 </div>
 
