@@ -33,23 +33,8 @@ class VoteMajoritaireRepository extends VoteRepository {
         return new VoteMajoritaire($voteMajoritaireFormatTableau['idProposition'], $voteMajoritaireFormatTableau['idMention'], $voteMajoritaireFormatTableau['idVotant']);
     }
 
-    public function recupererParProposition(int $idProposition) : array {
-        $sql = "SELECT * FROM " . $this->getNomTable() . " WHERE idProposition = :idPropositionTag";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = [
-            'idPropositionTag' => $idProposition,
-        ];
-        $pdoStatement->execute($values);
-        $voteMajoritaire = [];
-        foreach ($pdoStatement as $proposition) {
-            $mention = (new MentionRepository())->recupererParClePrimaire([$proposition['idMention']]);
-            $voteMajoritaire[] = $mention->getNomMention();
-        }
-        return $voteMajoritaire;
-    }
-
     public function recupererParQuestion(int $idQuestion) : array {
-        $sql = "SELECT * FROM voteMajoritaire v JOIN proposition p ON v.idProposition = p.idProposition WHERE idQuestion = :idQuestionTag";
+        $sql = "SELECT v.idProposition, m.nomMention FROM voteMajoritaire v JOIN proposition p ON v.idProposition = p.idProposition JOIN mention m ON v.idMention = m.idMention WHERE p.idQuestion = :idQuestionTag";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = [
             'idQuestionTag' => $idQuestion,
@@ -58,7 +43,7 @@ class VoteMajoritaireRepository extends VoteRepository {
         $votes = [];
         foreach ($pdoStatement as $voteMajoritaire) {
             $idProposition = $voteMajoritaire['idProposition'];
-            $votes[$idProposition] = $this->recupererParProposition($idProposition);
+            $votes[$idProposition][] = $voteMajoritaire['nomMention'];
         }
         return $votes;
     }
