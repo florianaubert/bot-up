@@ -63,6 +63,26 @@ class QuestionRepository extends AbstractRepository
         return $listeQuestions;
     }
 
+    /**
+     * @param string $mot
+     * @return Question[]
+     */
+    public function recupererParMotCleExact(string $mot): array
+    {
+        $nomDeTable = $this->getNomTable();
+        // Jointure avec la table motCle pour filtrer exactement
+        $sql = "SELECT q.* FROM $nomDeTable q JOIN motCle m ON q.idQuestion = m.idQuestion WHERE m.mot = :motTag";
+
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $pdoStatement->execute(['motTag' => $mot]);
+
+        $listeQuestions = [];
+        foreach ($pdoStatement as $question) {
+            $listeQuestions[] = $this->construireDepuisTableauSQL($question);
+        }
+        return $listeQuestions;
+    }
+
     protected function getNomClePrimaire(): array
     {
         return ['idQuestion'];
@@ -82,7 +102,7 @@ class QuestionRepository extends AbstractRepository
             "afficherClassement",
             "loginOrganisateur",
             "prive"
-            ];
+        ];
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
