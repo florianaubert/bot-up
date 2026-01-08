@@ -26,18 +26,18 @@ $idQuestionURL = rawurlencode($idQuestion);
     <div class="detail-content">
         <?php
         foreach ($sections as $index => $section):
-        $titreHTML =  htmlspecialchars($section->getTitreSection());
-        $commentaireHTML =  htmlspecialchars($section->getCommentaireSection());
-        ?>
-        <div class="box section-box">
-            <span class="section-number">Section <?= ($index + 1) ?></span>
-            <h2 class="section-title"><?= $titreHTML ?></h2>
+            $titreHTML = htmlspecialchars($section->getTitreSection());
+            $commentaireHTML = htmlspecialchars($section->getCommentaireSection());
+            ?>
+            <div class="box section-box">
+                <span class="section-number">Section <?= ($index + 1) ?></span>
+                <h2 class="section-title"><?= $titreHTML ?></h2>
 
-            <!-- pour afficher ou non le commentaire de la question en fonction de si il est présent -->
-            <?php if ($commentaireHTML): ?>
-                <p class='section-comment'><?= $commentaireHTML ?></p>
-            <?php endif; ?>
-        </div>
+                <!-- pour afficher ou non le commentaire de la question en fonction de si il est présent -->
+                <?php if ($commentaireHTML): ?>
+                    <p class='section-comment'><?= $commentaireHTML ?></p>
+                <?php endif; ?>
+            </div>
         <?php endforeach; ?>
 
         <div class='box'>
@@ -45,11 +45,13 @@ $idQuestionURL = rawurlencode($idQuestion);
             <div class="date-range">
                 <div>
                     <span class="date-label">Début</span>
-                    <span class="date-value"><?= htmlspecialchars($question->getDatePropositionDebut()->format("d/m/Y")) ?></span>
+                    <span
+                        class="date-value"><?= htmlspecialchars($question->getDatePropositionDebut()->format("d/m/Y")) ?></span>
                 </div>
                 <div>
                     <span class="date-label">Fin</span>
-                    <span class="date-value"><?= htmlspecialchars($question->getDatePropositionFin()->format("d/m/Y")) ?></span>
+                    <span
+                        class="date-value"><?= htmlspecialchars($question->getDatePropositionFin()->format("d/m/Y")) ?></span>
                 </div>
             </div>
         </div>
@@ -59,11 +61,13 @@ $idQuestionURL = rawurlencode($idQuestion);
             <div class="date-range">
                 <div>
                     <span class="date-label">Début</span>
-                    <span class="date-value"><?= htmlspecialchars($question->getDateVoteDebut()->format("d/m/Y")) ?></span>
+                    <span
+                        class="date-value"><?= htmlspecialchars($question->getDateVoteDebut()->format("d/m/Y")) ?></span>
                 </div>
                 <div>
                     <span class="date-label">Fin</span>
-                    <span class="date-value"><?= htmlspecialchars($question->getDateVoteFin()->format("d/m/Y")) ?></span>
+                    <span
+                        class="date-value"><?= htmlspecialchars($question->getDateVoteFin()->format("d/m/Y")) ?></span>
                 </div>
             </div>
         </div>
@@ -74,7 +78,7 @@ $idQuestionURL = rawurlencode($idQuestion);
             <h3 class="sidebar-title">Actions</h3>
             <div class="buttons is-flex-direction-column">
                 <a class="button is-primary is-fullwidth"
-                   href='controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion=<?= $idQuestionURL ?>'>
+                    href='controleurFrontal.php?controleur=proposition&action=afficherListeParQuestion&idQuestion=<?= $idQuestionURL ?>'>
                     📋 Voir les propositions
                 </a>
 
@@ -108,7 +112,7 @@ $idQuestionURL = rawurlencode($idQuestion);
                             </a>";
                     }
                 }
-            ?>
+                ?>
             </div>
         </div>
 
@@ -118,6 +122,16 @@ $idQuestionURL = rawurlencode($idQuestion);
                 <p class="subtitle has-text-black">Type de vote :<br>
                     <span class="tag is-info"><?= $estVoteAustralien ? "Vote Australien" : "Vote Majoritaire" ?></span>
                 </p>
+
+                <?php if (!empty($motsCles)): ?>
+                    <p class="subtitle has-text-black">Mots clés :<br>
+                        <span class="tags">
+                            <?php foreach ($motsCles as $motCle): ?>
+                                <span class="tag is-info"><?= htmlspecialchars($motCle->getMot()) ?></span>
+                            <?php endforeach; ?>
+                        </span>
+                    </p>
+                <?php endif; ?>
 
                 <?php
                 $dateVoteFin = $question->getDateVoteFin();

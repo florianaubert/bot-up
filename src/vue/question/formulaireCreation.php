@@ -188,7 +188,7 @@ use App\Vote\Configuration\ConfigurationSite;
         div.innerHTML = `
             <div class="level is-mobile mb-2">
                 <div class="level-left">
-                    <label class="label mb-0" for="${sectionId}">Section ${sectionCount}</label>
+                    <label class="label is-small" for="${sectionId}">Section ${sectionCount}</label>
                 </div>
                 <div class="level-right">
                     <button type="button" class="delete" onclick="this.closest('.box').remove()"></button>
