@@ -34,34 +34,22 @@ class VoteAustralienRepository extends VoteRepository {
         return new VoteAustralien($voteAustralienFormatTableau['idProposition'], $voteAustralienFormatTableau['loginVotant'], $voteAustralienFormatTableau['vote']);
     }
 
-    public function recupererParVotant(int $idQuestion, String $login) : array {
-        $sql = "SELECT vote, p.idProposition FROM proposition p JOIN voteAustralien v ON p.idProposition = v.idProposition WHERE idQuestion = :idQuestionTag AND loginVotant = :loginVotantTag ORDER BY vote";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = [
-            "idQuestionTag" => $idQuestion,
-            "loginVotantTag" => $login,
-        ];
-        $pdoStatement->execute($values);
-        $vote = [];
-        foreach ($pdoStatement as $voteAustralien) {
-            if ($voteAustralien['vote'] != 0) {
-                $vote[] = $voteAustralien['idProposition'];
-            }
-        }
-        return $vote;
-    }
-
     public function recupererParQuestion(int $idQuestion): array {
-        $sql = "SELECT DISTINCT loginVotant FROM proposition p JOIN voteAustralien v ON p.idProposition = v.idProposition WHERE idQuestion = :idQuestionTag";
+        $sql = "SELECT loginVotant, vote, p.idProposition FROM proposition p JOIN voteAustralien v ON p.idProposition = v.idProposition WHERE idQuestion = :idQuestionTag ORDER BY loginVotant, vote";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = [
             'idQuestionTag' => $idQuestion,
         ];
         $pdoStatement->execute($values);
         $votes = [];
-        foreach ($pdoStatement as $votant) {
-            $loginVotant = $votant['loginVotant'];
-            $votes[$loginVotant] = $this->recupererParVotant($idQuestion, $loginVotant);
+        foreach ($pdoStatement as $ligne) {
+            $loginVotant = $ligne['loginVotant'];
+            if (!isset($votes[$loginVotant])) {
+                $votes[$loginVotant] = [];
+            }
+            if ($ligne['vote'] != 0) {
+                $votes[$loginVotant][] = $ligne['idProposition'];
+            }
         }
         return $votes;
     }
