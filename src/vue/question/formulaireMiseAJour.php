@@ -138,6 +138,13 @@ use App\Vote\Configuration\ConfigurationSite;
                         </div>
                     </div>
 
+                    <div class="field mt-4">
+                        <label class="checkbox">
+                            <input type="checkbox" disabled <?= $question->getAfficherClassement() ? 'checked' : '' ?>>
+                            <span class="has-text-weight-bold">Afficher le classement des propositions</span>
+                        </label>
+                    </div>
+
                     <?php if ($question->getTypeScrutin() === 'jugement_majoritaire'): ?>
                         <div class="field mt-4">
                             <label class="label">Mentions utilisées</label>
@@ -148,12 +155,7 @@ use App\Vote\Configuration\ConfigurationSite;
                                 <?php endforeach; ?>
                             </div>
                         </div>
-                        <div class="field mt-4">
-                            <label class="checkbox">
-                                <input type="checkbox" disabled <?= $question->getAfficherClassement() ? 'checked' : '' ?>>
-                                <span class="has-text-weight-bold">Afficher le classement des propositions</span>
-                            </label>
-                        </div>
+
                     <?php endif; ?>
                 </div>
 
