@@ -36,11 +36,9 @@
 
         const modal = document.getElementById("deleteModal");
         const confirmBtn = document.getElementById("deleteModalConfirm");
-        const closeIcon = document.getElementById("deleteModalClose"); // This ID doesn't seem to exist in the HTML provided but was in the script
+        const closeIcon = document.getElementById("deleteModalClose");
         const cancelBtn = document.getElementById("deleteModalCancel");
-        const modalBg = modal.querySelector(".custom-modal-background");
-        // Use event delegation or re-query buttons since they might be dynamic?
-        // Actually they are rendered server side so querySelectorAll is fine.
+        const modalBg = modal.querySelector(".custom-modal-backdrop");
         const deleteButtons = document.querySelectorAll(".btn-delete-question");
 
         function openModal(url) {

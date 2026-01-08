@@ -22500,7 +22500,10 @@ main {
 .custom-modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(10, 42, 68, 0.25); /* bleu foncé transparent */
+  background: rgba(10, 42, 68, 0.25);
+  /* bleu foncé transparent */
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
 
 .custom-modal-card {

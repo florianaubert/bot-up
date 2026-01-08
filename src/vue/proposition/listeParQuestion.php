@@ -27,12 +27,14 @@ foreach ($propositions as $proposition) {
     echo "<div class='box'>";
     echo "<p class='subtitle'>Proposition : $titrePropositionHTML</p>";
     echo "<div class='buttons'>";
-    echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherDetail&idProposition={$idPropositionURL}'>Voir Détails</a>";
-    if((!ConnexionUtilisateur::estAdministrateur() && (ConnexionUtilisateur::estAuteur($idProposition) || ConnexionUtilisateur::estCoAuteur($idProposition))) ||
-        (ConnexionUtilisateur::estAdministrateur() && $utilisateurConnecte != null)) {
-        echo "<a class='button is-danger is-light' href='controleurFrontal.php?controleur=proposition&action=supprimer&idProposition={$idPropositionURL}'>Supprimer</a>";
-        echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireMiseAJour&idProposition={$idPropositionURL}'>Modifier</a>";
-        echo "<a class='button is-link is-light' href='controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireInscriptionCoAuteur&idProposition={$idPropositionURL}'>Inscrire Co-Auteur</a>";
+    echo "<a class='button is-small is-info is-light' href='controleurFrontal.php?controleur=proposition&action=afficherDetail&idProposition={$idPropositionURL}'>Voir Détails</a>";
+    if (
+        (!ConnexionUtilisateur::estAdministrateur() && (ConnexionUtilisateur::estAuteur($idProposition) || ConnexionUtilisateur::estCoAuteur($idProposition))) ||
+        (ConnexionUtilisateur::estAdministrateur() && $utilisateurConnecte != null)
+    ) {
+        echo "<a class='button is-small is-danger is-light open-delete-group-modal' data-href='controleurFrontal.php?controleur=proposition&action=supprimer&idProposition={$idPropositionURL}' href='#'>Supprimer</a>";
+        echo "<a class='button is-small is-warning is-light' href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireMiseAJour&idProposition={$idPropositionURL}'>Modifier</a>";
+        echo "<a class='button is-small is-warning is-light' href='controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireInscriptionCoAuteur&idProposition={$idPropositionURL}'>Inscrire Co-Auteur</a>";
     }
     if (ConnexionUtilisateur::estConnecte() && $question->getDateVoteDebut() <= $now && $question->getDateVoteFin() >= $now) {
         if($peutVoterParProposition[$idProposition]) {
@@ -53,5 +55,50 @@ if(ConnexionUtilisateur::estParticipant($idQuestion) && $question->getDatePropos
     href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireCreation&idQuestion=$idQuestionURL'>
     Créer une Proposition</a>";
 }
-
 ?>
+
+<div class="custom-modal" id="deletePropositionModal">
+    <div class="custom-modal-backdrop"></div>
+    <div class="custom-modal-card">
+        <h2 class="custom-modal-title">Supprimer la proposition</h2>
+        <p class="custom-modal-text">
+            Êtes-vous sûr de vouloir supprimer cette proposition&nbsp;?
+        </p>
+        <div class="custom-modal-buttons">
+            <button class="btn-secondary" id="deletePropositionModalCancel">Annuler</button>
+            <a class="btn-danger" id="deletePropositionModalConfirm" href="#">
+                Confirmer
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const modal = document.getElementById("deletePropositionModal");
+        const confirmBtn = document.getElementById("deletePropositionModalConfirm");
+        const cancelBtn = document.getElementById("deletePropositionModalCancel");
+        const backdrop = document.querySelector("#deletePropositionModal .custom-modal-backdrop");
+        const deleteButtons = document.querySelectorAll(".open-delete-proposition-modal");
+
+        function openModal(url) {
+            confirmBtn.setAttribute("href", url);
+            modal.classList.add("is-active");
+        }
+
+        function closeModal() {
+            modal.classList.remove("is-active");
+        }
+
+        deleteButtons.forEach(btn => {
+            btn.addEventListener("click", function (e) {
+                e.preventDefault();
+                const url = this.getAttribute("data-href");
+                openModal(url);
+            });
+        });
+
+        if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
+        if (backdrop) backdrop.addEventListener("click", closeModal);
+    });
+</script>

@@ -28,12 +28,54 @@ $nomGroupeURL = rawurlencode($nomGroupe);
                    href='controleurFrontal.php?controleur=groupe&action=afficherFormulaireMiseAJour&nomGroupe=<?= $nomGroupeURL ?>'>
                     <span>Modifier</span>
                 </a>
-                <a class="button is-danger is-light"
-                   href='controleurFrontal.php?controleur=groupe&action=supprimer&nomGroupe=<?= $nomGroupeURL ?>'
-                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce groupe ?');">
+                <a class="button is-danger is-light" id="openDeleteGroupModal">
                     <span>Supprimer</span>
                 </a>
             </div>
         </div>
     </div>
 </div>
+
+<div class="custom-modal" id="deleteGroupModal">
+    <div class="custom-modal-backdrop"></div>
+    <div class="custom-modal-card">
+        <h2 class="custom-modal-title">Supprimer le groupe</h2>
+        <p class="custom-modal-text">
+            Êtes-vous sûr de vouloir supprimer ce groupe&nbsp;?
+        </p>
+        <div class="custom-modal-buttons">
+            <button class="btn-secondary" id="deleteGroupModalCancel">Annuler</button>
+            <a class="btn-danger"
+               href='controleurFrontal.php?controleur=groupe&action=supprimer&nomGroupe=<?= $nomGroupeURL ?>'>
+                Confirmer
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const modal = document.getElementById("deleteGroupModal");
+        const openBtn = document.getElementById("openDeleteGroupModal");
+        const cancel = document.getElementById("deleteGroupModalCancel");
+        const backdrop = document.querySelector("#deleteGroupModal .custom-modal-backdrop");
+
+        function openModal() {
+            modal.classList.add("is-active");
+        }
+
+        function closeModal() {
+            modal.classList.remove("is-active");
+        }
+
+        if (openBtn) {
+            openBtn.addEventListener("click", function (e) {
+                e.preventDefault();
+                openModal();
+            });
+        }
+
+        if (cancel) cancel.addEventListener("click", closeModal);
+        if (backdrop) backdrop.addEventListener("click", closeModal);
+    });
+</script>
