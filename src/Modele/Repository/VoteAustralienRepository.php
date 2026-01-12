@@ -35,16 +35,25 @@ class VoteAustralienRepository extends VoteRepository {
     }
 
     public function recupererParQuestion(int $idQuestion): array {
-        $sql = "SELECT loginVotant, vote, p.idProposition FROM proposition p JOIN voteAustralien v ON p.idProposition = v.idProposition WHERE idQuestion = :idQuestionTag ORDER BY loginVotant, vote";
+        $sql = "SELECT loginVotant, vote, p.idProposition FROM proposition p JOIN voteAustralien v ON p.idProposition = v.idProposition 
+                                          WHERE idQuestion = :idQuestionTag ORDER BY loginVotant, vote";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $values = [
             'idQuestionTag' => $idQuestion,
         ];
         $pdoStatement->execute($values);
         $votes = [];
-        foreach ($pdoStatement as $votant) {
-            $loginVotant = $votant['loginVotant'];
-            $votes[] = $this->recupererParVotant($idQuestion, $loginVotant);
+        $index = -1;
+        $lastLogin = null;
+        foreach ($pdoStatement as $ligne) {
+            if ($ligne['loginVotant'] !== $lastLogin) {
+                $index++;
+                $votes[$index] = [];
+                $lastLogin = $ligne['loginVotant'];
+            }
+            if ($ligne['vote'] != 0) {
+                $votes[$index][] = $ligne['idProposition'];
+            }
         }
         return $votes;
     }
