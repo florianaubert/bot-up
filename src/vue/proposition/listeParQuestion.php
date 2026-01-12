@@ -32,7 +32,7 @@ foreach ($propositions as $proposition) {
         (!ConnexionUtilisateur::estAdministrateur() && (ConnexionUtilisateur::estAuteur($idProposition) || ConnexionUtilisateur::estCoAuteur($idProposition))) ||
         (ConnexionUtilisateur::estAdministrateur() && $utilisateurConnecte != null)
     ) {
-        echo "<a class='button is-small is-danger is-light open-delete-group-modal' data-href='controleurFrontal.php?controleur=proposition&action=supprimer&idProposition={$idPropositionURL}' href='#'>Supprimer</a>";
+        echo "<a class='button is-small is-danger is-light open-delete-proposition-modal' data-href='controleurFrontal.php?controleur=proposition&action=supprimer&idProposition={$idPropositionURL}' href='#'>Supprimer</a>";
         echo "<a class='button is-small is-warning is-light' href='controleurFrontal.php?controleur=proposition&action=afficherFormulaireMiseAJour&idProposition={$idPropositionURL}'>Modifier</a>";
         echo "<a class='button is-small is-warning is-light' href='controleurFrontal.php?controleur=utilisateur&action=afficherFormulaireInscriptionCoAuteur&idProposition={$idPropositionURL}'>Inscrire Co-Auteur</a>";
     }
