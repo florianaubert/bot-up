@@ -156,7 +156,7 @@ class ControleurProposition extends ControleurGenerique {
         if (!Service::presentDansQueryStringEtArray('reponse')) {
             MessageFlash::ajouter("warning", "Vous devez remplir toutes les réponses aux sections");
             self::redirigerVersFormulaireCreationProposition();
-
+        }
             $now = new DateTime();
             if ($question->getDatePropositionDebut() > $now && $question->getDatePropositionFin() < $now) {
                 MessageFlash::ajouter("warning", "Vous ne pouvez créer une proposition uniquement durant la phase d'écriture");
@@ -180,7 +180,6 @@ class ControleurProposition extends ControleurGenerique {
             }
             MessageFlash::ajouter("success", "La proposition a bien été créé");
             self::redirigerVersListePropositionsParQuestion($idQuestion);
-        }
     }
 
     /**

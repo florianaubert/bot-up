@@ -152,7 +152,7 @@ class ControleurVoteAustralien extends ControleurGenerique {
     }
 
     public static function afficherFormulaireMiseAJour(){
-        self::verificationCreationOuMiseAJour();
+        list($idQuestion, $question) = self::verificationCreationOuMiseAJour();
         $propositions = (new PropositionRepository())->recupererParIdQuestion($idQuestion);
         $idQuestionURL = rawurlencode($idQuestion);
         $breadcrumbs = [
@@ -171,7 +171,7 @@ class ControleurVoteAustralien extends ControleurGenerique {
     }
 
     public static function mettreAJour() {
-        self::verificationCreationOuMiseAJour();
+        list($idQuestion, $question) = self::verificationCreationOuMiseAJour();
         if (Service::absentDansQueryStringOuNul('classement')) {
             MessageFlash::ajouter("warning", "Aucun classement renseigné");
             self::rediriger("voteAustralien", "afficherFormulaireCreation");
