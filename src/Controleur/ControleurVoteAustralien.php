@@ -9,6 +9,7 @@ use App\Vote\Modele\DataObject\VoteAustralien;
 use App\Vote\Modele\Repository\PropositionRepository;
 use App\Vote\Modele\Repository\QuestionRepository;
 use App\Vote\Modele\Repository\VoteAustralienRepository;
+use App\Vote\Strategie\ScrutinAustralien;
 use App\Vote\Service\Service;
 
 class ControleurVoteAustralien extends ControleurGenerique {
@@ -87,7 +88,8 @@ class ControleurVoteAustralien extends ControleurGenerique {
         $idQuestionURL = rawurlencode($idQuestion);
         $afficherClassement = $question->getAfficherClassement();
         $votes = (new VoteAustralienRepository())->recupererParQuestion($idQuestion);
-        $classement = (new VoteAustralienRepository())->tableauResultatClassement($votes);
+        $scrutinAustralien = new ScrutinAustralien();
+        $classement = $scrutinAustralien->tableauResultatClassement($votes, $idQuestion);
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
             ['title' => "Détail Question", 'url' => "controleurFrontal.php?controleur=question&action=afficherDetail&idQuestion={$idQuestionURL}"],

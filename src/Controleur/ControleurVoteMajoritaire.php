@@ -10,6 +10,7 @@ use App\Vote\Modele\Repository\MentionRepository;
 use App\Vote\Modele\Repository\PropositionRepository;
 use App\Vote\Modele\Repository\QuestionRepository;
 use App\Vote\Modele\Repository\VoteMajoritaireRepository;
+use App\Vote\Strategie\ScrutinMajoritaire;
 use App\Vote\Service\Service;
 
 class ControleurVoteMajoritaire extends ControleurGenerique {
@@ -125,7 +126,8 @@ class ControleurVoteMajoritaire extends ControleurGenerique {
         $mentions = (new MentionRepository())->recupererMentionParQuestionEnOrdre($idQuestion);
         $voteRepo = new VoteMajoritaireRepository();
         $votes = $voteRepo->recupererParQuestion($idQuestion);
-        $classementDetaille = $voteRepo->tableauResultatClassement($votes, $idQuestion);
+        $scrutinMajoritaire = new ScrutinMajoritaire();
+        $classementDetaille = $scrutinMajoritaire->tableauResultatClassement($votes, $idQuestion);
         $idQuestionURL = rawurlencode($idQuestion);
         $breadcrumbs = [
             ['title' => 'Accueil', 'url' => 'controleurFrontal.php?controleur=question&action=afficherListe'],
